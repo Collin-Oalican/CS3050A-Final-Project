@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 4.0)
+
+# TODO: add cool name
+project(final LANGUAGES CXX)
+
+# shared compiler settings for client and server applications
+add_library(compiler-options INTERFACE)
+
+target_include_directories(compiler-options INTERFACE 
+    ${CMAKE_CURRENT_SOURCE_DIR}/shared
+)
+
+target_compile_features(compiler-options INTERFACE cxx_std_23)
+
+# may need to adjust these if it's too strict
+if(MSVC)
+    target_compile_options(compiler-options INTERFACE
+        /W4 /WX /permissive-
+    )
+else()
+    target_compile_options(compiler-options INTERFACE
+        -Wall -Wextra -Wpedantic -Werror
+    )
+    # stops outdated default clion compiler from breaking on windows
+    target_link_libraries(compiler-options INTERFACE stdc++exp)
+endif()
+
+find_package(glad CONFIG REQUIRED)
+find_package(glm CONFIG REQUIRED)
+find_package(SDL3 CONFIG REQUIRED)
+
+add_subdirectory(source)
