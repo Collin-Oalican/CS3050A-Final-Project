@@ -10,6 +10,7 @@ target_sources(catan-server-lib PRIVATE
 )
 
 target_link_libraries(catan-server-lib PRIVATE compiler-options)
+target_link_libraries(catan-server-lib PRIVATE catan-shared-lib)
 
 # probably unused right now, dedicated server exeuctable
 add_executable(catan-server)
@@ -19,3 +20,4 @@ target_sources(catan-server PRIVATE
 )
 
 target_link_libraries(catan-server PRIVATE compiler-options)
+target_link_libraries(catan-server PRIVATE catan-shared-lib)

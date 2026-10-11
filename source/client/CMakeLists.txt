@@ -9,4 +9,5 @@ target_sources(catan-client PRIVATE
 )
 
 target_link_libraries(catan-client PRIVATE compiler-options)
+target_link_libraries(catan-client PRIVATE catan-shared-lib)
 target_link_libraries(catan-client PRIVATE catan-server-lib) # integrated server
