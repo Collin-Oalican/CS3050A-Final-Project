@@ -47,7 +47,8 @@ class Server
 		}
 		int accept(Client client)
 		{
-			return ::accept(socket, &client.address, &client.addrLen);
+			client.socket = ::accept(socket, &client.address, &client.addrLen);
+			return client.socket;
 		}
 };
 
@@ -60,7 +61,7 @@ int main()
 	server.bind();
 	server.listen(5);
 	Client client = Client();
-	client.socket = server.accept(client);
+	server.accept(client);
 	std::cout << client.socket << std::endl;
 
     std::println("Hello server");
