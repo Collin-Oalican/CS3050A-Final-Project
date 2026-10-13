@@ -50,6 +50,10 @@ class Server
 			client.socket = ::accept(socket, &client.address, &client.addrLen);
 			return client.socket;
 		}
+		int close()
+		{
+				return ::close(socket);
+		}
 };
 
 int main()
@@ -60,9 +64,12 @@ int main()
 	std::cout << server.socket << std::endl;
 	server.bind();
 	server.listen(5);
+
 	Client client = Client();
 	server.accept(client);
 	std::cout << client.socket << std::endl;
+	
+	server.close();
 
     std::println("Hello server");
     return 0;
