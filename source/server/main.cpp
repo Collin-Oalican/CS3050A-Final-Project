@@ -45,29 +45,51 @@ class Server
 		{
 			return ::listen(socket, backlog);
 		}
-		int accept(Client client)
+		int accept(Client* client)
 		{
-			client.socket = ::accept(socket, &client.address, &client.addrLen);
-			return client.socket;
+			client->socket = ::accept(socket, &client->address, &client->addrLen);
+			return client->socket;
 		}
 		int close()
 		{
-				return ::close(socket);
+			return ::close(socket);
 		}
+		// not yet sure how(or if) this should be done
+		/*
+		char* recv(Client client)
+		{
+			char buffer[1024];
+			bzero(&buffer, 1024);
+			::recv(client.socket, buffer, sizeof(buffer)-1, 0); // ensure zero termination to prevent overflow
+			return &buffer
+		}
+		*/
 };
 
 int main()
 {
-	//using port 12000 for now
-	Server server(12000, 0x0100007f); //127.0.0.1
-	std::cout << server.address.sin_addr.s_addr << std::endl;
-	std::cout << server.socket << std::endl;
-	server.bind();
-	server.listen(5);
+	//using port 12874 for now
+	Server server(12874, 0x0100007f); //127.0.0.1
+	if (server.socket == -1)
+	{
+		std::cout << "socket creation fail" << std::endl;
+	}
+	if (server.bind() != 0)
+	{
+		std::cout << "bind fail" << std::endl;
+	}
+	if (server.listen(5) != 0)
+	{
+		std::cout << "listen fail" << std::endl;
+	}
 
 	Client client = Client();
-	server.accept(client);
-	std::cout << client.socket << std::endl;
+	server.accept(&client);
+
+	char buffer[1024];
+	bzero(&buffer, 1024);
+	int nret = recv(client.socket,buffer,sizeof(buffer)-1, 0);
+	std::cout << "msg "<< nret << ": "<< buffer << std::endl;
 	
 	server.close();
 
