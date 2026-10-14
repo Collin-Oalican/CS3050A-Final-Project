@@ -11,12 +11,14 @@
 #include <ostream>
 #include <iostream>
 #include <print>
-class Client {
+class Client
+{
 	public:
 		struct sockaddr address;
 		socklen_t addrLen;
 		int socket;
-		Client(){
+		Client()
+		{
 			addrLen = sizeof(address);
 		}
 			
@@ -90,6 +92,10 @@ int main()
 	bzero(&buffer, 1024);
 	int nret = recv(client.socket,buffer,sizeof(buffer)-1, 0);
 	std::cout << "msg "<< nret << ": "<< buffer << std::endl;
+	
+	std::string msg = "test\n";
+	printf("%s",&msg[0]);
+	send(client.socket, &msg[0], sizeof(msg),0);
 	
 	server.close();
 
