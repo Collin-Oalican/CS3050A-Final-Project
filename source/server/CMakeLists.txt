@@ -3,10 +3,11 @@ cmake_minimum_required(VERSION 4.0)
 # shared server code to be used in client integrated server or dedicated server
 add_library(catan-server-lib STATIC)
 
-target_include_directories(catan-server-lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(catan-server-lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../include)
 
 target_sources(catan-server-lib PRIVATE
-    empty.cpp # just to get it to compile, does nothing
+		# empty.cpp # just to get it to compile, does nothing
+	server.cpp
 )
 
 target_link_libraries(catan-server-lib PRIVATE compiler-options)

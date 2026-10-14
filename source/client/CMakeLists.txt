@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 4.0)
 
 add_executable(catan-client)
 
-target_include_directories(catan-client PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(catan-client PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
 
 target_sources(catan-client PRIVATE
     main.cpp

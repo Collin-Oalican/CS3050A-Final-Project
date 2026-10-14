@@ -1,18 +1,15 @@
-class Board
+#include <board.h>
+Board::Board()
 {
-	public:
-		Board()
-		{
-		}
-		
-		std::string ToString() const
-		{
-			return "Board";
-		}
-	
-		friend std::ostream & operator<<(std::ostream & _stream, const Board &board)
-		{
-			_stream << board.ToString() << std::endl;
-			return _stream;
-		}
-};
+}
+
+std::string Board::ToString() const
+{
+	return "Board";
+}
+
+std::ostream & operator<<(std::ostream & _stream, const Board &board)
+{
+	_stream << board.ToString() << std::endl;
+	return _stream;
+}

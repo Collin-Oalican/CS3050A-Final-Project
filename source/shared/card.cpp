@@ -1,18 +1,15 @@
-class Card 
+#include <card.h>
+Card:: Card()
 {
-	public:
-		Card()
-		{
-		}
-		
-		std::string ToString() const
-		{
-			return "Card";
-		}
-	
-		friend std::ostream & operator<<(std::ostream & _stream, const Card &card)
-		{
-			_stream << card.ToString() << std::endl;
-			return _stream;
-		}
-};
+}
+
+std::string Card:: ToString() const
+{
+	return "Card";
+}
+
+std::ostream & operator<<(std::ostream & _stream, const Card &card)
+{
+	_stream << card.ToString() << std::endl;
+	return _stream;
+}

@@ -1,21 +1,15 @@
-#include "../shared/card.cpp"
-class Deck
+#include <deck.h>
+Deck::Deck()
 {
-	public:
-		Deck()
-		{
-		}
-		
-		std::string ToString() const
-		{
-			return "Deck";
-		}
-	
-		friend std::ostream & operator<<(std::ostream & _stream, const Deck &deck)
-		{
-			_stream << deck.ToString() << std::endl;
-			return _stream;
-		}
-	private:
-		Card cards[52];
-};
+}
+
+std::string Deck::ToString() const
+{
+	return "Deck";
+}
+
+std::ostream & operator<<(std::ostream & _stream, const Deck &deck)
+{
+	_stream << deck.ToString() << std::endl;
+	return _stream;
+}
