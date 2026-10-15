@@ -6,11 +6,17 @@
 #include "../include/card.h"
 #include "../include/deck.h"
 #include <iostream>
+
+#include <chrono>
+#include <thread>
 class Server
 {
 	public:
 		Server();
+		~Server();
 
+		int MainLoop();
+		int Stop();
 		std::string ToString() const;
 
 		friend std::ostream &operator<<(std::ostream & _stream, const Server &server);
@@ -20,6 +26,7 @@ class Server
 		Deck deck;
 		PlayerState players[4];
 		Socket playerSockets[4];
+		bool isRunning;
 };
 
 #endif

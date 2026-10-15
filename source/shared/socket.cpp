@@ -3,6 +3,11 @@ Socket::Socket()
 {
 }
 
+Socket::~Socket()
+{
+	std::cout << "Socket Destructor" << std::endl;
+}
+
 std::string Socket::ToString() const
 {
 	return "Socket";

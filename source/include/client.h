@@ -6,10 +6,17 @@
 #include "../include/playerState.h"
 #include "../include/socket.h"
 #include <iostream>
+#include <thread>
+#include <chrono>
 class Client
 {
 	public:
 		Client();
+		~Client(); // needs a destructor to close sockets and deallocate memory
+
+		int SpawnServer();
+		int MainLoop();
+		int Stop();
 
 		std::string ToString() const;
 		
@@ -21,7 +28,10 @@ class Client
 		Board board; // local copy
 		Gui gui;
 		Socket serverConnection;
-		//Server server; // only if we need to run the server
+		bool isRunning;
+		bool localServer;
+		std::thread* serverThread;
+		//Server* server; 
 };
 
 #endif
