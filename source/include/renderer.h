@@ -1,0 +1,118 @@
+#ifndef RENDERER_H
+#define RENDERER_H
+
+#include <glad/glad.h>
+#include <glm/glm.hpp>
+#include <SDL3/SDL.h>
+
+#include <string>
+#include <unordered_map>
+#include <variant>
+#include <vector>
+
+struct RenderBuffer
+{
+    RenderBuffer(uint32_t size);
+    ~RenderBuffer();
+
+    void Upload(const void* data, uint32_t size, uint32_t offset);
+    
+    GLuint handle;
+    uint32_t mappedSize;
+    void* mappedRegion;
+};
+
+struct RenderPipeline
+{
+    // should be a corresponding [name].vert and [name].frag shader
+    RenderPipeline& SetProgram(std::string_view name);
+
+    // probably don't need much else here, can assume we are always
+    // rendering triangles
+
+    std::string programName;
+    GLuint programHandle;
+
+private:
+    static inline std::unordered_map<std::string, GLuint> programMap;
+};
+
+using ProgramConstantType = std::variant<float, uint32_t>;
+
+namespace Cmd
+{
+    struct BindVertexBuffer
+    { 
+        const RenderBuffer* buffer;
+    };
+
+    struct BindPipeline 
+    {
+        const RenderPipeline* pipeline; 
+    };
+
+    struct Clear {};
+
+    struct PushConstant
+    {
+        uint32_t location;
+        ProgramConstantType constant;
+    };
+
+    struct Draw
+    {
+        uint32_t count; 
+        uint32_t instanceCount; 
+        uint32_t firstVertex; 
+        uint32_t firstInstance; 
+    };
+
+    struct SetClearColor
+    {
+        glm::vec4 color;
+    };
+}
+
+using RenderCmd = std::variant<
+    Cmd::BindVertexBuffer,
+    Cmd::BindPipeline,
+    Cmd::Clear,
+    Cmd::PushConstant,
+    Cmd::Draw,
+    Cmd::SetClearColor
+>;
+
+struct RenderPass
+{
+    RenderPass& BindPipeline(const RenderPipeline* pipeline);
+    RenderPass& BindVertexBuffer(const RenderBuffer* buffer);
+    RenderPass& Clear();
+    RenderPass& Draw(uint32_t count, uint32_t instanceCount, uint32_t firstVertex, uint32_t firstInstance);
+    RenderPass& SetClearColor(const glm::vec4& color);
+
+    std::vector<RenderCmd> commandList;
+};
+
+class Renderer {
+public:
+    Renderer(SDL_Window* window);
+    ~Renderer();
+    Renderer(const Renderer &) = delete;
+    Renderer& operator=(const Renderer &) = delete;
+
+    void Submit(const RenderPass& pass);
+
+    RenderBuffer& UnitQuad() const;
+
+    std::string ToString() const;
+
+private:
+    SDL_Window* window;
+    SDL_GLContext glContext;
+
+    // GLuint load_shader_program
+
+
+};
+
+#endif // RENDERER_H

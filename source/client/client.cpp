@@ -1,7 +1,51 @@
+#include "client.h"
+
 #include "gui.cpp"
-#include <client.h>
+#include "renderer.h"
+
 Client::Client()
 {
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS))
+    {
+        SDL_Log("Error in init %s\n", SDL_GetError());
+    }
+
+    // these need to be before window creation
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+
+    window = SDL_CreateWindow("catan-client", 640, 480, SDL_WINDOW_OPENGL);
+
+    renderer = std::make_unique<Renderer>(window);
+}
+
+Client::~Client()
+{
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+}
+
+void Client::Run()
+{
+    while (running)
+    {
+        SDL_Event event;
+        while (SDL_PollEvent(&event))
+        {
+            if (event.type == SDL_EVENT_QUIT)
+                running = false;
+        }
+
+        RenderPass pass;
+        pass.SetClearColor({1.0, 0.0, 1.0, 1.0});
+        pass.Clear();
+
+        renderer->Submit(pass);
+
+        SDL_GL_SwapWindow(window);
+    }
 }
 
 std::string Client::ToString() const

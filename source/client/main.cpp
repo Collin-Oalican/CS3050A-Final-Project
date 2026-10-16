@@ -1,16 +1,13 @@
-#include <print>
-#include "client.cpp"
+#include "client.h"
+
+#include <iostream>
 
 int main()
 {
 	Client client = Client();
 	std::cout << client << std::endl;
-	while(true)
-	{
-		// do stuff
-		break;
-	}
 
-    std::println("Hello client");
+    client.Run();
+
     return 0;
 }
