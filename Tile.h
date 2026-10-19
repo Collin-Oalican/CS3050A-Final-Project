@@ -1,0 +1,36 @@
+//
+// Created by sabian on 10/18/2026.
+//
+
+#ifndef FINAL_TILE_H
+#define FINAL_TILE_H
+
+
+class Tile {
+public:
+    enum Biome {FOREST=0, PASTURE=1, FIELD=2, HILL=3, MOUNTAIN=4, DESERT=5};
+    enum Resource {LUMBER=0, WOOL=1, GRAIN=2, BRICK=3, ORE=4, NONE=5};
+private:
+    int number;
+    bool hasRobber;
+    Biome biome;
+    Resource resource;
+
+public:
+    Tile(int number = 6, Biome biome = FOREST);
+
+    int getNumber() const;
+    bool getHasRobber() const;
+    Biome getBiome() const;
+    Resource getResource() const;
+
+    void setNumber(int number);
+    void setHasRobber(bool hasRobber);
+    void setBiome(Biome biome);
+    void setResource(Resource resource);
+
+
+};
+
+
+#endif //FINAL_TILE_H
