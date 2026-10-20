@@ -2,11 +2,37 @@
 #include <server.h>
 Server::Server()
 {
+	serverSocket = Socket();
+	if (serverSocket.socket(0x0100007f, 12874) == -1)
+	{
+		std::cout << "socket creation fail" << std::endl;
+	}
+	if (serverSocket.bind() != 0)
+	{
+		std::cout << "bind fail" << std::endl;
+	}
+	if (serverSocket.listen(5) != 0)
+	{
+		std::cout << "listen fail" << std::endl;
+	}
+
+	char* msg = "test\n"
+	for( Socket client : playerSockets)
+	{
+		serverSocket.accept(client);
+		client.send(msg, sizeof(msg));
+	}
 }
 
 Server::~Server()
 {
 	std::cout << "Server Destructor" << std::endl;
+	delete serverSocket;
+
+	for( Socket client : playerSockets)
+	{
+		delete client;
+	}
 }
 
 int Server::MainLoop()

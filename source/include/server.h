@@ -25,6 +25,7 @@ class Server
 		Board board;
 		Deck deck;
 		PlayerState players[4];
+		Socket serverSocket;
 		Socket playerSockets[4];
 		bool isRunning;
 };
