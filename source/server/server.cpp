@@ -78,6 +78,7 @@ int Server::MainLoop()
 				else if ((revent & (POLLRDHUP|POLLHUP)) != 0)
 				{
 					playerSockets[i].close();
+					log <<i<< " disconnected"<<std::endl;
 				}
 			}
 			else
@@ -85,8 +86,8 @@ int Server::MainLoop()
 				int revent = serverSocket.poll(POLLRDNORM);
 				if(revent == POLLRDNORM)
 				{
-					log << "accepting " <<i<<std::endl;
 					serverSocket.accept(&playerSockets[i]);
+					log <<i<< " connected"<<std::endl;
 				}
 
 			}
