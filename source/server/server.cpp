@@ -22,19 +22,18 @@ int Server::init(int ip, int port)
 {
 	if (serverSocket.socket(ip, port) == -1)
 	{
-		std::cout << "socket creation fail" << std::endl;
 		return SOCK_FAIL;
 	}
 	if (serverSocket.bind() != 0)
 	{
-		std::cout << "bind fail" << std::endl;
 		return BIND_FAIL;
 	}
-	if (serverSocket.listen(5) != 0)
+	if (serverSocket.listen(4) != 0)
 	{
-		std::cout << "listen fail" << std::endl;
 		return LISTEN_FAIL;
 	}
+	//adminSocket.socket(ip, port
+	// unix socket
 
 
 
@@ -47,13 +46,6 @@ int Server::MainLoop()
 	std::cout << "server main" << std::endl;
 	isRunning = true;
 
-	std::string msg = "test\n\0";
-	for(int i = 0; i<2; i++)
-	{
-		std::cout << "waiting for connection " << i << std::endl;
-		serverSocket.accept(&playerSockets[i]);
-		playerSockets[i].send(&msg[0], sizeof(6));
-	}
 
 	int i=0;
 	char buff[1025];
@@ -61,7 +53,6 @@ int Server::MainLoop()
 		std::this_thread::sleep_for(std::chrono::milliseconds(200));
 		for(int i = 0; i<2; i++)
 		{
-			printf("con%d:%x\n",i,playerSockets[i].Connected());
 			if (playerSockets[i].Connected())
 			{	
 				int revent = playerSockets[i].poll(POLLRDNORM | POLLRDHUP);
@@ -74,6 +65,15 @@ int Server::MainLoop()
 				{
 					playerSockets[i].close();
 				}
+			}
+			else
+			{
+				int revent = serverSocket.poll(POLLRDNORM);
+				if(revent == POLLRDNORM)
+				{
+					serverSocket.accept(&playerSockets[i]);
+				}
+
 			}
 		}
 
