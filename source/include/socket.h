@@ -9,6 +9,7 @@
 #include <netinet/in.h>
 #include <cstring>
 #include <unistd.h>
+#include <poll.h>
 #endif
 
 class Socket
@@ -27,16 +28,20 @@ class Socket
 		int recv(char* buff, size_t maxRead);
 		int send(char* message, size_t msgSize);
 		int close();
+
+		bool Connected();
+		int poll(int event);
 		
-		struct sockaddr* getAddress();
-		int setFD(int _fd);
 		std::string ToString() const;
 	
 		friend std::ostream & operator<<(std::ostream & _stream, const Socket &socket);
 	private:
+		bool isConnected;
 		#ifdef linux
+		int accepted(int _fd);
 		int fd;
 		struct sockaddr_in address;
+		socklen_t addrLen;
 		#endif
 		#ifdef _WIN32
 		#endif

@@ -1,6 +1,9 @@
 #include <socket.h>
 Socket::Socket()
 {
+	fd = -1;
+	addrLen = sizeof(address);
+	isConnected = false;
 
 
 }
@@ -14,7 +17,7 @@ int Socket::socket(int ip, int port)
 {
 	#ifdef linux
 	fd = ::socket(AF_INET, SOCK_STREAM,0);
-	std::memset(&address, 0, sizeof(address));
+	std::memset(&address, 0, addrLen);
 	address.sin_family = AF_INET;
 	address.sin_addr.s_addr = ip;
 	address.sin_port = htons(port);
@@ -26,7 +29,7 @@ int Socket::socket(int ip, int port)
 
 int Socket::bind()
 {
-	return ::bind(fd, (struct sockaddr*)&address,sizeof(address));
+	return ::bind(fd, (struct sockaddr*)&address, addrLen);
 }
 int Socket::listen(int backlog)
 {
@@ -34,12 +37,25 @@ int Socket::listen(int backlog)
 }
 int Socket::accept(Socket* client)
 {
+	/*
 	struct sockaddr* address = client->getAddress();
 	socklen_t len = sizeof(address);
 	int socket = ::accept(fd, address, &len);
 	client->setFD(socket);
-	return socket;
+	*/
+	return client->accepted(fd);
 }
+
+int Socket::accepted(int _fd)
+{
+	if(!isConnected)
+	{
+		fd = ::accept(_fd, (struct sockaddr*)&address, &addrLen);
+		isConnected = true;
+	}
+	return fd;
+}
+
 
 int Socket::connect()
 {
@@ -54,7 +70,12 @@ int Socket::connect()
 int Socket::recv(char* buff, size_t maxRead)
 {
 	#ifdef linux
-	return ::recv(fd, buff, maxRead-1, 0);
+	ssize_t read = ::recv(fd, buff, maxRead, 0);
+	if (read>0)
+	{
+		buff[std::min((size_t)read,maxRead)]=0;
+	}
+	return read;
 	#endif
 	#ifdef _WIN32
 	return -1;
@@ -74,6 +95,7 @@ int Socket::send(char* message, size_t size)
 int Socket::close()
 {
 	#ifdef linux
+	isConnected = false;
 	return ::close(fd);
 	#endif
 	#ifdef _WIN32
@@ -81,14 +103,25 @@ int Socket::close()
 	#endif
 }
 
-struct sockaddr* Socket::getAddress()
+
+int Socket::poll(int event)
 {
-	return (struct sockaddr*)&address;
+	struct pollfd events;
+	events.fd = fd;
+	events.events = event; //what we want
+	events.revents = 0;
+	#ifdef linux
+	::poll(&events,1,0);
+	#endif
+	#ifdef _WIN32
+	::WSAPoll(&events,1,0);
+	#endif
+	return events.revents;
 }
-int Socket::setFD(int _fd)
+
+bool Socket::Connected()
 {
-	fd = _fd;
-	return fd;
+	return isConnected;
 }
 
 std::string Socket::ToString() const

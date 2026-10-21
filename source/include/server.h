@@ -1,5 +1,9 @@
 #ifndef SERVER_H
 #define SERVER_H 1
+
+#define SOCK_FAIL 2
+#define BIND_FAIL 4
+#define LISTEN_FAIL 8
 #include "../include/board.h"
 #include "../include/playerState.h"
 #include "../include/socket.h"
@@ -15,6 +19,7 @@ class Server
 		Server();
 		~Server();
 
+		int init(int ip, int port);
 		int MainLoop();
 		int Stop();
 		std::string ToString() const;
