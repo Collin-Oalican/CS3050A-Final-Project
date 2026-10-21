@@ -110,9 +110,8 @@ private:
     SDL_Window* window;
     SDL_GLContext glContext;
 
-    // GLuint load_shader_program
-
-
+    // The vertex buffer will always be in this location in shaders
+    static constexpr int VERTEX_BUFFER_LOCATION = 0;
 };
 
 #endif // RENDERER_H

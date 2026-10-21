@@ -26,6 +26,8 @@ else()
 endif()
 list(APPEND CMAKE_PREFIX_PATH "./vcpkg_installed/x64-linux/share/")
 
+# temporary, not sure the best way to handle this - Collin O
+target_compile_definitions(compiler-options INTERFACE ASSET_DIR="${CMAKE_SOURCE_DIR}/assets")
 
 find_package(glad CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
