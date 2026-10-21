@@ -8,6 +8,8 @@
 #include <iostream>
 #include <thread>
 #include <chrono>
+#include <arpa/inet.h>
+
 class Client
 {
 	public:

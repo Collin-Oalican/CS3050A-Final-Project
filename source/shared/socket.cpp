@@ -97,7 +97,7 @@ int Socket::accepted(int _fd)
 int Socket::connect()
 {
 	#ifdef linux
-	return ::connect(fd, (struct sockaddr*)address,sizeof(address));
+	return ::connect(fd, (struct sockaddr*)address, addrLen);
 	#endif
 	#ifdef _WIN32
 	return -1;

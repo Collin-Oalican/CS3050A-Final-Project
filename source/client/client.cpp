@@ -68,13 +68,33 @@ int Client::MainLoop()
 		{
 			std::memset(buff,0,257);
 			read(fileno(stdin),buff,256);
-			if(std::string(buff).compare("q\n") == 0){
+			std::string input = std::string(buff);
+			if(input.compare("q\n") == 0)
+			{
 				std::cout << "quiting" <<std::endl;
-				localSocket->send("QUIT\n");
-
+				if(localServer)
+				{
+					localSocket->send("QUIT\n");
+				}
 				Stop();	
 			}
-			else if(std::string(buff).compare("i\n") == 0){
+			else if(input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
+			{
+				//123.123.123.123 port
+				//inet_addr() from arpa/inet.h
+				int addressEnd = input.find(" ",8);
+				int ip = inet_addr(input.substr(8,addressEnd).c_str());
+				int port = atoi(input.substr(addressEnd,input.size()).c_str());
+				server.socket(ip,port);
+				server.connect();
+				server.send("test send\n");
+
+
+
+
+			}
+			else if(localServer && input.compare("i\n") == 0)
+			{
 				localSocket->send("test message\n");
 			}
 			
@@ -82,7 +102,10 @@ int Client::MainLoop()
 
 
 		if(++i>=10000){
-			localSocket->send("QUIT\n");
+			if(localServer)
+			{
+				localSocket->send("QUIT\n");
+			}
 			Stop();
 		}
 	}
