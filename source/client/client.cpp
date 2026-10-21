@@ -31,6 +31,7 @@ int StartServer(int adminSockfd)
 	std::cout << "========================================="<<std::endl;
 	Server server = Server();
 	server.setAdminSocket(adminSockfd);
+	server.init(0x0100007f,12874);
 	server.MainLoop();
 	std::cout << "thread done"<<std::endl;
 
@@ -80,7 +81,8 @@ int Client::MainLoop()
 		}
 
 
-		if(++i>=100){
+		if(++i>=10000){
+			localSocket->send("QUIT\n");
 			Stop();
 		}
 	}

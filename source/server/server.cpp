@@ -30,16 +30,20 @@ int Server::init(int ip, int port)
 {
 	if (serverSocket.socket(ip, port) == -1)
 	{
+		log << "Socket creation failed: "<<errno<<std::endl;
 		return SOCK_FAIL;
 	}
 	if (serverSocket.bind() != 0)
 	{
+		log << "Socket bind failed: "<<errno<<std::endl;
 		return BIND_FAIL;
 	}
 	if (serverSocket.listen(4) != 0)
 	{
+		log << "Socket listen failed: "<<errno<<std::endl;
 		return LISTEN_FAIL;
 	}
+	log << "listening"<<std::endl;
 	//adminSocket.socket(ip, port
 	// unix socket
 
@@ -60,7 +64,7 @@ int Server::MainLoop()
 	char buff[1025];
 	while(isRunning){
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
-		for(int i = 0; i<2; i++)
+		for(int i = 0; i<4; i++)
 		{
 			if (playerSockets[i].Connected())
 			{	
@@ -68,7 +72,8 @@ int Server::MainLoop()
 				if (revent == POLLRDNORM)
 				{
 					int read = playerSockets[i].recv(buff,1024);
-					printf("C%d:%d %s\n",i,read,buff);
+					//printf(logFile,"C%d:%d %s\n",i,read,buff);
+					log << "C"<<i<<":"<<read<<" "<<buff<<std::endl;
 				}
 				else if ((revent & (POLLRDHUP|POLLHUP)) != 0)
 				{
@@ -80,12 +85,12 @@ int Server::MainLoop()
 				int revent = serverSocket.poll(POLLRDNORM);
 				if(revent == POLLRDNORM)
 				{
+					log << "accepting " <<i<<std::endl;
 					serverSocket.accept(&playerSockets[i]);
 				}
 
 			}
 
-			
 			int revent = adminSocket.poll(POLLRDNORM | POLLRDHUP);
 			if (revent == POLLRDNORM)
 			{

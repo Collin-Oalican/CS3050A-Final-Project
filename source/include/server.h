@@ -37,6 +37,7 @@ class Server
 		Socket adminSocket;
 		bool isRunning;
 		std::fstream log;
+		std::FILE* logFile;
 };
 
 #endif

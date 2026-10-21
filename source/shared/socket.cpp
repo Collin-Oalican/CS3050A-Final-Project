@@ -3,7 +3,7 @@ Socket::Socket()
 {
 	fd = -1;
 	address = nullptr;
-	addrLen = sizeof(address);
+	addrLen = sizeof(struct sockaddr);
 	isConnected = false;
 
 
@@ -21,9 +21,10 @@ Socket::~Socket()
 int Socket::socket(int ip, int port)
 {
 	#ifdef linux
-	fd = ::socket(AF_INET, SOCK_STREAM,0);
-	std::memset(&address, 0, addrLen);
+	fd = ::socket(AF_INET, SOCK_STREAM, 0);
 	address = (struct sockaddr*)(new struct sockaddr_in());
+	addrLen = sizeof(struct sockaddr_in);
+	std::memset(address, 0, addrLen);
 	((struct sockaddr_in*)address)->sin_family = AF_INET;
 	((struct sockaddr_in*)address)->sin_addr.s_addr = ip;
 	((struct sockaddr_in*)address)->sin_port = htons(port);
@@ -37,6 +38,7 @@ int Socket::unixSocket(std::string path)
 {
 	fd = ::socket(AF_UNIX, SOCK_STREAM,0);
 	address = (struct sockaddr*)(new struct sockaddr_un());
+	addrLen = sizeof(struct sockaddr_un);
 	((struct sockaddr_un*)address)->sun_family = AF_UNIX;
 	char cpath[92];
 	if(path.size()>=92)
@@ -64,7 +66,7 @@ int Socket::socketPair()
 
 int Socket::bind()
 {
-	return ::bind(fd, (struct sockaddr*)&address, addrLen);
+	return ::bind(fd, (struct sockaddr*)address, addrLen);
 }
 int Socket::listen(int backlog)
 {
@@ -85,7 +87,7 @@ int Socket::accepted(int _fd)
 {
 	if(!isConnected)
 	{
-		fd = ::accept(_fd, (struct sockaddr*)&address, &addrLen);
+		fd = ::accept(_fd, (struct sockaddr*)address, &addrLen);
 		isConnected = true;
 	}
 	return fd;
@@ -95,7 +97,7 @@ int Socket::accepted(int _fd)
 int Socket::connect()
 {
 	#ifdef linux
-	return ::connect(fd, (struct sockaddr*)&address,sizeof(address));
+	return ::connect(fd, (struct sockaddr*)address,sizeof(address));
 	#endif
 	#ifdef _WIN32
 	return -1;
