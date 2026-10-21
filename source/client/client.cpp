@@ -3,6 +3,7 @@
 Client::Client()
 {
 	localServer = false;
+	localSocket = nullptr;
 }
 
 Client::~Client()
@@ -16,19 +17,24 @@ Client::~Client()
 			serverThread->join();
 		}
 		delete serverThread;
+		if(localSocket != nullptr)
+		{
+			delete localSocket;
+		}
 		std::cout << "delete server thread" << std::endl;
 	}
 }
 
-int StartServer()
+int StartServer(int adminSockfd)
 {
 	std::cout << "thread running"<<std::endl;
 	std::cout << "========================================="<<std::endl;
 	Server server = Server();
+	server.setAdminSocket(adminSockfd);
 	server.MainLoop();
 	std::cout << "thread done"<<std::endl;
 
-	return 1;
+	return 0;
 }
 
 int Client::SpawnServer()
@@ -36,19 +42,43 @@ int Client::SpawnServer()
 	localServer = true;
 	std::cout << "Spawning Server" << std::endl;
 
-	serverThread = new std::thread(StartServer);
+	localSocket = new Socket();
+
+	int fd = localSocket->socketPair();
+	serverThread = new std::thread(StartServer,fd);
 	std::cout << "========================================="<<std::endl;
+
 	return 0;
 }
-
 int Client::MainLoop()
 {
 	std::cout << "Client Main" << std::endl;
 	isRunning = true;
 	int i=0;
+	char buff[257];
+	
 	while(isRunning){
-		std::cout << i << std::endl;
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
+		struct pollfd textin;
+		textin.fd = fileno(stdin);
+		textin.events = POLLIN;
+		textin.revents = 0;
+		if(poll(&textin,1,0)==1)
+		{
+			std::memset(buff,0,257);
+			read(fileno(stdin),buff,256);
+			if(std::string(buff).compare("q\n") == 0){
+				std::cout << "quiting" <<std::endl;
+				localSocket->send("QUIT\n");
+
+				Stop();	
+			}
+			else if(std::string(buff).compare("i\n") == 0){
+				localSocket->send("test message\n");
+			}
+			
+		}
+
 
 		if(++i>=100){
 			Stop();

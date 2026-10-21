@@ -2,13 +2,16 @@
 #include <server.h>
 Server::Server()
 {
+	adminSocket = Socket();
 	serverSocket = Socket();
+	log.open("server.log",std::ios::out | std::ios::trunc);
 
 }
 
 Server::~Server()
 {
-	std::cout << "Server Destructor" << std::endl;
+	log << "Server Destructor" << std::endl;
+	log.close();
 	/*
 	delete serverSocket;
 
@@ -18,6 +21,11 @@ Server::~Server()
 	}
 	*/
 }
+void Server::setAdminSocket(int _fd)
+{
+	adminSocket.setFD(_fd);
+}
+
 int Server::init(int ip, int port)
 {
 	if (serverSocket.socket(ip, port) == -1)
@@ -43,14 +51,15 @@ int Server::init(int ip, int port)
 int Server::MainLoop()
 {
 	
-	std::cout << "server main" << std::endl;
+	log << "server main" << std::endl;
 	isRunning = true;
+	
 
-
+	log<< adminSocket<< adminSocket.Connected() <<std::endl;
 	int i=0;
 	char buff[1025];
 	while(isRunning){
-		std::this_thread::sleep_for(std::chrono::milliseconds(200));
+		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		for(int i = 0; i<2; i++)
 		{
 			if (playerSockets[i].Connected())
@@ -75,18 +84,39 @@ int Server::MainLoop()
 				}
 
 			}
+
+			
+			int revent = adminSocket.poll(POLLRDNORM | POLLRDHUP);
+			if (revent == POLLRDNORM)
+			{
+				adminSocket.recv(buff,1024);
+				log<< "recv: "<<buff << std::endl;
+				if(std::string(buff).compare("QUIT\n") == 0)
+				{
+					log << "quiting" <<std::endl;
+					Stop();	
+				}
+			}
+			else if ((revent & (POLLRDHUP|POLLHUP)) != 0)
+			{
+				Stop();
+			}
+			
+
+
 		}
 
-		if(++i>=100){
+		if(++i>=10000){
 			Stop();
 		}
 	}
+
 	return 0;
 }
 
 int Server::Stop()
 {
-	std::cout << "server stop" << std::endl;
+	log << "server stop" << std::endl;
 	isRunning = false;
 	return isRunning;
 }

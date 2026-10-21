@@ -10,6 +10,7 @@
 #include "../include/card.h"
 #include "../include/deck.h"
 #include <iostream>
+#include <fstream>
 
 #include <chrono>
 #include <thread>
@@ -19,6 +20,7 @@ class Server
 		Server();
 		~Server();
 
+		void setAdminSocket(int adminSockfd);
 		int init(int ip, int port);
 		int MainLoop();
 		int Stop();
@@ -32,7 +34,9 @@ class Server
 		PlayerState players[4];
 		Socket serverSocket;
 		Socket playerSockets[4];
+		Socket adminSocket;
 		bool isRunning;
+		std::fstream log;
 };
 
 #endif

@@ -27,11 +27,12 @@ class Client
 		PlayerState playerState;
 		Board board; // local copy
 		Gui gui;
-		Socket serverConnection;
+		Socket server;
 		bool isRunning;
 		bool localServer;
 		std::thread* serverThread;
-		//Server* server; 
+		Socket* localSocket;
+		//Server* serverObj; 
 };
 
 #endif

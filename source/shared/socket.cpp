@@ -2,6 +2,7 @@
 Socket::Socket()
 {
 	fd = -1;
+	address = nullptr;
 	addrLen = sizeof(address);
 	isConnected = false;
 
@@ -11,6 +12,10 @@ Socket::~Socket()
 {
 	std::cout << "Socket Destructor" << std::endl;
 	close();
+	if(address != nullptr)
+	{
+		delete address;
+	}
 }
 
 int Socket::socket(int ip, int port)
@@ -18,13 +23,43 @@ int Socket::socket(int ip, int port)
 	#ifdef linux
 	fd = ::socket(AF_INET, SOCK_STREAM,0);
 	std::memset(&address, 0, addrLen);
-	address.sin_family = AF_INET;
-	address.sin_addr.s_addr = ip;
-	address.sin_port = htons(port);
+	address = (struct sockaddr*)(new struct sockaddr_in());
+	((struct sockaddr_in*)address)->sin_family = AF_INET;
+	((struct sockaddr_in*)address)->sin_addr.s_addr = ip;
+	((struct sockaddr_in*)address)->sin_port = htons(port);
 	#endif
 	#ifdef _WIN32
 	#endif
 	return fd;
+}
+
+int Socket::unixSocket(std::string path)
+{
+	fd = ::socket(AF_UNIX, SOCK_STREAM,0);
+	address = (struct sockaddr*)(new struct sockaddr_un());
+	((struct sockaddr_un*)address)->sun_family = AF_UNIX;
+	char cpath[92];
+	if(path.size()>=92)
+	{
+		memcpy(cpath, path.substr(0,92).c_str(), 92);
+	}
+	else
+	{
+		memcpy(cpath, path.c_str(), 92);
+	}
+	cpath[91] = 0;
+	memcpy(((struct sockaddr_un*)address)->sun_path, cpath, 92);
+	return fd;
+}
+
+int Socket::socketPair()
+{
+	
+	int fds[2];
+	socketpair(AF_UNIX,SOCK_STREAM,0, fds);
+	setFD(fds[0]);
+	return fds[1];
+
 }
 
 int Socket::bind()
@@ -91,6 +126,10 @@ int Socket::send(char* message, size_t size)
 	return -1;
 	#endif
 }
+int Socket::send(std::string msg)
+{
+	return send(&msg[0],msg.size());
+}
 
 int Socket::close()
 {
@@ -124,9 +163,27 @@ bool Socket::Connected()
 	return isConnected;
 }
 
+int Socket::setFD(int _fd)
+{
+	if(!isConnected)
+	{
+		fd = _fd;
+		isConnected = true;
+		return fd;
+	}
+	return -1;
+}
+
+int Socket::getFD()
+{
+	return fd;
+}
+
 std::string Socket::ToString() const
 {
-	return "Socket";
+	std::string out = "Socket: ";
+	out =out +  std::to_string(1) + "\n";
+	return out;
 }
 
 std::ostream & operator<<(std::ostream & _stream, const Socket &socket)
