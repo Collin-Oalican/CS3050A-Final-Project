@@ -59,26 +59,34 @@ int Client::Connect(int ip, int port)
 	server.send("test send\n");
 	return 0;
 }
+
+int asyncReadCin(std::mutex* mut, std::string* output)
+{
+	std::lock_guard<std::mutex> guard(*mut);
+	char buff[257];
+	buff[257]=0;
+	std::cin.getline(buff,256,'\n');
+	*output = buff;
+
+	return output->size();
+}
+
+
 int Client::MainLoop()
 {
 	std::cout << "Client Main" << std::endl;
 	isRunning = true;
 	int i=0;
-	//char buff[257];
 	
+	std::mutex mut;
+	std::string input;
+	std::thread inputThread(asyncReadCin,&mut,&input);
 	while(isRunning){
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
-		#ifdef linux
-		struct pollfd textin;
-		textin.fd = fileno(stdin);
-		textin.events = POLLIN;
-		textin.revents = 0;
-		if(poll(&textin,1,0)==1)
+		if(mut.try_lock())
 		{
-			std::memset(buff,0,257);
-			read(fileno(stdin),buff,256);
-			std::string input = std::string(buff);
-			if(input.compare("q\n") == 0)
+			if(input.compare("q\r") == 0 || input.compare("q") == 0)
+
 			{
 				std::cout << "quiting" <<std::endl;
 				if(localServer)
@@ -91,18 +99,23 @@ int Client::MainLoop()
 			{
 				//123.123.123.123 port
 				//inet_addr() from arpa/inet.h
-				int addressEnd = input.find(" ",8);
+				//int addressEnd = input.find(" ",8);
 				//int ip = inet_addr(input.substr(8,addressEnd).c_str());
-				int port = atoi(input.substr(addressEnd,input.size()).c_str());
+				//int port = atoi(input.substr(addressEnd,input.size()).c_str());
 				//Connect(ip,port);
 			}
 			else if(localServer && input.compare("i\n") == 0)
 			{
 				localSocket->send("test message\n");
 			}
-			
+			mut.unlock();
+			inputThread.join();
+			if(isRunning)
+			{
+				inputThread = std::thread(asyncReadCin,&mut,&input);
+			}
+
 		}
-		#endif
 
 
 		if(++i>=100){

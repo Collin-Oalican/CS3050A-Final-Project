@@ -24,7 +24,8 @@ else()
     # stops outdated default clion compiler from breaking on windows
     target_link_libraries(compiler-options INTERFACE stdc++exp)
 endif()
-list(APPEND CMAKE_PREFIX_PATH "./vcpkg_installed/x64-linux/share/")
+#list(APPEND CMAKE_PREFIX_PATH "./vcpkg_installed/x64-linux/share/")
+list(APPEND CMAKE_PREFIX_PATH "./vcpkg_installed/x64-windows/share/")
 
 
 find_package(glad CONFIG REQUIRED)
