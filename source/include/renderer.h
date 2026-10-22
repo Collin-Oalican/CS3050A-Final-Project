@@ -24,7 +24,9 @@ struct RenderBuffer
 
 struct RenderPipeline
 {
-    // should be a corresponding [name].vert and [name].frag shader
+    // Sets the shader program of the current render pass:
+    // argument should be the file name corresponding to the shaders excluding the
+    // file extension. [name].vert and [name].frag
     RenderPipeline& SetProgram(std::string_view name);
 
     // probably don't need much else here, can assume we are always
@@ -37,6 +39,7 @@ private:
     static inline std::unordered_map<std::string, GLuint> programMap;
 };
 
+// Can add more types to this for use as uniforms in shaders
 using ProgramConstantType = std::variant<float, uint32_t>;
 
 namespace Cmd

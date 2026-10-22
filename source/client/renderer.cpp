@@ -124,6 +124,11 @@ Renderer::Renderer(SDL_Window* window)
 
     gladLoadGLLoader(reinterpret_cast<GLADloadproc>(SDL_GL_GetProcAddress));
     SDL_Log("Running OpenGL %d.%d\n", GLVersion.major, GLVersion.minor);
+
+    // this is necessary to make OpenGL behave even though we're not going to use it
+    GLuint emptyVao;
+    glCreateVertexArrays(1, &emptyVao);
+    glBindVertexArray(emptyVao);
 }
 
 Renderer::~Renderer()
@@ -132,8 +137,11 @@ Renderer::~Renderer()
 }
 
 // maybe this can go somewhere else if we use std::variant elsewhere
+// what this does is squish all the operator() of the different cases into one
+// struct to use in std::variant
 template<class... Ts> struct Overloaded : Ts... { using Ts::operator()...; };
 
+// it's probably easier to use vulkan at this point
 void Renderer::Submit(const RenderPass& pass)
 {
     GLuint currentProgram;
