@@ -1,8 +1,11 @@
 #include <print>
-#include "client.cpp"
+//#include "client.cpp"
+#include <windows.h>
+#include <cstdio>
 
-int main(int argc, char* argv[])
+int main()//int argc, char* argv[])
 {
+	/*
 	Client client = Client();
 
 	std::cout << client <<" args:"<<argc<< ": ";
@@ -17,8 +20,9 @@ int main(int argc, char* argv[])
 	{
 		client.SpawnServer();
 	}
-
 	client.MainLoop();
+	*/
 
-    return 0;
+	printf("test\n");
+	return 0;
 }

@@ -1,8 +1,12 @@
 #ifndef SOCKET_H
 #define SOCKET_H 1
 #include <iostream>
+#include <stdio.h>
 #ifdef _WIN32
 #endif
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#define POLLRDHUP POLLHUP
 
 #ifdef linux
 #include <sys/socket.h>
@@ -44,8 +48,8 @@ class Socket
 		friend std::ostream & operator<<(std::ostream & _stream, const Socket &socket);
 	private:
 		bool isConnected;
-		#ifdef linux
 		int accepted(int _fd);
+		#ifdef linux
 		int fd;
 		//struct sockaddr_in address;
 		struct sockaddr* address;

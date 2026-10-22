@@ -1,21 +1,26 @@
 #include <socket.h>
 Socket::Socket()
 {
+	#ifdef linux
 	fd = -1;
 	address = nullptr;
 	addrLen = sizeof(struct sockaddr);
 	isConnected = false;
+	#endif
 
 
 }
 Socket::~Socket()
 {
+
+	#ifdef linux
 	std::cout << "Socket Destructor" << std::endl;
 	close();
 	if(address != nullptr)
 	{
 		delete address;
 	}
+	#endif
 }
 
 int Socket::socket(int ip, int port)
@@ -28,14 +33,16 @@ int Socket::socket(int ip, int port)
 	((struct sockaddr_in*)address)->sin_family = AF_INET;
 	((struct sockaddr_in*)address)->sin_addr.s_addr = ip;
 	((struct sockaddr_in*)address)->sin_port = htons(port);
+	return fd;
 	#endif
 	#ifdef _WIN32
+	return -1;
 	#endif
-	return fd;
 }
 
 int Socket::unixSocket(std::string path)
 {
+	#ifdef linux
 	fd = ::socket(AF_UNIX, SOCK_STREAM,0);
 	address = (struct sockaddr*)(new struct sockaddr_un());
 	addrLen = sizeof(struct sockaddr_un);
@@ -52,28 +59,48 @@ int Socket::unixSocket(std::string path)
 	cpath[91] = 0;
 	memcpy(((struct sockaddr_un*)address)->sun_path, cpath, 92);
 	return fd;
+	#endif
+	#ifdef _WIN32
+	return -1;
+	#endif
 }
 
 int Socket::socketPair()
 {
 	
+	#ifdef linux
 	int fds[2];
 	socketpair(AF_UNIX,SOCK_STREAM,0, fds);
 	setFD(fds[0]);
 	return fds[1];
+	#endif
+	#ifdef _WIN32
+	return -1;
+	#endif
 
 }
 
 int Socket::bind()
 {
+	#ifdef linux
 	return ::bind(fd, (struct sockaddr*)address, addrLen);
+	#endif
+	#ifdef _WIN32
+	return -1;
+	#endif
 }
 int Socket::listen(int backlog)
 {
+	#ifdef linux
 	return ::listen(fd, backlog);
+	#endif
+	#ifdef _WIN32
+	return -1;
+	#endif
 }
 int Socket::accept(Socket* client)
 {
+	#ifdef linux
 	/*
 	struct sockaddr* address = client->getAddress();
 	socklen_t len = sizeof(address);
@@ -81,16 +108,25 @@ int Socket::accept(Socket* client)
 	client->setFD(socket);
 	*/
 	return client->accepted(fd);
+	#endif
+	#ifdef _WIN32
+	return -1;
+	#endif
 }
 
 int Socket::accepted(int _fd)
 {
+	#ifdef linux
 	if(!isConnected)
 	{
 		fd = ::accept(_fd, (struct sockaddr*)address, &addrLen);
 		isConnected = true;
 	}
 	return fd;
+	#endif
+	#ifdef _WIN32
+	return -1;
+	#endif
 }
 
 
@@ -130,7 +166,12 @@ int Socket::send(char* message, size_t size)
 }
 int Socket::send(std::string msg)
 {
+	#ifdef linux
 	return send(&msg[0],msg.size());
+	#endif
+	#ifdef _WIN32
+	return -1;
+	#endif
 }
 
 int Socket::close()
@@ -147,17 +188,18 @@ int Socket::close()
 
 int Socket::poll(int event)
 {
+	#ifdef linux
 	struct pollfd events;
 	events.fd = fd;
 	events.events = event; //what we want
 	events.revents = 0;
-	#ifdef linux
 	::poll(&events,1,0);
+	return events.revents;
 	#endif
 	#ifdef _WIN32
-	::WSAPoll(&events,1,0);
+	//::WSAPoll(&events,1,0);
 	#endif
-	return events.revents;
+	return -1;
 }
 
 bool Socket::Connected()
@@ -167,18 +209,27 @@ bool Socket::Connected()
 
 int Socket::setFD(int _fd)
 {
+	#ifdef linux
 	if(!isConnected)
 	{
 		fd = _fd;
 		isConnected = true;
 		return fd;
 	}
+	#endif
+	#ifdef _WIN32
+	#endif
 	return -1;
 }
 
 int Socket::getFD()
 {
+	#ifdef linux
 	return fd;
+	#endif
+	#ifdef _WIN32
+	return -1;
+	#endif
 }
 
 std::string Socket::ToString() const

@@ -8,7 +8,9 @@
 #include <iostream>
 #include <thread>
 #include <chrono>
+#ifdef linux
 #include <arpa/inet.h>
+#endif
 
 class Client
 {

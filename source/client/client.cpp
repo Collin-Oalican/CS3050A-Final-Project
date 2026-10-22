@@ -57,16 +57,18 @@ int Client::Connect(int ip, int port)
 	server.socket(ip,port);
 	server.connect();
 	server.send("test send\n");
+	return 0;
 }
 int Client::MainLoop()
 {
 	std::cout << "Client Main" << std::endl;
 	isRunning = true;
 	int i=0;
-	char buff[257];
+	//char buff[257];
 	
 	while(isRunning){
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
+		#ifdef linux
 		struct pollfd textin;
 		textin.fd = fileno(stdin);
 		textin.events = POLLIN;
@@ -90,9 +92,9 @@ int Client::MainLoop()
 				//123.123.123.123 port
 				//inet_addr() from arpa/inet.h
 				int addressEnd = input.find(" ",8);
-				int ip = inet_addr(input.substr(8,addressEnd).c_str());
+				//int ip = inet_addr(input.substr(8,addressEnd).c_str());
 				int port = atoi(input.substr(addressEnd,input.size()).c_str());
-				Connect(ip,port)
+				//Connect(ip,port);
 			}
 			else if(localServer && input.compare("i\n") == 0)
 			{
@@ -100,9 +102,10 @@ int Client::MainLoop()
 			}
 			
 		}
+		#endif
 
 
-		if(++i>=10000){
+		if(++i>=100){
 			if(localServer)
 			{
 				localSocket->send("QUIT\n");
