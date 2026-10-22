@@ -51,6 +51,13 @@ int Client::SpawnServer()
 
 	return 0;
 }
+int Client::Connect(int ip, int port)
+{
+
+	server.socket(ip,port);
+	server.connect();
+	server.send("test send\n");
+}
 int Client::MainLoop()
 {
 	std::cout << "Client Main" << std::endl;
@@ -85,13 +92,7 @@ int Client::MainLoop()
 				int addressEnd = input.find(" ",8);
 				int ip = inet_addr(input.substr(8,addressEnd).c_str());
 				int port = atoi(input.substr(addressEnd,input.size()).c_str());
-				server.socket(ip,port);
-				server.connect();
-				server.send("test send\n");
-
-
-
-
+				Connect(ip,port)
 			}
 			else if(localServer && input.compare("i\n") == 0)
 			{

@@ -16,6 +16,7 @@ class Client
 		Client();
 		~Client(); // needs a destructor to close sockets and deallocate memory
 
+		int Connect(int ip, int port);
 		int SpawnServer();
 		int MainLoop();
 		int Stop();
