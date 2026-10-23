@@ -6,6 +6,7 @@
 #include <SDL3/SDL.h>
 
 #include <string>
+#include <cstring>
 #include <unordered_map>
 #include <variant>
 #include <vector>
