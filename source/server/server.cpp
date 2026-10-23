@@ -115,10 +115,14 @@ int Server::MainLoop()
 			}
 		}
 
-		/*
+		if(adminSocket == NULL || !adminSocket->Connected())
+		{
+			log << "no admin socket connection" << std::endl;
+			Stop();
+			break;
+		}
 		int revent = 0;
 
-		log << "admin"<<std::endl;
 		int pollRes = adminSocket->poll(POLLRDNORM | POLLRDHUP, &revent);
 		if(pollRes == -1)
 		{
@@ -141,12 +145,11 @@ int Server::MainLoop()
 				Stop();
 			}
 		}
-		*/
 
 
 
 
-		if(++i>=100){
+		if(++i>=10000){
 			Stop();
 		}
 	}

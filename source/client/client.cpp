@@ -76,9 +76,15 @@ int asyncReadCin(std::mutex* mut, std::string* output)
 	buff[257]=0;
 	std::cin.getline(buff,256,'\n');
 	*output = buff;
+	int i = output->find('\r');
+	while(i>=0)
+	{
+		output->erase(i);
+	}
 
 	return output->size();
 }
+
 
 
 int Client::MainLoop()
@@ -94,8 +100,8 @@ int Client::MainLoop()
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		if(mut.try_lock())
 		{
+			std::cout<<input<<std::endl;
 			if(input.compare("q\r") == 0 || input.compare("q") == 0)
-
 			{
 				std::cout << "quiting" <<std::endl;
 				if(localServer)
@@ -106,12 +112,12 @@ int Client::MainLoop()
 			}
 			else if(input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
 			{
-				//123.123.123.123 port
-				//inet_addr() from arpa/inet.h
+				//127.0.0.1 12874
 				int addressEnd = input.find(" ",8);
-				const char* ip = input.substr(8,addressEnd).c_str();
-				const char* port = input.substr(addressEnd,input.size()).c_str();
-				Connect(ip,port);
+				std::string ip = input.substr(8,addressEnd-8);
+				std::string port = input.substr(addressEnd+1,input.size());
+				std::cout << ip <<":"<<port<<std::endl;
+				Connect(ip.c_str(), port.c_str());
 			}
 			else if(localServer && input.compare("i\n") == 0)
 			{

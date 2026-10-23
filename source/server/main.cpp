@@ -19,6 +19,8 @@ int main()
 
 	#endif
 	
+	//listen test working
+	/*
 	Socket test;
 	test.socket();
 	test.listen(1,"12874");
@@ -30,17 +32,18 @@ int main()
 	int ret =test.poll(POLLRDNORM,&revent,10000);
 	std::cout<<(revent==POLLRDNORM)<<" "<<ret<<std::endl;
 	ret = test.accept(&client);
-	//test.close();
+	test.close();
 
 	client.send("test message\n");
 	ret =client.poll(POLLRDNORM,&revent,10000);
 	std::cout<<(revent==POLLRDNORM)<<" "<<ret<<std::endl;
 	char buff[1024];
 	std::memset(buff,0,sizeof(buff));
-	ret = test.recv(buff,1024);
+	ret = client.recv(buff,1024);
 	std::cout <<ret<<": "<< buff <<std::endl;
 	client.send("message 2\n");
-	test.close();
+	client.close();
+	*/
 
 	//client test works
 	/*
@@ -56,14 +59,12 @@ int main()
 	serv.close();
 	*/
 
-	/*
 	Server server = Server();
 	std::cout << server << std::endl;
 	if (server.init("12874") == 0)
 	{
-    	std::println("Hello server");
+		std::println("Hello server");
 	}
 	server.MainLoop();
-	*/
-    return 0;
+	return 0;
 }
