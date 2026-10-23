@@ -1,6 +1,7 @@
 #ifndef SERVER_H
 #define SERVER_H 1
 
+#define STARTUP_FAIL 16
 #define SOCK_FAIL 2
 #define BIND_FAIL 4
 #define LISTEN_FAIL 8
@@ -20,8 +21,8 @@ class Server
 		Server();
 		~Server();
 
-		void setAdminSocket(int adminSockfd);
-		int init(int ip, int port);
+		void setAdminSocket(Socket *adminSock);
+		int init(const char* port);
 		int MainLoop();
 		int Stop();
 		std::string ToString() const;
@@ -34,7 +35,7 @@ class Server
 		PlayerState players[4];
 		Socket serverSocket;
 		Socket playerSockets[4];
-		Socket adminSocket;
+		Socket *adminSocket;
 		bool isRunning;
 		std::fstream log;
 		std::FILE* logFile;

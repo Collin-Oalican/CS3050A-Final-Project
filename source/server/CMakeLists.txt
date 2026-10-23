@@ -22,3 +22,7 @@ target_sources(catan-server PRIVATE
 
 target_link_libraries(catan-server PRIVATE compiler-options)
 target_link_libraries(catan-server PRIVATE catan-shared-lib)
+IF (WIN32)
+	add_definitions(-DWIN32_LEAN_AND_MEAN)
+	target_link_libraries(catan-client PRIVATE wsock32 ws2_32)
+ENDIF()

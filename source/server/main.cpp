@@ -2,15 +2,64 @@
 #include <iostream>
 #include <ostream>
 #include "server.cpp"
+#include <socket.h>
 
 int main()
 {
+	//initialize WPA
+	#ifdef _WIN32
+	WSADATA wsaData;
+	int iResult = WSAStartup(MAKEWORD(2,2), &wsaData);
+	if( iResult != 0)
+	{
+		printf("WSAStartup failed: %d\n",iResult);
+		return 1;
+	}
+
+	#endif
+	
+/*
+	Socket test;
+	test.socket();
+	test.bind();
+	test.listen(1,"12874");
+
+	Socket client;
+	client.socket();
+
+
+	int revent = 0;
+	test.poll(POLLRDNORM, &revent, 100000);
+	test.accept(&client);
+	std::cout <<"connected"<< revent<<std::endl;
+	client.send("test message");
+	client.poll(POLLRDNORM, &revent, 100000);
+	char buff[1024];
+	ZeroMemory(buff,sizeof(buff));
+	test.recv(buff,1024);
+	std::cout << buff <<std::endl;
+	test.close();
+	*/
+	Socket serv;
+	serv.socket();
+	serv.connect("127.0.0.1","12874");
+	serv.send("test message");
+	char buff[1024];
+	ZeroMemory(buff,sizeof(buff));
+	serv.recv(buff,1024);
+	std::cout << buff <<std::endl;
+
+	serv.close();
+
+
+	/*
 	Server server = Server();
 	std::cout << server << std::endl;
-	if (server.init(0x0100007f,12874) == 0)
+	if (server.init("12874") == 0)
 	{
     	std::println("Hello server");
 	}
 	server.MainLoop();
+	*/
     return 0;
 }

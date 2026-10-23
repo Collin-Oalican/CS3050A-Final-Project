@@ -25,13 +25,14 @@ Client::~Client()
 	}
 }
 
-int StartServer(int adminSockfd)
+int StartServer(Socket *adminSock)
 {
 	std::cout << "thread running"<<std::endl;
 	std::cout << "========================================="<<std::endl;
 	Server server = Server();
-	server.setAdminSocket(adminSockfd);
-	server.init(0x0100007f,12874);
+	server.setAdminSocket(adminSock);
+	std::string port = "12874";
+	server.init(port.c_str());
 	server.MainLoop();
 	std::cout << "thread done"<<std::endl;
 
@@ -44,18 +45,26 @@ int Client::SpawnServer()
 	std::cout << "Spawning Server" << std::endl;
 
 	localSocket = new Socket();
+	clientSocket = new Socket();
 
-	int fd = localSocket->socketPair();
-	serverThread = new std::thread(StartServer,fd);
+	localSocket->socketPair(clientSocket);
+	std::string msg = "test message";
+	std::cout << "sending: "<<msg<<std::endl;
+	clientSocket->send(msg);
+	char buff[1025];
+	localSocket->recv(buff,1024);
+	std::cout << "recv: "<<buff << std::endl;
+
+//	serverThread = new std::thread(StartServer, &clientSock);
 	std::cout << "========================================="<<std::endl;
 
 	return 0;
 }
-int Client::Connect(int ip, int port)
+int Client::Connect(const char* ip, const char* port)
 {
 
-	server.socket(ip,port);
-	server.connect();
+	server.socket();
+	server.connect(ip, port);
 	server.send("test send\n");
 	return 0;
 }
@@ -118,7 +127,7 @@ int Client::MainLoop()
 		}
 
 
-		if(++i>=100){
+		if(++i>=10000){
 			if(localServer)
 			{
 				localSocket->send("QUIT\n");

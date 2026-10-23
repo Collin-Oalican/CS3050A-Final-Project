@@ -11,3 +11,7 @@ target_sources(catan-shared-lib PRIVATE
 	playerState.cpp
 	socket.cpp
 )
+IF (WIN32)
+	add_definitions(-DWIN32_LEAN_AND_MEAN)
+	target_link_libraries(catan-shared-lib PRIVATE wsock32 ws2_32 )
+ENDIF()
