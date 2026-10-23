@@ -36,7 +36,7 @@ int main()
 	ret =client.poll(POLLRDNORM,&revent,10000);
 	std::cout<<(revent==POLLRDNORM)<<" "<<ret<<std::endl;
 	char buff[1024];
-	ZeroMemory(buff,sizeof(buff));
+	std::memset(buff,0,sizeof(buff));
 	ret = test.recv(buff,1024);
 	std::cout <<ret<<": "<< buff <<std::endl;
 	client.send("message 2\n");
