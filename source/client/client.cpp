@@ -38,9 +38,15 @@ void Client::Run()
                 running = false;
         }
 
+        RenderPipeline pipeline;
+        pipeline.SetProgram("quad");
+
         RenderPass pass;
-        pass.SetClearColor({1.0, 0.0, 1.0, 1.0});
+        pass.SetClearColor({0.0, 0.0, 0.0, 1.0});
         pass.Clear();
+        pass.BindVertexBuffer(&renderer->UnitQuad());
+        pass.BindPipeline(&pipeline);
+        pass.Draw(6, 1, 0, 0);
 
         renderer->Submit(pass);
 

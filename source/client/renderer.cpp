@@ -2,7 +2,9 @@
 
 #include <glad/glad.h>
 
+#include <filesystem>
 #include <fstream>
+#include <iterator>
 
 RenderBuffer::RenderBuffer(uint32_t size)
     : mappedSize(size)
@@ -46,13 +48,40 @@ RenderPipeline& RenderPipeline::SetProgram(std::string_view name)
 		}
     };
 
-    std::ifstream file;
+    auto compileShader = [&](const std::string& shaderName, GLenum type)
+    {
+        auto shaderDir = std::filesystem::path(ASSET_DIR) / "shaders";
 
-    const char* const source{};
-    GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertexShader, 1, &source, nullptr);
-    glCompileShader(vertexShader);
-    // GLuint handle = glCreateProgram();
+        std::ifstream file;
+        file.open(shaderDir / shaderName);
+        const auto source = std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+        const char* s = source.c_str(); // why is this necessary
+        GLuint shader = glCreateShader(type);
+        glShaderSource(shader, 1, &s, nullptr);
+        glCompileShader(shader);
+        checkShaderStatus(shader);
+        return shader;
+    };
+
+    GLuint vertexShader = compileShader(nameStr + ".vert", GL_VERTEX_SHADER);
+    GLuint fragmentShader = compileShader(nameStr + ".frag", GL_FRAGMENT_SHADER);
+
+    programHandle = glCreateProgram();
+
+    glAttachShader(programHandle, vertexShader);
+    glAttachShader(programHandle, fragmentShader);
+    glLinkProgram(programHandle);
+
+    GLint success;
+    char info[512];
+    glGetProgramiv(programHandle, GL_LINK_STATUS, &success);
+    if (!success) {
+        glGetProgramInfoLog(programHandle, 512, NULL, info);
+        SDL_Log("Failed to link shader program: %s\n", info);
+    }
+
+    glDeleteShader(vertexShader);
+    glDeleteShader(fragmentShader);
 
     return *this;
 }
@@ -95,6 +124,11 @@ Renderer::Renderer(SDL_Window* window)
 
     gladLoadGLLoader(reinterpret_cast<GLADloadproc>(SDL_GL_GetProcAddress));
     SDL_Log("Running OpenGL %d.%d\n", GLVersion.major, GLVersion.minor);
+
+    // this is necessary to make OpenGL behave even though we're not going to use it
+    GLuint emptyVao;
+    glCreateVertexArrays(1, &emptyVao);
+    glBindVertexArray(emptyVao);
 }
 
 Renderer::~Renderer()
@@ -103,21 +137,43 @@ Renderer::~Renderer()
 }
 
 // maybe this can go somewhere else if we use std::variant elsewhere
+// what this does is squish all the operator() of the different cases into one
+// struct to use in std::variant
 template<class... Ts> struct Overloaded : Ts... { using Ts::operator()...; };
 
+// it's probably easier to use vulkan at this point
 void Renderer::Submit(const RenderPass& pass)
 {
+    GLuint currentProgram;
     for (const auto& cmd : pass.commandList)
     {
-        // todo: implement render cmds
         std::visit(Overloaded{
-            [](const Cmd::BindVertexBuffer&) {},
-            [](const Cmd::BindPipeline&) {},
+            [](const Cmd::BindVertexBuffer& buffer)
+            {
+                glBindBufferBase(GL_SHADER_STORAGE_BUFFER, VERTEX_BUFFER_LOCATION, buffer.buffer->handle);
+            },
+            [&](const Cmd::BindPipeline& pipeline)
+            {
+                currentProgram = pipeline.pipeline->programHandle;
+                glUseProgram(currentProgram);
+            },
             [](const Cmd::Clear&)
             {
                 glClear(GL_COLOR_BUFFER_BIT);
             },
-            [](const Cmd::PushConstant&) {},
+            [&](const Cmd::PushConstant& constant)
+            {
+                std::visit(Overloaded{
+                    [&](const float f)
+                    {
+                        glProgramUniform1f(currentProgram, constant.location, f);
+                    },
+                    [&](const uint32_t u)
+                    {
+                        glProgramUniform1ui(currentProgram, constant.location, u);
+                    }
+                }, constant.constant); 
+            },
             [](const Cmd::Draw& draw)
             {
                 glDrawArraysInstancedBaseInstance(GL_TRIANGLES, draw.firstVertex, draw.count, draw.instanceCount, draw.firstInstance);
