@@ -281,10 +281,10 @@ int Socket::connect(const char* ip, const char* port)
 
 int Socket::recv(char* buff, size_t maxRead)
 {
-	ssize_t read = ::recv(sock, buff, maxRead, 0);
+	int64_t read = ::recv(sock, buff, maxRead, 0);
 	if (read>0)
 	{
-		buff[std::min((size_t)read,maxRead)]=0;
+		buff[read]=0;
 	}
 	else if (read < 0)
 	{

@@ -67,13 +67,13 @@ int Server::MainLoop()
 	log << "server main" << std::endl;
 	isRunning = true;
 	
+    int i = 0;
 
 	log<< "admin con:"<< adminSocket->Connected() <<std::endl;
-	int i=0;
 	char buff[1025];
 	while(isRunning){
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
-		for(int i = 0; i<4; i++)
+		for(; i<4; i++)
 		{
 			if (playerSockets[i].Connected())
 			{	
