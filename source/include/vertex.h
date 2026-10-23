@@ -19,14 +19,14 @@ class Vertex
     private:
         // position
         int row;
-        int node;
+        int column;
         // -1 means unoccupied by a player 
         int ownerId = -1;
         BuildingType building = BuildingType::NONE;
     
     public: 
     // constructs a vertex at a given position with no owner or building
-    Vertex(int row, int node);
+    Vertex(int row, int column);
     // checks if a player has a building
     bool isOccupied() const;
     // places a settlement for a player if the vertex is empty
@@ -35,7 +35,7 @@ class Vertex
     void upgradeToCity();
     // getters
     int getRow() const;
-    int getNode() const;
+    int getColumn() const;
     int getOwnerId() const;
     BuildingType getBuildingType() const;
 };

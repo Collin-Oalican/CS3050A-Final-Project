@@ -1,9 +1,9 @@
 #include "vertex.h" 
 
-Vertex::Vertex(int row, int node)
+Vertex::Vertex(int row, int column)
 {
     this->row = row;
-    this->node = node;
+    this->column = column;
 }
 
 int Vertex::getRow() const
@@ -11,9 +11,9 @@ int Vertex::getRow() const
     return this->row;
 }
 
-int Vertex::getNode() const
+int Vertex::getColumn() const
 {
-    return this->node;
+    return this->column;
 }
 
 int Vertex::getOwnerId() const

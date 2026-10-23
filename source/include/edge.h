@@ -9,7 +9,7 @@ class Edge
         // represents the two vertices that the edge connects
         Vertex* vertex1;
         Vertex* vertex2;
-        bool ownerId = -1;
+        int ownerId = -1;
     public:
         // constructs edge with the two vertices it connects and no owner
         Edge(Vertex* vertex1, Vertex* vertex2);

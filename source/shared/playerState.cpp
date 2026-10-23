@@ -1,15 +1,75 @@
 #include <playerState.h>
-PlayerState::PlayerState()
+
+PlayerState::PlayerState(int playerId)
 {
+	this->playerId = playerId;
 }
 
-std::string PlayerState::ToString() const
+// getters
+int PlayerState::getPlayerId() const
 {
-	return "PlayerState";
+	return this->playerId;
 }
 
-std::ostream & operator<<(std::ostream & _stream, const PlayerState &playerState)
+int PlayerState::getResource(ResourceType type) const
 {
-	_stream << playerState.ToString() << std::endl;
-	return _stream;
+	return this->resources[static_cast<int>(type)];
 }
+
+int PlayerState::getRemainingRoads() const
+{
+	return this->remainingRoads;
+}
+
+int PlayerState::getRemainingSettlements() const
+{
+	return this->remainingSettlements;
+}
+
+int PlayerState::getRemainingCities() const
+{
+	return this->remainingCities;
+}
+
+int PlayerState::getVictoryPoints() const
+{
+	return this->victoryPoints;
+}
+
+void PlayerState::addResource(ResourceType type, int amount)
+{
+	this->resources[static_cast<int>(type)] += amount;
+}	
+
+void PlayerState::removeResource(ResourceType type, int amount)
+{
+	this->resources[static_cast<int>(type)] -= amount;
+}
+
+void PlayerState::useRoad()
+{
+	this->remainingRoads--;
+}
+
+void PlayerState::useSettlement()
+{
+	this->remainingSettlements--;
+}
+
+void PlayerState::useCity()
+{
+	this->remainingCities--;
+}
+
+void PlayerState::returnSettlement()
+{
+	this->remainingSettlements++;
+}
+
+void PlayerState::addVictoryPoints(int points)
+{
+	this->victoryPoints += points;
+}
+
+
+
