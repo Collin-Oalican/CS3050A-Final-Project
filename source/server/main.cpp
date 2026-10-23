@@ -1,6 +1,7 @@
 #include <print>
 #include <iostream>
 #include <ostream>
+#include <cstring>
 #include "server.cpp"
 #include <socket.h>
 
@@ -18,28 +19,28 @@ int main()
 
 	#endif
 	
-/*
 	Socket test;
 	test.socket();
-	test.bind();
 	test.listen(1,"12874");
 
 	Socket client;
 	client.socket();
 
-
 	int revent = 0;
-	test.poll(POLLRDNORM, &revent, 100000);
-	test.accept(&client);
-	std::cout <<"connected"<< revent<<std::endl;
+	int ret =test.poll(POLLRDNORM,&revent,10000);
+	std::cout<<revent<<" "<<ret<<std::endl;
+	ret = test.accept(&client);
+
+	std::cout <<"connected"<<ret<<std::endl;
 	client.send("test message");
-	client.poll(POLLRDNORM, &revent, 100000);
 	char buff[1024];
 	ZeroMemory(buff,sizeof(buff));
 	test.recv(buff,1024);
 	std::cout << buff <<std::endl;
 	test.close();
-	*/
+
+	//client test works
+	/*
 	Socket serv;
 	serv.socket();
 	serv.connect("127.0.0.1","12874");
@@ -50,7 +51,7 @@ int main()
 	std::cout << buff <<std::endl;
 
 	serv.close();
-
+	*/
 
 	/*
 	Server server = Server();

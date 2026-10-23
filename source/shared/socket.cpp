@@ -157,7 +157,8 @@ int Socket::accept(Socket* client)
 	#endif
 	#ifdef _WIN32
 
-	return -1;
+	std::cout << "sock"<<sock<<std::endl;
+	return client->accepted(sock);
 	#endif
 }
 
@@ -176,6 +177,9 @@ int Socket::accepted(SOCKET serv)
 {
 	if(!isConnected)
 	{
+		//not listening?
+		std::cout << "sock"<<serv<<"  ";
+		std::cout <<(serv==INVALID_SOCKET)<<std::endl;
 		sock = ::accept(serv, NULL, NULL);
 		if( sock = INVALID_SOCKET)
 		{
