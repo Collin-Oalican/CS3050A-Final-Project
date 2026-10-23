@@ -19,7 +19,7 @@ class Client
 		Client();
 		~Client(); // needs a destructor to close sockets and deallocate memory
 
-		int Connect(const char* ip, const char* port);
+		int ConnectToServer(const char* ip, const char* port);
 		int init();
 		int init(int _hostPort);
 		int MainLoop();

@@ -59,9 +59,9 @@ int Client::SpawnServer()
 
 	return 0;
 }
-int Client::Connect(const char* ip, const char* port)
+int Client::ConnectToServer(const char* ip, const char* port)
 {
-
+	
 	server.socket();
 	server.connect(ip, port);
 	server.send("test send\n");
@@ -86,6 +86,7 @@ int asyncReadCin(std::mutex* mut, std::string* output)
 
 int Client::init()
 {
+
 	return 0;
 }
 int Client::init(int _hostPort)
@@ -109,7 +110,10 @@ int Client::MainLoop()
 
 	if(localServer)
 	{
-		Connect("127.0.0.1",std::to_string(hostPort).c_str());
+		//seems like if we do this to early it fails
+		// the print statement adds enough delay that it works for now
+		//std::cout<<"here"<<std::endl;
+		//Connect("127.0.0.1",std::to_string(hostPort).c_str());
 	}
 
 	while(isRunning){
@@ -126,14 +130,13 @@ int Client::MainLoop()
 				}
 				Stop();
 			}
-			else if(!localServer && input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
+			else if(input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
 			{
 				//127.0.0.1 12874
 				int addressEnd = input.find(" ",8);
 				std::string ip = input.substr(8,addressEnd-8);
 				std::string port = input.substr(addressEnd+1,input.size());
-				std::cout << ip <<":"<<port<<std::endl;
-				Connect(ip.c_str(), port.c_str());
+				ConnectToServer(ip.c_str(), port.c_str());
 			}
 			else if(localServer && input.compare("i") == 0)
 			{

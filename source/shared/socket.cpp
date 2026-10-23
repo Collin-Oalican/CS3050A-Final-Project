@@ -35,6 +35,13 @@ int Socket::socket()
 	return sock;
 	#endif
 	#ifdef _WIN32
+	WSADATA wsaData;
+	int iResult = WSAStartup(MAKEWORD(2,2), &wsaData);
+	if(iResult != 0)
+	{
+		std::cout << "WSAStartup failed: "<<iResult<<std::endl;
+		return -1;
+	}
 
 	ZeroMemory(&hint, sizeof(hint));
 	hint.ai_family = AF_INET;

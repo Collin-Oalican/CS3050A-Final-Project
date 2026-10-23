@@ -29,16 +29,7 @@ void Server::setAdminSocket(Socket *sock)
 
 int Server::init(const char* port)
 {
-	#ifdef _WIN32
-	WSADATA wsaData;
-	int iResult = WSAStartup(MAKEWORD(2,2), &wsaData);
-	if(iResult != 0)
-	{
-		log << "WSAStartup failed: "<<iResult<<std::endl;
-		return STARTUP_FAIL;
-	}
-	#endif
-	log << "testing"<<std::endl;
+		log << "testing"<<std::endl;
 	if (serverSocket.socket() == -1)
 	{
 		#ifdef _WIN32
@@ -77,7 +68,7 @@ int Server::MainLoop()
 	isRunning = true;
 	
 
-	//log<< "admin con:"<< adminSocket->Connected() <<std::endl;
+	log<< "admin con:"<< adminSocket->Connected() <<std::endl;
 	int i=0;
 	char buff[1025];
 	while(isRunning){
