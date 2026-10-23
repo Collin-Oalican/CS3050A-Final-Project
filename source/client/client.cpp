@@ -88,6 +88,7 @@ int asyncReadCin(std::mutex* mut, std::string* output)
 	size_t i = output->find('\r');
 	while(i != std::string::npos)
 	{
+		i = output->find('\r');
 		output->erase(i);
 	}
 
