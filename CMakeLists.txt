@@ -24,6 +24,10 @@ else()
     # stops outdated default clion compiler from breaking on windows
     target_link_libraries(compiler-options INTERFACE stdc++exp)
 endif()
+
+# cross compiling for testing
+#set(VCPKG_CMAKE_SYSTEM_NAME "")
+#list(APPEND CMAKE_PREFIX_PATH "./vcpkg_installed/x64-linux/share/")
 IF(WIN32)
 	list(APPEND CMAKE_PREFIX_PATH "./vcpkg_installed/x64-windows/share/")
 ENDIF()
