@@ -86,6 +86,7 @@ void Socket::socketPair(Socket* other)
 	
 	list.listen(1, "12875");
 	connect("127.0.0.1","12875");
+	//not sure this works if they are both on this thread?
 	list.accept(other);
 	#endif
 
@@ -128,10 +129,8 @@ int Socket::listen(int backlog, const char* port)
 		WSACleanup();
 		return 1;
 	}
-	sock = INVALID_SOCKET;
-	ptr = result;
 
-	sock = ::socket(ptr->ai_family, ptr->ai_socktype, ptr->ai_protocol);
+	sock = ::socket(result->ai_family, result->ai_socktype, result->ai_protocol);
 	if(sock == INVALID_SOCKET)
 	{
 		printf("Error at socket(): %ld\n", WSAGetLastError());
@@ -139,6 +138,27 @@ int Socket::listen(int backlog, const char* port)
 		WSACleanup();
 		return 1;
 	}
+
+	iResult = bind(sock,result->ai_addr, (int)result->ai->addrlen);
+	if(sock == INVALID_SOCKET)
+	{
+		printf("bind failed with error: %d\n", WSAGetLastError());
+		freeaddrinfo(result);
+		closesocket(sock);
+		WSACleanup();
+		return 1;
+	}
+	freeaddrinfo(result);
+
+	iResult = listen(sock,backlog);
+	if(iResult == INVALID_SOCKET)
+	{
+		printf("listen failed with error: %d\n", WSAGetLastError());
+		closesocket(sock);
+		WSACleanup();
+		return 1;
+	}
+
 
 	return 0;
 
