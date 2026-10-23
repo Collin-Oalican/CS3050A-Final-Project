@@ -280,10 +280,10 @@ int Socket::connect(const char* ip, const char* port)
 
 int Socket::recv(char* buff, size_t maxRead)
 {
-	ssize_t read = ::recv(sock, buff, maxRead, 0);
+	int64_t read = ::recv(sock, buff, maxRead, 0);
 	if (read>0)
 	{
-		buff[std::min((size_t)read,maxRead)]=0;
+		buff[read]=0;
 	}
 	else if (read < 0)
 	{
@@ -351,13 +351,14 @@ int Socket::poll(int event, int* revent, int timeout)
 	events.events = event; //what we want
 	events.revents = 0;
 	int iResult = ::poll(&events,1,timeout);
+	*revent = events->revents;
 	#endif
 	#ifdef _WIN32
-	WSAPOLLFD events;
-	events.fd = sock;
-	events.events = event;
-	events.revents = 0;
-	int iResult = ::WSAPoll(&events,1,timeout);
+	LPWSAPOLLFD events;
+	events->fd = sock;
+	events->events = event;
+	events->revents = 0;
+	int iResult = ::WSAPoll(events,1,timeout);
 	if (iResult == SOCKET_ERROR)
 	{
 		printf("poll failed: %d\n",Connected()==true?1:0);
@@ -367,8 +368,8 @@ int Socket::poll(int event, int* revent, int timeout)
 
 		return -1;
 	}
+	*revent = events->revents;
 	#endif
-	*revent = events.revents;
 	return iResult;
 }
 

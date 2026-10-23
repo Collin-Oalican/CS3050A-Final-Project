@@ -82,16 +82,18 @@ int asyncReadCin(std::mutex* mut, std::string* output)
 {
 	std::lock_guard<std::mutex> guard(*mut);
 	char buff[257];
-	buff[257]=0;
+	buff[256]=0;
 	std::cin.getline(buff,256,'\n');
 	*output = buff;
-	int i = output->find('\r');
-	while(i>=0)
+	size_t i = output->find('\r');
+	while(i != std::string::npos)
 	{
+		i = output->find('\r');
 		output->erase(i);
 	}
 
-	return output->size();
+    // cast to get it to compile double check this maybe - Collin O
+	return static_cast<int>(output->size());
 }
 
 int Client::init()
@@ -143,7 +145,7 @@ int Client::MainLoop()
 			else if(input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
 			{
 				//127.0.0.1 12874
-				int addressEnd = input.find(" ",8);
+				size_t addressEnd = input.find(" ",8);
 				std::string ip = input.substr(8,addressEnd-8);
 				std::string port = input.substr(addressEnd+1,input.size());
 				ConnectToServer(ip.c_str(), port.c_str());

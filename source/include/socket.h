@@ -2,6 +2,9 @@
 #define SOCKET_H 1
 #include <iostream>
 #include <stdio.h>
+#include <cstdint>
+#include <string>
+#include <stddef.h>
 #ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
