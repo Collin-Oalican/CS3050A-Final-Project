@@ -351,6 +351,7 @@ int Socket::poll(int event, int* revent, int timeout)
 	events.events = event; //what we want
 	events.revents = 0;
 	int iResult = ::poll(&events,1,timeout);
+	*revent = events->revents;
 	#endif
 	#ifdef _WIN32
 	LPWSAPOLLFD events;
@@ -367,8 +368,8 @@ int Socket::poll(int event, int* revent, int timeout)
 
 		return -1;
 	}
+	*revent = events->revents;
 	#endif
-	*revent = events.revents;
 	return iResult;
 }
 
