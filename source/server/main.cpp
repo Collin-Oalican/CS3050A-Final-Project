@@ -32,13 +32,14 @@ int main()
 	ret = test.accept(&client);
 	//test.close();
 
-	client.send("test message");
+	client.send("test message\n");
 	ret =client.poll(POLLRDNORM,&revent,10000);
 	std::cout<<(revent==POLLRDNORM)<<" "<<ret<<std::endl;
 	char buff[1024];
 	ZeroMemory(buff,sizeof(buff));
-	test.recv(buff,1024);
-	std::cout << buff <<std::endl;
+	ret = test.recv(buff,1024);
+	std::cout <<ret<<": "<< buff <<std::endl;
+	client.send("message 2\n");
 	test.close();
 
 	//client test works
