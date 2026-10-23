@@ -45,21 +45,10 @@ int Server::init(const char* port)
 		log << "Socket creation failed: "<<WSAGetLastError()<<std::endl;
 		#endif
 		#ifdef linux 
-		log << "Socket creation failed: "<<errno<<std::endl;
+		log << "Socket creation failed: "<<strerror(errno)<<std::endl;
 		#endif
 
 		return SOCK_FAIL;
-	}
-	if (serverSocket.bind() != 0)
-	{
-		#ifdef _WIN32
-		log << "Socket bind failed: "<<WSAGetLastError()<<std::endl;
-		#endif
-		#ifdef linux 
-		log << "Socket bind failed: "<<errno<<std::endl;
-		#endif
-
-		return BIND_FAIL;
 	}
 	if (serverSocket.listen(4, port) != 0)
 	{

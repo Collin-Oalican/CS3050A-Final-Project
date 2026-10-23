@@ -30,7 +30,6 @@ class Socket
 		int unixSocket(std::string path);
 		int socket();
 		void socketPair(Socket *otherSock);
-		int bind();
 		int listen(int backlog, const char* port);
 		int accept(Socket* client);
 		int connect(const char* ip, const char* port);

@@ -91,17 +91,7 @@ void Socket::socketPair(Socket* other)
 
 }
 
-//can be merged into socket()
-int Socket::bind()
-{
-	#ifdef linux
-	return ::bind(sock, (struct sockaddr*)address, addrLen);
-	#endif
-	#ifdef _WIN32
 
-	return 0;
-	#endif
-}
 int Socket::listen(int backlog, const char* port)
 {
 	#ifdef linux
@@ -112,6 +102,12 @@ int Socket::listen(int backlog, const char* port)
 	((struct sockaddr_in*)address)->sin_addr.s_addr = 0x0100007f;//127.0.0.1
 	((struct sockaddr_in*)address)->sin_port = htons(atoi(port));
 
+	int iResult = ::bind(sock, (struct sockaddr*)address, addrLen);
+	if (iResult != 0)
+	{
+		printf("bind failed: %d\n",iResult);
+		return 1;
+	}
 
 	return ::listen(sock, backlog);
 	#endif

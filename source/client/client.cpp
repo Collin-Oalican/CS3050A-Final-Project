@@ -55,7 +55,7 @@ int Client::SpawnServer()
 	localSocket->recv(buff,1024);
 	std::cout << "recv: "<<buff << std::endl;
 
-//	serverThread = new std::thread(StartServer, &clientSock);
+	serverThread = new std::thread(StartServer, clientSocket);
 	std::cout << "========================================="<<std::endl;
 
 	return 0;
@@ -108,10 +108,10 @@ int Client::MainLoop()
 			{
 				//123.123.123.123 port
 				//inet_addr() from arpa/inet.h
-				//int addressEnd = input.find(" ",8);
-				//int ip = inet_addr(input.substr(8,addressEnd).c_str());
-				//int port = atoi(input.substr(addressEnd,input.size()).c_str());
-				//Connect(ip,port);
+				int addressEnd = input.find(" ",8);
+				const char* ip = input.substr(8,addressEnd).c_str();
+				const char* port = input.substr(addressEnd,input.size()).c_str();
+				Connect(ip,port);
 			}
 			else if(localServer && input.compare("i\n") == 0)
 			{
