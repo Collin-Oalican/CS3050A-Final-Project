@@ -184,7 +184,6 @@ int Socket::accept(Socket* client)
 	#endif
 	#ifdef _WIN32
 
-	std::cout << "sock"<<sock<<std::endl;
 	return client->accepted(sock);
 	#endif
 }

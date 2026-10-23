@@ -55,7 +55,7 @@ int Client::SpawnServer()
 	std::cout << "recv: "<<buff << std::endl;
 
 	serverThread = new std::thread(StartServer, clientSocket, hostPort);
-	std::cout << "========================================="<<std::endl;
+	std::cout << "=========================================" << std::endl;
 
 	return 0;
 }
@@ -64,7 +64,17 @@ int Client::ConnectToServer(const char* ip, const char* port)
 	
 	server.socket();
 	server.connect(ip, port);
-	server.send("test send\n");
+	//handshake
+	server.send("HELLO");
+	/*
+	char* buff[1025];
+	int revent = 0;
+	int ret = server.poll(POLLRDNORM, &revent, 60000);// one minute timeout
+	if( ret == 1 && revent == POLLRDNORM)
+	{
+		server.recv(buff,1024);
+	}
+	*/
 	return 0;
 }
 

@@ -73,24 +73,24 @@ int Server::MainLoop()
 	char buff[1025];
 	while(isRunning){
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
-		for(int i = 0; i<4; i++)
+		for(int j = 0; j<4; j++)
 		{
-			if (playerSockets[i].Connected())
+			if (playerSockets[j].Connected())
 			{	
 			//	log << i<<std::endl;
 				int revent = 0;
-				if (playerSockets[i].poll(POLLRDNORM | POLLRDHUP, &revent))
+				if (playerSockets[j].poll(POLLRDNORM | POLLRDHUP, &revent))
 				{
 					if (revent == POLLRDNORM)
 					{
-						int read = playerSockets[i].recv(buff,1024);
+						int read = playerSockets[j].recv(buff,1024);
 						//printf(logFile,"C%d:%d %s\n",i,read,buff);
-						log << "C"<<i<<":"<<read<<" "<<buff<<std::endl;
+						log << "C"<<j<<":"<<read<<" "<<buff<<std::endl;
 					}
 					else if ((revent & (POLLRDHUP|POLLHUP)) != 0)
 					{
-						playerSockets[i].close();
-						log <<i<< " disconnected"<<std::endl;
+						playerSockets[j].close();
+						log <<j<< " disconnected"<<std::endl;
 					}
 				}
 			}
@@ -99,7 +99,8 @@ int Server::MainLoop()
 				int revent = 0;
 				if(serverSocket.poll(POLLRDNORM, &revent) && revent == POLLRDNORM)
 				{
-					serverSocket.accept(&playerSockets[i]);
+					serverSocket.accept(&playerSockets[j]);
+					//do sync
 					log <<i<< " connected"<<std::endl;
 				}
 
