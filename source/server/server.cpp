@@ -77,7 +77,7 @@ int Server::MainLoop()
 		{
 			if (playerSockets[j].Connected())
 			{	
-			//	log << i<<std::endl;
+				std::cout<<"play"<< i<<std::endl;
 				int revent = 0;
 				if (playerSockets[j].poll(POLLRDNORM | POLLRDHUP, &revent))
 				{
@@ -115,6 +115,9 @@ int Server::MainLoop()
 		}
 		int revent = 0;
 
+		std::cout<<"admin"<<std::endl;
+		std::cout<<adminSocket<<std::endl;
+		std::cout<<adminSocket->Connected()<<std::endl;
 		int pollRes = adminSocket->poll(POLLRDNORM | POLLRDHUP, &revent);
 		if(pollRes == -1)
 		{

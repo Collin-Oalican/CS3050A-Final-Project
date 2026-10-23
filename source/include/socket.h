@@ -45,8 +45,14 @@ class Socket
 		int poll(int event, int* revent);
 		int poll(int event, int* revent, int timeout);
 
+		#ifdef linux
 		int setFD(int _sock);
 		int getFD();
+		#endif
+		#ifdef _WIN32
+		int setFD(SOCKET _sock);
+		SOCKET getFD();
+		#endif
 		
 		std::string ToString() const;
 	

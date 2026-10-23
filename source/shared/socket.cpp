@@ -358,6 +358,7 @@ int Socket::poll(int event, int* revent, int timeout)
 	events.fd = sock;
 	events.events = event;
 	events.revents = 0;
+	std::cout << events.fd <<std::endl;
 	int iResult = ::WSAPoll((LPWSAPOLLFD)&events,1,timeout);
 	if (iResult == SOCKET_ERROR)
 	{
@@ -378,29 +379,30 @@ bool Socket::Connected()
 	return isConnected;
 }
 
-int Socket::setFD(int _fd)
-{
 	#ifdef linux
+int Socket::setFD(int _fd)
+#endif
+	#ifdef _WIN32
+int Socket::setFD(SOCKET _fd)
+	#endif
+{
 	if(!isConnected)
 	{
 		sock = _fd;
 		isConnected = true;
 		return sock;
 	}
-	#endif
-	#ifdef _WIN32
-	#endif
 	return -1;
 }
 
-int Socket::getFD()
-{
 	#ifdef linux
-	return sock;
+int Socket::getFD()
 	#endif
 	#ifdef _WIN32
-	return -1;
+SOCKET Socket::getFD()
 	#endif
+{
+	return sock;
 }
 
 std::string Socket::ToString() const
