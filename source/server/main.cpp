@@ -28,11 +28,13 @@ int main()
 
 	int revent = 0;
 	int ret =test.poll(POLLRDNORM,&revent,10000);
-	std::cout<<revent<<" "<<ret<<std::endl;
+	std::cout<<(revent==POLLRDNORM)<<" "<<ret<<std::endl;
 	ret = test.accept(&client);
+	//test.close();
 
-	std::cout <<"connected"<<ret<<std::endl;
 	client.send("test message");
+	ret =client.poll(POLLRDNORM,&revent,10000);
+	std::cout<<(revent==POLLRDNORM)<<" "<<ret<<std::endl;
 	char buff[1024];
 	ZeroMemory(buff,sizeof(buff));
 	test.recv(buff,1024);

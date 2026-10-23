@@ -139,7 +139,7 @@ int Socket::listen(int backlog, const char* port)
 		return 1;
 	}
 
-	iResult = bind(sock,result->ai_addr, (int)result->ai->addrlen);
+	iResult = ::bind(sock,result->ai_addr, (int)result->ai_addrlen);
 	if(sock == INVALID_SOCKET)
 	{
 		printf("bind failed with error: %d\n", WSAGetLastError());
@@ -150,7 +150,7 @@ int Socket::listen(int backlog, const char* port)
 	}
 	freeaddrinfo(result);
 
-	iResult = listen(sock,backlog);
+	iResult = ::listen(sock,backlog);
 	if(iResult == INVALID_SOCKET)
 	{
 		printf("listen failed with error: %d\n", WSAGetLastError());
@@ -198,12 +198,10 @@ int Socket::accepted(SOCKET serv)
 	if(!isConnected)
 	{
 		//not listening?
-		std::cout << "sock"<<serv<<"  ";
-		std::cout <<(serv==INVALID_SOCKET)<<std::endl;
 		sock = ::accept(serv, NULL, NULL);
-		if( sock = INVALID_SOCKET)
+		if( sock == INVALID_SOCKET)
 		{
-			printf("accept failed: %d\n",WSAGetLastError());
+			printf("accept failed: %ld\n",WSAGetLastError());
 			closesocket(serv);
 			WSACleanup();
 			return 1;
