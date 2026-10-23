@@ -9,13 +9,13 @@
 #endif
 
 #ifdef linux
-typedef int sock_id
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <netinet/in.h>
 #include <cstring>
 #include <unistd.h>
 #include <poll.h>
+#include <arpa/inet.h>
 #endif
 
 

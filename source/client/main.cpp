@@ -1,8 +1,8 @@
 #include <print>
 #include "client.cpp"
-#include <windows.h>
 #include <cstdio>
 #ifdef _WIN32
+#include <windows.h>
 #include <winsock.h>
 #include <winsock2.h>
 

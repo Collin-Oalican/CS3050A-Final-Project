@@ -157,7 +157,7 @@ int Socket::accept(Socket* client)
 	int socket = ::accept(sock, address, &len);
 	client->setFD(socket);
 	*/
-	return client->accepted(&this);
+	return client->accepted(sock);
 	#endif
 	#ifdef _WIN32
 
@@ -277,7 +277,7 @@ int Socket::send(char* message, size_t size)
 {
 	int iResult = ::send(sock, message, size,0);
 	#ifdef linux
-	if (iResult != 0)
+	if (iResult != size)
 	{
 		printf("send failed: %d\n",errno);
 		::close(sock);
@@ -326,7 +326,7 @@ int Socket::poll(int event, int* revent, int timeout)
 	events.fd = sock;
 	events.events = event; //what we want
 	events.revents = 0;
-	::poll(&events,1,timeout);
+	int iResult = ::poll(&events,1,timeout);
 	#endif
 	#ifdef _WIN32
 	WSAPOLLFD events;
