@@ -354,11 +354,11 @@ int Socket::poll(int event, int* revent, int timeout)
 	*revent = events->revents;
 	#endif
 	#ifdef _WIN32
-	LPWSAPOLLFD events;
-	events->fd = sock;
-	events->events = event;
-	events->revents = 0;
-	int iResult = ::WSAPoll(events,1,timeout);
+	WSAPOLLFD events;
+	events.fd = sock;
+	events.events = event;
+	events.revents = 0;
+	int iResult = ::WSAPoll((LPWSAPOLLFD)&events,1,timeout);
 	if (iResult == SOCKET_ERROR)
 	{
 		printf("poll failed: %d\n",Connected()==true?1:0);
@@ -368,7 +368,7 @@ int Socket::poll(int event, int* revent, int timeout)
 
 		return -1;
 	}
-	*revent = events->revents;
+	*revent = events.revents;
 	#endif
 	return iResult;
 }
