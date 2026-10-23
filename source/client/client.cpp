@@ -25,14 +25,13 @@ Client::~Client()
 	}
 }
 
-int StartServer(Socket *adminSock)
+int StartServer(Socket *adminSock, int port)
 {
 	std::cout << "thread running"<<std::endl;
 	std::cout << "========================================="<<std::endl;
 	Server server = Server();
 	server.setAdminSocket(adminSock);
-	std::string port = "12874";
-	server.init(port.c_str());
+	server.init(std::to_string(port).c_str());
 	server.MainLoop();
 	std::cout << "thread done"<<std::endl;
 
@@ -55,7 +54,7 @@ int Client::SpawnServer()
 	localSocket->recv(buff,1024);
 	std::cout << "recv: "<<buff << std::endl;
 
-	serverThread = new std::thread(StartServer, clientSocket);
+	serverThread = new std::thread(StartServer, clientSocket, hostPort);
 	std::cout << "========================================="<<std::endl;
 
 	return 0;
@@ -85,6 +84,17 @@ int asyncReadCin(std::mutex* mut, std::string* output)
 	return output->size();
 }
 
+int Client::init()
+{
+	return 0;
+}
+int Client::init(int _hostPort)
+{
+	hostPort = _hostPort;
+	SpawnServer();
+	return init();
+}
+
 
 
 int Client::MainLoop()
@@ -96,6 +106,12 @@ int Client::MainLoop()
 	std::mutex mut;
 	std::string input;
 	std::thread inputThread(asyncReadCin,&mut,&input);
+
+	if(localServer)
+	{
+		Connect("127.0.0.1",std::to_string(hostPort).c_str());
+	}
+
 	while(isRunning){
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		if(mut.try_lock())
@@ -108,9 +124,9 @@ int Client::MainLoop()
 				{
 					localSocket->send("QUIT\n");
 				}
-				Stop();	
+				Stop();
 			}
-			else if(input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
+			else if(!localServer && input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
 			{
 				//127.0.0.1 12874
 				int addressEnd = input.find(" ",8);
@@ -119,9 +135,13 @@ int Client::MainLoop()
 				std::cout << ip <<":"<<port<<std::endl;
 				Connect(ip.c_str(), port.c_str());
 			}
-			else if(localServer && input.compare("i\n") == 0)
+			else if(localServer && input.compare("i") == 0)
 			{
 				localSocket->send("test message\n");
+			}
+			else if(input.substr(0,3).compare("msg") == 0)
+			{
+				server.send(input.substr(4,input.size()));
 			}
 			mut.unlock();
 			inputThread.join();
@@ -129,7 +149,6 @@ int Client::MainLoop()
 			{
 				inputThread = std::thread(asyncReadCin,&mut,&input);
 			}
-
 		}
 
 

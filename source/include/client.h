@@ -20,7 +20,8 @@ class Client
 		~Client(); // needs a destructor to close sockets and deallocate memory
 
 		int Connect(const char* ip, const char* port);
-		int SpawnServer();
+		int init();
+		int init(int _hostPort);
 		int MainLoop();
 		int Stop();
 
@@ -30,12 +31,14 @@ class Client
 		friend std::ostream & operator<<(std::ostream & _stream, const Client &client);
 
 	private:
+		int SpawnServer();
 		PlayerState playerState;
 		Board board; // local copy
 		Gui gui;
 		Socket server;
 		bool isRunning;
 		bool localServer;
+		int hostPort;
 		std::thread* serverThread;
 		Socket* localSocket;
 		Socket* clientSocket;
