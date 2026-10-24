@@ -56,8 +56,15 @@ int Client::SpawnServer()
 	std::string msg = "test message";
 	std::cout << "sending: "<<msg<<std::endl;
 	clientSocket->send(msg);
+	int revent =0;
+	localSocket->poll(POLLRDNORM,&revent,0);
 	char buff[1025];
 	localSocket->recv(buff,1024);
+	std::cout << "recv: "<<buff << std::endl;
+	std::cout << "sending: "<<msg<<std::endl;
+	localSocket->send(msg);
+	clientSocket->poll(POLLRDNORM,&revent,0);
+	clientSocket->recv(buff,1024);
 	std::cout << "recv: "<<buff << std::endl;
 
 	serverThread = new std::thread(StartServer, clientSocket->getFD(), hostPort);
