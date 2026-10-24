@@ -87,7 +87,6 @@ int Server::MainLoop()
 		{
 			if (playerSockets[j].Connected())
 			{	
-				std::cout<<"play"<< i<<std::endl;
 				int revent = 0;
 				if (playerSockets[j].poll(POLLRDNORM | POLLRDHUP, &revent))
 				{
