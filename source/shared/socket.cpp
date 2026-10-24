@@ -359,7 +359,6 @@ int Socket::poll(int event, int* revent, int timeout)
 	events.fd = sock;
 	events.events = event;
 	events.revents = 0;
-	std::cout << events.fd <<std::endl;
 	int iResult = ::WSAPoll((LPWSAPOLLFD)&events,1,timeout);
 	if (iResult == SOCKET_ERROR)
 	{

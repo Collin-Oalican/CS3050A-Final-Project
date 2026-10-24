@@ -125,10 +125,7 @@ int Server::MainLoop()
 		}
 		int revent = 0;
 
-		std::cout<<"admin"<<std::endl;
-		std::cout<<adminSocket<<std::endl;
-		std::cout<<adminSocket->Connected()<<std::endl;
-		int pollRes = adminSocket->poll(POLLRDNORM | POLLRDHUP, &revent);
+		int pollRes = adminSocket->poll(POLLRDNORM, &revent);
 		if(pollRes == -1)
 		{
 			Stop();
