@@ -2,7 +2,6 @@
 #define VERTEX_H 1
 #include <iostream>
 #include <vector>
-#include "edge.h"
 
 // enum for the type of building on a vertex
 enum class BuildingType
