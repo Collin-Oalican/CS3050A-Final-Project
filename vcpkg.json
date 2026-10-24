@@ -1,25 +1,13 @@
 {
-  "dependencies": [
-    {
-      "name": "glad",
-      "features": [
-        "extensions",
-        "gl-api-latest"
-      ]
-    },
-    {
-      "name": "sdl3",
-      "features": [
-        "alsa",
-        "wayland",
-        "x11"
-      ],
-      "platform": "linux"
-    },
-    {
-      "name": "sdl3",
-      "platform": "!linux"
-    },
-    "glm"
-  ]
+  "dependencies" : [ {
+    "name" : "sdl3",
+    "features" : [ "alsa", "wayland", "x11" ],
+    "platform" : "linux"
+  }, {
+    "name" : "sdl3",
+    "platform" : "!linux"
+  }, "glm", {
+    "name" : "glad",
+    "version>=" : "0.1.36"
+  } ]
 }
