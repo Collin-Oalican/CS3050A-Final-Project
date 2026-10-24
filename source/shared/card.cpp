@@ -1,15 +1,26 @@
-#include <card.h>
-Card:: Card()
-{
+//
+// Created by sabian on 10/18/2026.
+//
+
+#include "../include/Card.h"
+
+Card::Card() = default;
+
+Card::~Card() = default;
+
+ResourceCard::ResourceCard(Tile::Resource resourceType)
+    : resourceType(resourceType) {
 }
 
-std::string Card:: ToString() const
-{
-	return "Card";
+Tile::Resource ResourceCard::getResourceType() const {
+    return resourceType;
 }
 
-std::ostream & operator<<(std::ostream & _stream, const Card &card)
-{
-	_stream << card.ToString() << std::endl;
-	return _stream;
+// ActionCard implementation
+ActionCard::ActionCard(Action actionType)
+    : actionType(actionType) {
+}
+
+ActionCard::Action ActionCard::getActionType() const {
+    return actionType;
 }

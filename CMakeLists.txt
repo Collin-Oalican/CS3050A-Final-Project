@@ -5,10 +5,10 @@ project(final LANGUAGES CXX)
 
 # shared compiler settings for client and server applications
 add_library(compiler-options INTERFACE
-        Tile.cpp
-        Tile.h
-        Card.cpp
-        Card.h)
+        source/shared/Tile.cpp
+        source/include/Tile.h
+        source/shared/Card.cpp
+        source/include/Card.h)
 
 target_include_directories(compiler-options INTERFACE 
     ${CMAKE_CURRENT_SOURCE_DIR}/shared

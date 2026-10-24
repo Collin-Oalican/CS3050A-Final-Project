@@ -2,7 +2,7 @@
 // Created by sabian on 10/18/2026.
 //
 
-#include "Tile.h"
+#include "../../Tile.h"
 
 Tile::Tile(int number, Biome biome): biome(biome){
     if (biome == DESERT) {
