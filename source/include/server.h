@@ -21,7 +21,13 @@ class Server
 		Server();
 		~Server();
 
-		void setAdminSocket(Socket *adminSock);
+		//void setAdminSocket(Socket *adminSock);
+		#ifdef linux
+		void setAdminSocket(int adminSock);
+		#endif
+		#ifdef _WIN32
+		void setAdminSocket(SOCKET adminSock);
+		#endif
 		int init(const char* port);
 		int MainLoop();
 		int Stop();

@@ -25,7 +25,13 @@ Client::~Client()
 	}
 }
 
-int StartServer(Socket *adminSock, int port)
+//int StartServer(Socket *adminSock, int port)
+#ifdef linux
+int StartServer(int adminSock, int port)
+#endif
+#ifdef _WIN32 
+int StartServer(SOCKET adminSock, int port)
+#endif
 {
 	std::cout << "thread running"<<std::endl;
 	std::cout << "========================================="<<std::endl;
@@ -54,7 +60,7 @@ int Client::SpawnServer()
 	localSocket->recv(buff,1024);
 	std::cout << "recv: "<<buff << std::endl;
 
-	serverThread = new std::thread(StartServer, clientSocket, hostPort);
+	serverThread = new std::thread(StartServer, clientSocket->getFD(), hostPort);
 	std::cout << "=========================================" << std::endl;
 
 	return 0;

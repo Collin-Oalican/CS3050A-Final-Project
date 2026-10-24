@@ -3,6 +3,7 @@
 Server::Server()
 {
 	adminSocket = NULL;
+	adminSocket = new Socket();
 	serverSocket = Socket();
 	log.open("server.log",std::ios::out | std::ios::trunc);
 
@@ -13,6 +14,7 @@ Server::~Server()
 {
 	log << "Server Destructor" << std::endl;
 	log.close();
+	delete adminSocket;
 	/*
 	delete serverSocket;
 
@@ -22,9 +24,17 @@ Server::~Server()
 	}
 	*/
 }
-void Server::setAdminSocket(Socket *sock)
+
+#ifdef linux
+void Server::setAdminSocket(int sock)
+#endif
+#ifdef _WIN32 
+void Server::setAdminSocket(SOCKET sock)
+#endif
+//void Server::setAdminSocket(Socket *sock)
 {
-	adminSocket = sock;
+	//adminSocket = sock;
+	adminSocket->setFD(sock);
 }
 
 int Server::init(const char* port)

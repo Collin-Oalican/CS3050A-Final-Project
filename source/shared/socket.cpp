@@ -197,6 +197,7 @@ int Socket::accepted(int serv)
 		isConnected = true;
 	}
 	return sock;
+}
 #endif
 #ifdef _WIN32
 int Socket::accepted(SOCKET serv)
@@ -216,8 +217,8 @@ int Socket::accepted(SOCKET serv)
 		isConnected = true;
 	}
 	return sock==INVALID_SOCKET;
-	#endif
 }
+#endif
 
 
 int Socket::connect(const char* ip, const char* port)
@@ -378,28 +379,35 @@ bool Socket::Connected()
 	return isConnected;
 }
 
+#ifdef linux
 int Socket::setFD(int _fd)
+#endif
+#ifdef _WIN32
+int Socket::setFD(SOCKET _fd)
+#endif
 {
-	#ifdef linux
 	if(!isConnected)
 	{
 		sock = _fd;
 		isConnected = true;
 		return sock;
 	}
-	#endif
-	#ifdef _WIN32
-	#endif
 	return -1;
 }
 
+#ifdef linux
 int Socket::getFD()
+#endif
+#ifdef _WIN32
+SOCKET Socket::getFD()
+#endif
+
 {
 	#ifdef linux
 	return sock;
 	#endif
 	#ifdef _WIN32
-	return -1;
+	return sock;
 	#endif
 }
 
