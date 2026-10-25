@@ -1,8 +1,258 @@
+#include "client.h"
+
 #include "gui.cpp"
-#include <client.h>
+#include "renderer.h"
+
 Client::Client()
 {
 	playerState = PlayerState(0);
+	localServer = false;
+	localSocket = nullptr;
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS))
+    {
+        SDL_Log("Error in init %s\n", SDL_GetError());
+    }
+
+    // these need to be before window creation
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+
+    window = SDL_CreateWindow("catan-client", 640, 480, SDL_WINDOW_OPENGL);
+
+    renderer = std::make_unique<Renderer>(window);
+}
+
+Client::~Client()
+{
+	std::cout << "Client Destructor" << std::endl;
+	if(localServer)
+	{
+		std::cout<<"loc"<<std::endl;
+		// if the server is still running wait for it
+		if(serverThread->joinable())
+		{
+			std::cout<<"loc"<<std::endl;
+			serverThread->join();
+		}
+		delete serverThread;
+		if(localSocket != nullptr)
+		{
+			delete localSocket;
+		}
+		std::cout << "delete server thread" << std::endl;
+	}
+}
+
+//int StartServer(Socket *adminSock, int port)
+#ifdef linux
+int StartServer(int adminSock, int port)
+#endif
+#ifdef _WIN32 
+int StartServer(SOCKET adminSock, int port)
+#endif
+{
+	std::cout << "thread running"<<std::endl;
+	std::cout << "========================================="<<std::endl;
+	Server server = Server();
+	server.setAdminSocket(adminSock);
+	server.init(std::to_string(port).c_str());
+	server.MainLoop();
+	std::cout << "thread done"<<std::endl;
+
+	return 0;
+}
+
+int Client::SpawnServer()
+{
+	localServer = true;
+	std::cout << "Spawning Server" << std::endl;
+
+	localSocket = new Socket();
+	clientSocket = new Socket();
+
+	localSocket->socketPair(clientSocket);
+	std::string msg = "test message";
+	std::cout << "sending: "<<msg<<std::endl;
+	clientSocket->send(msg);
+	int revent =0;
+	localSocket->poll(POLLRDNORM,&revent,0);
+	char buff[1025];
+	localSocket->recv(buff,1024);
+	std::cout << "recv: "<<buff << std::endl;
+	std::cout << "sending: "<<msg<<std::endl;
+	localSocket->send(msg);
+	clientSocket->poll(POLLRDNORM,&revent,0);
+	clientSocket->recv(buff,1024);
+	std::cout << "recv: "<<buff << std::endl;
+
+	serverThread = new std::thread(StartServer, clientSocket->getFD(), hostPort);
+	std::cout << "=========================================" << std::endl;
+
+	return 0;
+}
+int Client::ConnectToServer(const char* ip, const char* port)
+{
+	
+	server.socket();
+	server.connect(ip, port);
+	//handshake
+	server.send("HELLO");
+	/*
+	char* buff[1025];
+	int revent = 0;
+	int ret = server.poll(POLLRDNORM, &revent, 60000);// one minute timeout
+	if( ret == 1 && revent == POLLRDNORM)
+	{
+		server.recv(buff,1024);
+	}
+	*/
+	return 0;
+}
+
+int asyncReadCin(std::mutex* mut, std::string* output)
+{
+	std::lock_guard<std::mutex> guard(*mut);
+	char buff[257];
+	buff[256]=0;
+	std::cin.getline(buff,256,'\n');
+	*output = buff;
+	size_t i = output->find('\r');
+	while(i != std::string::npos)
+	{
+		i = output->find('\r');
+		output->erase(i);
+	}
+
+    // cast to get it to compile double check this maybe - Collin O
+	return static_cast<int>(output->size());
+}
+
+int Client::init()
+{
+
+	return 0;
+}
+int Client::init(int _hostPort)
+{
+	hostPort = _hostPort;
+	SpawnServer();
+	return init();
+}
+
+
+
+int Client::MainLoop()
+{
+	std::cout << "Client Main" << std::endl;
+	isRunning = true;
+	int i=0;
+	
+	std::mutex mut;
+	std::string input;
+	std::thread inputThread(asyncReadCin,&mut,&input);
+
+	if(localServer)
+	{
+		//seems like if we do this to early it fails
+		// the print statement adds enough delay that it works for now
+		//std::cout<<"here"<<std::endl;
+		//Connect("127.0.0.1",std::to_string(hostPort).c_str());
+	}
+
+	while(isRunning){
+		std::this_thread::sleep_for(std::chrono::milliseconds(100));
+		if(mut.try_lock())
+		{
+			std::cout<<input<<std::endl;
+			if(input.compare("q\r") == 0 || input.compare("q") == 0)
+			{
+				std::cout << "quiting" <<std::endl;
+				Stop();
+			}
+			else if(input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
+			{
+				//127.0.0.1 12874
+				size_t addressEnd = input.find(" ",8);
+				std::string ip = input.substr(8,addressEnd-8);
+				std::string port = input.substr(addressEnd+1,input.size());
+				ConnectToServer(ip.c_str(), port.c_str());
+			}
+			else if(localServer && input.compare("i") == 0)
+			{
+				localSocket->send("test message\n");
+			}
+			else if(input.substr(0,3).compare("msg") == 0)
+			{
+				server.send(input.substr(4,input.size()));
+			}
+			mut.unlock();
+			inputThread.join();
+			if(isRunning)
+			{
+				inputThread = std::thread(asyncReadCin,&mut,&input);
+			}
+		}
+		Render();
+
+
+		if(++i>=10000){
+			if(localServer)
+			{
+				localSocket->send("QUIT\n");
+			}
+			Stop();
+		}
+	}
+	return 0;
+}
+
+int Client::Stop()
+{
+	std::cout << "Client stop" << std::endl;
+	if(localServer)
+	{
+		localSocket->send("QUIT\n");
+		// if the server is still running wait for it
+		if(serverThread->joinable())
+		{
+			std::cout<<"stopping server"<<std::endl;
+			serverThread->join();
+		}
+		delete serverThread;
+	}
+	isRunning = false;
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+	return isRunning;
+}
+
+void Client::Render()
+{
+	SDL_Event event;
+	while (SDL_PollEvent(&event))
+	{
+		if (event.type == SDL_EVENT_QUIT)
+		{
+			std::cout<<"window quit"<<std::endl;
+			Stop();
+		}
+	}
+
+	RenderPipeline pipeline;
+	pipeline.SetProgram("quad");
+
+	RenderPass pass;
+	pass.SetClearColor({0.0, 0.0, 0.0, 1.0});
+	pass.Clear();
+	pass.BindVertexBuffer(&renderer->UnitQuad());
+	pass.BindPipeline(&pipeline);
+	pass.Draw(6, 1, 0, 0);
+
+	renderer->Submit(pass);
+
+	SDL_GL_SwapWindow(window);
 }
 
 std::string Client::ToString() const
@@ -12,6 +262,6 @@ std::string Client::ToString() const
 
 std::ostream & operator<<(std::ostream & _stream, const Client &client)
 {
-	_stream << client.ToString() << std::endl;
+	_stream << client.ToString();
 	return _stream;
 }

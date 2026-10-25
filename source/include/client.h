@@ -1,28 +1,57 @@
 #ifndef CLIENT_H
 #define CLIENT_H 1
-#include "../include/gui.h"
-#include "../include/server.h"
+
 #include "../include/board.h"
+#include "../include/gui.h"
 #include "../include/playerState.h"
+#include "../include/renderer.h"
+#include "../include/server.h"
 #include "../include/socket.h"
+
+#include <SDL3/SDL.h>
+
 #include <iostream>
 #include <list>
+#include <thread>
+#include <chrono>
+#include <mutex>
+#ifdef linux
+#include <arpa/inet.h>
+#endif
+#include <memory>
+
 class Client
 {
 	public:
 		Client();
+		~Client(); // needs a destructor to close sockets and deallocate memory
 
+		int ConnectToServer(const char* ip, const char* port);
+		int init();
+		int init(int _hostPort);
+		int MainLoop();
+		int Stop();
+		void Render();
 		std::string ToString() const;
 		
 	
 		friend std::ostream & operator<<(std::ostream & _stream, const Client &client);
 
 	private:
+		int SpawnServer();
 		PlayerState playerState = PlayerState(0);
 		Board board; // local copy
 		Gui gui;
-		Socket serverConnection;
-		//Server server; // only if we need to run the server
+		Socket server;
+		bool isRunning;
+		bool localServer;
+		int hostPort;
+		std::thread* serverThread;
+		Socket* localSocket;
+		Socket* clientSocket;
+		//Server* serverObj; 
+        SDL_Window* window = nullptr;
+        std::unique_ptr<Renderer> renderer;
 };
 
 #endif

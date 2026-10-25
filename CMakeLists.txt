@@ -19,7 +19,7 @@ target_compile_features(compiler-options INTERFACE cxx_std_23)
 # may need to adjust these if it's too strict
 if(MSVC)
     target_compile_options(compiler-options INTERFACE
-        /W4 /WX /permissive-
+        /W4 /WX /permissive- /EHsc
     )
 else()
     target_compile_options(compiler-options INTERFACE
@@ -28,8 +28,21 @@ else()
     # stops outdated default clion compiler from breaking on windows
     target_link_libraries(compiler-options INTERFACE stdc++exp)
 endif()
-list(APPEND CMAKE_PREFIX_PATH "./vcpkg_installed/x64-linux/share/")
 
+# cross compiling for testing
+#set(VCPKG_CMAKE_SYSTEM_NAME "")
+#list(APPEND CMAKE_PREFIX_PATH "./vcpkg_installed/x64-linux/share/")
+IF(WIN32)
+	list(APPEND CMAKE_PREFIX_PATH "./vcpkg_installed/x64-windows/share/")
+	#	list(APPEND CMAKE_PREFIX_PATH "./vcpkg_installed/x64-linux/share/")
+ENDIF()
+IF(LINUX)
+	list(APPEND CMAKE_PREFIX_PATH "./vcpkg_installed/x64-linux/share/")
+ENDIF()
+
+
+# temporary, not sure the best way to handle this - Collin O
+target_compile_definitions(compiler-options INTERFACE ASSET_DIR="${CMAKE_SOURCE_DIR}/assets")
 
 find_package(glad CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
