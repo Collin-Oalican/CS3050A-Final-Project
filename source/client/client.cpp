@@ -149,9 +149,7 @@ int Client::MainLoop()
 	isRunning = true;
 	int i=0;
 	
-	std::mutex mut;
-	std::string input;
-	std::thread inputThread(asyncReadCin,&mut,&input);
+	inputThread = std::thread(asyncReadCin,&inputMut,&input);
 
 	if(localServer)
 	{
@@ -163,13 +161,14 @@ int Client::MainLoop()
 
 	while(isRunning){
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
-		if(mut.try_lock())
+		if(inputMut.try_lock())
 		{
 			std::cout<<input<<std::endl;
 			if(input.compare("q\r") == 0 || input.compare("q") == 0)
 			{
 				std::cout << "quiting" <<std::endl;
 				Stop();
+				break;
 			}
 			else if(input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
 			{
@@ -187,11 +186,11 @@ int Client::MainLoop()
 			{
 				server.send(input.substr(4,input.size()));
 			}
-			mut.unlock();
+			inputMut.unlock();
 			inputThread.join();
 			if(isRunning)
 			{
-				inputThread = std::thread(asyncReadCin,&mut,&input);
+				inputThread = std::thread(asyncReadCin,&inputMut,&input);
 			}
 		}
 		Render();
@@ -221,6 +220,7 @@ int Client::Stop()
 			serverThread->join();
 		}
 		delete serverThread;
+		
 	}
 	isRunning = false;
     SDL_DestroyWindow(window);
