@@ -1,9 +1,10 @@
-#include "client.cpp"
 #include <cstdio>
+#include "client.h"
+
+#include <iostream>
 
 int main(int argc, char* argv[])
 {
-
 	Client client = Client();
 
 	std::cout << client <<" args:"<<argc<< ": ";

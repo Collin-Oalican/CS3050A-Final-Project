@@ -1,9 +1,26 @@
+#include "client.h"
+
 #include "gui.cpp"
-#include <client.h>
+#include "renderer.h"
+
 Client::Client()
 {
 	localServer = false;
 	localSocket = nullptr;
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS))
+    {
+        SDL_Log("Error in init %s\n", SDL_GetError());
+    }
+
+    // these need to be before window creation
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+
+    window = SDL_CreateWindow("catan-client", 640, 480, SDL_WINDOW_OPENGL);
+
+    renderer = std::make_unique<Renderer>(window);
 }
 
 Client::~Client()
@@ -11,9 +28,11 @@ Client::~Client()
 	std::cout << "Client Destructor" << std::endl;
 	if(localServer)
 	{
+		std::cout<<"loc"<<std::endl;
 		// if the server is still running wait for it
 		if(serverThread->joinable())
 		{
+			std::cout<<"loc"<<std::endl;
 			serverThread->join();
 		}
 		delete serverThread;
@@ -149,10 +168,6 @@ int Client::MainLoop()
 			if(input.compare("q\r") == 0 || input.compare("q") == 0)
 			{
 				std::cout << "quiting" <<std::endl;
-				if(localServer)
-				{
-					localSocket->send("QUIT\n");
-				}
 				Stop();
 			}
 			else if(input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
@@ -178,6 +193,7 @@ int Client::MainLoop()
 				inputThread = std::thread(asyncReadCin,&mut,&input);
 			}
 		}
+		Render();
 
 
 		if(++i>=10000){
@@ -194,8 +210,48 @@ int Client::MainLoop()
 int Client::Stop()
 {
 	std::cout << "Client stop" << std::endl;
+	if(localServer)
+	{
+		localSocket->send("QUIT\n");
+		// if the server is still running wait for it
+		if(serverThread->joinable())
+		{
+			std::cout<<"stopping server"<<std::endl;
+			serverThread->join();
+		}
+		delete serverThread;
+	}
 	isRunning = false;
+    SDL_DestroyWindow(window);
+    SDL_Quit();
 	return isRunning;
+}
+
+void Client::Render()
+{
+	SDL_Event event;
+	while (SDL_PollEvent(&event))
+	{
+		if (event.type == SDL_EVENT_QUIT)
+		{
+			std::cout<<"window quit"<<std::endl;
+			Stop();
+		}
+	}
+
+	RenderPipeline pipeline;
+	pipeline.SetProgram("quad");
+
+	RenderPass pass;
+	pass.SetClearColor({0.0, 0.0, 0.0, 1.0});
+	pass.Clear();
+	pass.BindVertexBuffer(&renderer->UnitQuad());
+	pass.BindPipeline(&pipeline);
+	pass.Draw(6, 1, 0, 0);
+
+	renderer->Submit(pass);
+
+	SDL_GL_SwapWindow(window);
 }
 
 std::string Client::ToString() const

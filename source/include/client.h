@@ -1,10 +1,15 @@
 #ifndef CLIENT_H
 #define CLIENT_H 1
-#include "../include/gui.h"
-#include "../include/server.h"
+
 #include "../include/board.h"
+#include "../include/gui.h"
 #include "../include/playerState.h"
+#include "../include/renderer.h"
+#include "../include/server.h"
 #include "../include/socket.h"
+
+#include <SDL3/SDL.h>
+
 #include <iostream>
 #include <thread>
 #include <chrono>
@@ -12,6 +17,7 @@
 #ifdef linux
 #include <arpa/inet.h>
 #endif
+#include <memory>
 
 class Client
 {
@@ -24,7 +30,7 @@ class Client
 		int init(int _hostPort);
 		int MainLoop();
 		int Stop();
-
+		void Render();
 		std::string ToString() const;
 		
 	
@@ -43,6 +49,8 @@ class Client
 		Socket* localSocket;
 		Socket* clientSocket;
 		//Server* serverObj; 
+        SDL_Window* window = nullptr;
+        std::unique_ptr<Renderer> renderer;
 };
 
 #endif

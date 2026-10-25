@@ -37,6 +37,8 @@ IF(LINUX)
 ENDIF()
 
 
+# temporary, not sure the best way to handle this - Collin O
+target_compile_definitions(compiler-options INTERFACE ASSET_DIR="${CMAKE_SOURCE_DIR}/assets")
 
 find_package(glad CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
