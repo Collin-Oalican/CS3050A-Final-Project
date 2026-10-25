@@ -4,7 +4,11 @@ cmake_minimum_required(VERSION 4.0)
 project(final LANGUAGES CXX)
 
 # shared compiler settings for client and server applications
-add_library(compiler-options INTERFACE)
+add_library(compiler-options INTERFACE
+        source/shared/Tile.cpp
+        source/include/Tile.h
+        source/shared/card.cpp
+        source/include/card.h)
 
 target_include_directories(compiler-options INTERFACE 
     ${CMAKE_CURRENT_SOURCE_DIR}/shared

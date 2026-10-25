@@ -33,7 +33,7 @@ bool Vertex::isOccupied() const
 
 void Vertex::placeSettlement(int playerId)
 {
-    if (isOccupied() && playerId >= 0) {
+    if (!isOccupied() && playerId >= 0) {
         ownerId = playerId;
         building = BuildingType::SETTLEMENT;
     }

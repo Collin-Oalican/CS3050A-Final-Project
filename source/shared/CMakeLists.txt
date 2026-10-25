@@ -10,4 +10,8 @@ target_sources(catan-shared-lib PRIVATE
 	card.cpp
 	playerState.cpp
 	socket.cpp
+	Tile.cpp
+	supply.cpp
+	vertex.cpp
+	edge.cpp
 )

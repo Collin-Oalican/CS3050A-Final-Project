@@ -1,4 +1,4 @@
-#include "Edge.h"
+#include <edge.h>
 
 Edge::Edge(Vertex* vertex1, Vertex* vertex2)
 {
