@@ -13,4 +13,5 @@ target_sources(catan-shared-lib PRIVATE
 	Tile.cpp
 	supply.cpp
 	vertex.cpp
+	edge.cpp
 )
