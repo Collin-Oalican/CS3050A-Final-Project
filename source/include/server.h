@@ -6,6 +6,7 @@
 #include "../include/card.h"
 #include "../include/deck.h"
 #include <iostream>
+#include <list>
 class Server
 {
 	public:
@@ -18,7 +19,7 @@ class Server
 	private:
 		Board board;
 		Deck deck;
-		PlayerState players[4];
+		std::list<PlayerState> players;
 		Socket playerSockets[4];
 };
 

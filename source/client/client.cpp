@@ -2,6 +2,7 @@
 #include <client.h>
 Client::Client()
 {
+	playerState = PlayerState(0);
 }
 
 std::string Client::ToString() const

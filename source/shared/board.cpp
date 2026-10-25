@@ -1,4 +1,4 @@
-#include "../include/Board.h"
+#include <board.h>
 
 #include <stdexcept>
 

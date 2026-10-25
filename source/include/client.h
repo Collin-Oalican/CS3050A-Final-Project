@@ -6,6 +6,7 @@
 #include "../include/playerState.h"
 #include "../include/socket.h"
 #include <iostream>
+#include <list>
 class Client
 {
 	public:
@@ -17,7 +18,7 @@ class Client
 		friend std::ostream & operator<<(std::ostream & _stream, const Client &client);
 
 	private:
-		PlayerState playerState;
+		PlayerState playerState = PlayerState(0);
 		Board board; // local copy
 		Gui gui;
 		Socket serverConnection;

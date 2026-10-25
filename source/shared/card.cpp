@@ -2,7 +2,7 @@
 // Created by sabian on 10/18/2026.
 //
 
-#include "../include/Card.h"
+#include <card.h>
 
 Card::Card() = default;
 

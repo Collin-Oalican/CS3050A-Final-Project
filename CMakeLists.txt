@@ -7,8 +7,8 @@ project(final LANGUAGES CXX)
 add_library(compiler-options INTERFACE
         source/shared/Tile.cpp
         source/include/Tile.h
-        source/shared/Card.cpp
-        source/include/Card.h)
+        source/shared/card.cpp
+        source/include/card.h)
 
 target_include_directories(compiler-options INTERFACE 
     ${CMAKE_CURRENT_SOURCE_DIR}/shared
