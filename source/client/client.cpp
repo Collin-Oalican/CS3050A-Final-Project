@@ -29,12 +29,11 @@ Client::~Client()
 	std::cout << "Client Destructor" << std::endl;
 	if(localServer)
 	{
-		std::cout<<"loc"<<std::endl;
 		// if the server is still running wait for it
-		if(serverThread->joinable())
+		if(serverThread != NULL && serverThread->joinable())
 		{
-			std::cout<<"loc"<<std::endl;
 			serverThread->join();
+			serverThread = NULL;
 		}
 		delete serverThread;
 		if(localSocket != nullptr)
@@ -168,7 +167,6 @@ int Client::MainLoop()
 			{
 				std::cout << "quiting" <<std::endl;
 				Stop();
-				break;
 			}
 			else if(input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
 			{
@@ -218,10 +216,22 @@ int Client::Stop()
 		{
 			std::cout<<"stopping server"<<std::endl;
 			serverThread->join();
+			serverThread = NULL;
 		}
 		delete serverThread;
 		
 	}
+	/*
+	std::ostringstream sb;
+	std::cin.rdbuf(sb.rdbuf());
+	sb<<"this is injected\n"<<std::endl;
+	std::cout<<"hi"<<std::endl;
+	std::string test;
+	std::cin>>test;
+	std::cout <<test<<std::endl;
+	*/
+	//inputThread.join();
+	
 	isRunning = false;
     SDL_DestroyWindow(window);
     SDL_Quit();
