@@ -32,7 +32,7 @@ class Client
         SDL_Window* window = nullptr;
 		PlayerState playerState;
 		Board board; // local copy
-		Gui gui;
+		std::unique_ptr<Gui> gui;
 		Socket serverConnection;
         std::unique_ptr<Renderer> renderer;
 		//Server server; // only if we need to run the server

@@ -1,7 +1,9 @@
 #include "client.h"
 
-#include "gui.cpp"
+#include "gui.h"
+#include "pane.h"
 #include "renderer.h"
+#include <SDL3/SDL_timer.h>
 
 Client::Client()
 {
@@ -19,6 +21,8 @@ Client::Client()
     window = SDL_CreateWindow("catan-client", 640, 480, SDL_WINDOW_OPENGL);
 
     renderer = std::make_unique<Renderer>(window);
+    auto mainPane = std::make_shared<Pane>();
+    gui = std::make_unique<Gui>(mainPane);
 }
 
 Client::~Client()
@@ -29,14 +33,26 @@ Client::~Client()
 
 void Client::Run()
 {
+    uint64_t t0 = SDL_GetPerformanceCounter();
+    uint64_t perfFreq = SDL_GetPerformanceFrequency();
     while (running)
     {
+        uint64_t t1 = SDL_GetPerformanceCounter();
+        // Important: use this to make continuous animations, calculations etc,
+        // independent of frame rate
+        float deltaTime = static_cast<float>(t1 - t0) / static_cast<float>(perfFreq);
+        t0 = t1;
+
         SDL_Event event;
         while (SDL_PollEvent(&event))
         {
             if (event.type == SDL_EVENT_QUIT)
                 running = false;
+
+            gui->HandleEvent(event);
         }
+
+        gui->Update(deltaTime);
 
         RenderPipeline pipeline;
         pipeline.SetProgram("quad");

@@ -7,8 +7,11 @@ target_include_directories(catan-client PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../i
 target_compile_definitions(catan-client PRIVATE SDL_MAIN_HANDLED)
 
 target_sources(catan-client PRIVATE
-    main.cpp
+    button.cpp
     client.cpp
+    gui.cpp
+    main.cpp
+    pane.cpp
     renderer.cpp
 )
 
