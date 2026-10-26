@@ -76,6 +76,7 @@ int Client::SpawnServer()
 	clientSocket = new Socket();
 
 	localSocket->socketPair(clientSocket);
+	/*
 	std::string msg = "test message";
 	std::cout << "sending: "<<msg<<std::endl;
 	clientSocket->send(msg);
@@ -89,6 +90,7 @@ int Client::SpawnServer()
 	clientSocket->poll(POLLRDNORM,&revent,0);
 	clientSocket->recv(buff,1024);
 	std::cout << "recv: "<<buff << std::endl;
+	*/
 
 	serverThread = new std::thread(StartServer, clientSocket->getFD(), hostPort);
 	std::cout << "=========================================" << std::endl;
@@ -144,7 +146,41 @@ int Client::init(int _hostPort)
 	return init();
 }
 
-
+int Client::handleInput()
+{
+	if(inputMut.try_lock())
+	{
+		std::cout<<input<<std::endl;
+		if(input.compare("q\r") == 0 || input.compare("q") == 0)
+		{
+			std::cout << "quiting" <<std::endl;
+			Stop();
+		}
+		else if(input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
+		{
+			//127.0.0.1 12874
+			size_t addressEnd = input.find(" ",8);
+			std::string ip = input.substr(8,addressEnd-8);
+			std::string port = input.substr(addressEnd+1,input.size());
+			ConnectToServer(ip.c_str(), port.c_str());
+		}
+		else if(localServer && input.compare("i") == 0)
+		{
+			localSocket->send("test message\n");
+		}
+		else if(input.substr(0,3).compare("msg") == 0)
+		{
+			server.send(input.substr(4,input.size()));
+		}
+		inputMut.unlock();
+		inputThread.join();
+		if(isRunning)
+		{
+			inputThread = std::thread(asyncReadCin,&inputMut,&input);
+		}
+	}
+	return 0;
+}
 
 int Client::MainLoop()
 {
@@ -154,57 +190,14 @@ int Client::MainLoop()
 	
 	inputThread = std::thread(asyncReadCin,&inputMut,&input);
 
-	if(localServer)
-	{
-		//seems like if we do this to early it fails
-		// the print statement adds enough delay that it works for now
-		//std::cout<<"here"<<std::endl;
-		//Connect("127.0.0.1",std::to_string(hostPort).c_str());
-	}
-
     uint64_t t0 = SDL_GetPerformanceCounter();
     uint64_t perfFreq = SDL_GetPerformanceFrequency();
 	while(isRunning){
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
-		if(inputMut.try_lock())
-		{
-			std::cout<<input<<std::endl;
-			if(input.compare("q\r") == 0 || input.compare("q") == 0)
-			{
-				std::cout << "quiting" <<std::endl;
-				Stop();
-			}
-			else if(input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
-			{
-				//127.0.0.1 12874
-				size_t addressEnd = input.find(" ",8);
-				std::string ip = input.substr(8,addressEnd-8);
-				std::string port = input.substr(addressEnd+1,input.size());
-				ConnectToServer(ip.c_str(), port.c_str());
-			}
-			else if(localServer && input.compare("i") == 0)
-			{
-				localSocket->send("test message\n");
-			}
-			else if(input.substr(0,3).compare("msg") == 0)
-			{
-				server.send(input.substr(4,input.size()));
-			}
-			inputMut.unlock();
-			inputThread.join();
-			if(isRunning)
-			{
-				inputThread = std::thread(asyncReadCin,&inputMut,&input);
-			}
-		}
+		handleInput();
 		Render(&t0, &perfFreq);
 
-
 		if(++i>=10000){
-			if(localServer)
-			{
-				localSocket->send("QUIT\n");
-			}
 			Stop();
 		}
 	}

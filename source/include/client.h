@@ -29,6 +29,7 @@ class Client
 		int ConnectToServer(const char* ip, const char* port);
 		int init();
 		int init(int _hostPort);
+		int handleInput();
 		int MainLoop();
 		int Stop();
 		void Render(uint64_t* t0, uint64_t* perfFreq);
