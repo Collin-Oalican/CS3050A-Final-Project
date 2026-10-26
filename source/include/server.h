@@ -35,7 +35,23 @@ class Server
 		std::string ToString() const;
 
 		friend std::ostream &operator<<(std::ostream & _stream, const Server &server);
-	
+
+		int constructBoard();
+
+		int doKnight();
+		int doYearOfPlenty();
+		int doRoadBuilding();
+		int doMonopoly();
+
+		int doTrade();
+
+		int buildRoad();
+		int buildSettlement();
+		int buildCity();
+		int buildDevelopmentCard();
+
+		int doProductionPhase();
+		int passTurn();
 	private:
 		Board board;
 		Deck deck;
