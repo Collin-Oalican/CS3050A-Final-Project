@@ -1,7 +1,9 @@
 #include "client.h"
 
-#include "gui.cpp"
+#include "gui.h"
+#include "pane.h"
 #include "renderer.h"
+#include <SDL3/SDL_timer.h>
 
 Client::Client()
 {
@@ -22,6 +24,8 @@ Client::Client()
     window = SDL_CreateWindow("catan-client", 640, 480, SDL_WINDOW_OPENGL);
 
     renderer = std::make_unique<Renderer>(window);
+    auto mainPane = std::make_shared<Pane>();
+    gui = std::make_unique<Gui>(mainPane);
 }
 
 Client::~Client()
@@ -158,6 +162,8 @@ int Client::MainLoop()
 		//Connect("127.0.0.1",std::to_string(hostPort).c_str());
 	}
 
+    uint64_t t0 = SDL_GetPerformanceCounter();
+    uint64_t perfFreq = SDL_GetPerformanceFrequency();
 	while(isRunning){
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		if(inputMut.try_lock())
@@ -191,7 +197,7 @@ int Client::MainLoop()
 				inputThread = std::thread(asyncReadCin,&inputMut,&input);
 			}
 		}
-		Render();
+		Render(&t0, &perfFreq);
 
 
 		if(++i>=10000){
@@ -238,8 +244,13 @@ int Client::Stop()
 	return isRunning;
 }
 
-void Client::Render()
+void Client::Render(uint64_t* t0, uint64_t* perfFreq)
 {
+	uint64_t t1 = SDL_GetPerformanceCounter();
+	// Important: use this to make continuous animations, calculations etc,
+	// independent of frame rate
+	float deltaTime = static_cast<float>(t1 - *t0) / static_cast<float>(*perfFreq);
+	*t0 = t1;
 	SDL_Event event;
 	while (SDL_PollEvent(&event))
 	{
@@ -248,8 +259,10 @@ void Client::Render()
 			std::cout<<"window quit"<<std::endl;
 			Stop();
 		}
+		gui->HandleEvent(event);
 	}
 
+	gui->Update(deltaTime);
 	RenderPipeline pipeline;
 	pipeline.SetProgram("quad");
 

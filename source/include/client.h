@@ -31,7 +31,7 @@ class Client
 		int init(int _hostPort);
 		int MainLoop();
 		int Stop();
-		void Render();
+		void Render(uint64_t* t0, uint64_t* perfFreq);
 		std::string ToString() const;
 		
 	
@@ -41,7 +41,6 @@ class Client
 		int SpawnServer();
 		PlayerState playerState = PlayerState(0);
 		Board board; // local copy
-		Gui gui;
 		Socket server;
 		bool isRunning;
 		bool localServer;
@@ -54,6 +53,7 @@ class Client
 		Socket* clientSocket;
 		//Server* serverObj; 
         SDL_Window* window = nullptr;
+		std::unique_ptr<Gui> gui;
         std::unique_ptr<Renderer> renderer;
 };
 
