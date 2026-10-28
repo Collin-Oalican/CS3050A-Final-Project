@@ -32,7 +32,7 @@ class Client
 		int handleInput();
 		int MainLoop();
 		int Stop();
-		void Render(uint64_t* t0, uint64_t* perfFreq);
+		void Render(uint64_t& t0, uint64_t& perfFreq);
 		std::string ToString() const;
 		
 	

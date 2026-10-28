@@ -13,6 +13,7 @@ target_sources(catan-client PRIVATE
     main.cpp
     pane.cpp
     renderer.cpp
+    widget.cpp
 )
 
 target_link_libraries(catan-client PRIVATE compiler-options)

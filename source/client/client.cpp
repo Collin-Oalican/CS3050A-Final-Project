@@ -24,8 +24,43 @@ Client::Client()
     window = SDL_CreateWindow("catan-client", 640, 480, SDL_WINDOW_OPENGL);
 
     renderer = std::make_unique<Renderer>(window);
-    auto mainPane = std::make_shared<Pane>();
-    gui = std::make_unique<Gui>(mainPane);
+
+    Widget::CreateInfo rootPaneInfo{
+        .anchor = Widget::LayoutOrigin::TOP_LEFT,
+        .pivot = Widget::LayoutOrigin::TOP_LEFT,
+        .position{ 0, 0 },
+        .size{ 640, 480 }
+    };
+    auto rootPane = Pane::Create(rootPaneInfo, glm::vec3{ 1.0, 0.0, 0.0 }, 0.0f);
+    gui = std::make_unique<Gui>(*renderer, rootPane);
+
+
+    Widget::CreateInfo paneInfo2{
+        .anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+        .pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+        .position{ 50, 0 },
+        .size{ 200, 150 }
+    };
+    auto test = Pane::Create(paneInfo2, glm::vec3{1.0, 1.0, 1.0}, 0.2f);
+    rootPane->AddChild(test);
+
+    Widget::CreateInfo paneInfo3{
+        .anchor = Widget::LayoutOrigin::MIDDLE_RIGHT,
+        .pivot = Widget::LayoutOrigin::MIDDLE_RIGHT,
+        .position{ -50, 0 },
+        .size{ 200, 150 }
+    };
+    auto test2 = Pane::Create(paneInfo3, glm::vec3{0.0, 0.0, 1.0}, 0.2f);
+    rootPane->AddChild(test2);
+
+    Widget::CreateInfo paneInfo4{
+        .anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+        .pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+        .position{ 0, 0 },
+        .size{ 50, 50 }
+    };
+    auto test3 = Pane::Create(paneInfo4, glm::vec3{0.0, 1.0, 0.0}, 0.2f);
+    test2->AddChild(test3);
 }
 
 Client::~Client()
@@ -195,7 +230,7 @@ int Client::MainLoop()
 	while(isRunning){
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		handleInput();
-		Render(&t0, &perfFreq);
+		Render(t0, perfFreq);
 
 		if(++i>=10000){
 			Stop();
@@ -237,13 +272,13 @@ int Client::Stop()
 	return isRunning;
 }
 
-void Client::Render(uint64_t* t0, uint64_t* perfFreq)
+void Client::Render(uint64_t& t0, uint64_t& perfFreq)
 {
 	uint64_t t1 = SDL_GetPerformanceCounter();
 	// Important: use this to make continuous animations, calculations etc,
 	// independent of frame rate
-	float deltaTime = static_cast<float>(t1 - *t0) / static_cast<float>(*perfFreq);
-	*t0 = t1;
+	float deltaTime = static_cast<float>(t1 - t0) / static_cast<float>(perfFreq);
+	t0 = t1;
 	SDL_Event event;
 	while (SDL_PollEvent(&event))
 	{
@@ -256,17 +291,20 @@ void Client::Render(uint64_t* t0, uint64_t* perfFreq)
 	}
 
 	gui->Update(deltaTime);
-	RenderPipeline pipeline;
-	pipeline.SetProgram("quad");
 
-	RenderPass pass;
-	pass.SetClearColor({0.0, 0.0, 0.0, 1.0});
-	pass.Clear();
-	pass.BindVertexBuffer(&renderer->UnitQuad());
-	pass.BindPipeline(&pipeline);
-	pass.Draw(6, 1, 0, 0);
+    gui->Render();
 
-	renderer->Submit(pass);
+	// RenderPipeline pipeline;
+	// pipeline.SetProgram("quad");
+
+	// RenderPass pass;
+	// pass.SetClearColor({0.0, 0.0, 0.0, 1.0});
+	// pass.Clear();
+	// pass.BindVertexBuffer(&renderer->UnitQuad());
+	// pass.BindPipeline(&pipeline);
+	// pass.Draw(6, 1, 0, 0);
+
+	// renderer->Submit(pass);
 
 	SDL_GL_SwapWindow(window);
 }
