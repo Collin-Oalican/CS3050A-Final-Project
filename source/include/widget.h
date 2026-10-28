@@ -31,12 +31,15 @@ public:
         BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT
     };
 
+    // Not all widgets will implement every parameter, the first four are required
     struct CreateInfo
     {
-        LayoutOrigin anchor; // attachment point on the parent widget
-        LayoutOrigin pivot;  // attachment point on this widget to the anchor
-        glm::ivec2 position; // position relative to anchor
-        glm::ivec2 size;     // bounding box size in pixels
+        LayoutOrigin anchor;         // attachment point on the parent widget
+        LayoutOrigin pivot;          // attachment point on this widget to the anchor
+        glm::ivec2 position;         // position relative to anchor
+        glm::ivec2 size;             // bounding box size in pixels
+        glm::vec3 bgColor{};         // 
+        float cornerRounding = 0.0f; // 
     };
 
     // MAKE SURE THIS FOLLOWS STD430 ALIGNMENT!!!!

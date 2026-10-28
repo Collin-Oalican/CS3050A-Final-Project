@@ -17,7 +17,7 @@ protected:
     glm::vec3 bgColor;
     float cornerRounding;
 
-    Pane(const Widget::CreateInfo& info, const glm::vec3& bgColor, float cornerRounding = 0.0f);
+    Pane(const CreateInfo& info);
 };
 
 #endif // PANE_H

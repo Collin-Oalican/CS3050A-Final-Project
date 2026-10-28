@@ -1,13 +1,14 @@
 #include "pane.h"
 
-Pane::Pane(const Widget::CreateInfo& info, const glm::vec3& bgColor, float cornerRounding)
-    : Widget(info), bgColor(bgColor), cornerRounding(cornerRounding)
+bool Pane::HandleEvent(const SDL_Event &event)
 {
+    (void)event;
+    return false;
 }
 
 Widget::RenderInstanceParams Pane::RenderParams()
 {
-    RenderInstanceParams params{
+    RenderInstanceParams params {
         .position = GetAbsolutePosition(),
         .size = this->size,
         .color = glm::vec4(this->bgColor, 1.0f),
@@ -16,13 +17,13 @@ Widget::RenderInstanceParams Pane::RenderParams()
     return params;
 }
 
-bool Pane::HandleEvent(const SDL_Event &event)
-{
-    (void)event;
-    return false;
-}
-
 void Pane::Update(float dt)
 {
     (void)dt;
 }
+
+Pane::Pane(const CreateInfo& info)
+    : Widget(info), bgColor(info.bgColor), cornerRounding(info.cornerRounding)
+{
+}
+
