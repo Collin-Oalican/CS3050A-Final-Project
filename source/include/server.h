@@ -46,7 +46,7 @@ class Server
 		int doTrade();
 
 		int buildRoad();
-		int buildSettlement();
+		bool buildSettlement();
 		int buildCity();
 		int buildDevelopmentCard();
 

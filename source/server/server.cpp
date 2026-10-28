@@ -1,5 +1,6 @@
 #include "deck.cpp"
 #include <server.h>
+#include "../shared/vertex.cpp"
 Server::Server()
 {
 	adminSocket = NULL;
@@ -164,6 +165,91 @@ int Server::Stop()
 	isRunning = false;
 	return isRunning;
 }
+
+int Server::constructBoard();
+
+int Server::doKnight();
+int Server::doYearOfPlenty();
+int Server::doRoadBuilding()
+int Server::doMonopoly();
+
+int doTrade();
+
+bool buildRoad(Edge& edge, PlayerState& player) {
+	if (player.getRemainingRoads() <= 0)
+		return false; // out of road pieces
+	if (edge.isOccupied()) {
+		return false; // vertex unavailable
+	}
+	if ((player.getResource(ResourceType::WOOD) == 0) ||
+		(player.getResource(ResourceType::BRICK) == 0)) {
+		return false; // can't afford it
+		}
+
+	player.removeResource(ResourceType::WOOD, 1);
+	player.removeResource(ResourceType::BRICK, 1);
+
+	player.useRoad();
+	edge.placeRoad(player.getPlayerId());
+
+	return true;
+}
+
+bool buildSettlement(Vertex& vertex, PlayerState& player) {
+	if (player.getRemainingSettlements() <= 0)
+		return false; // out of settlement pieces
+	if (vertex.isOccupied()) {
+		return false; // vertex unavailable
+	}
+	if ((player.getResource(ResourceType::WOOD) == 0) ||
+		(player.getResource(ResourceType::BRICK) == 0) ||
+		(player.getResource(ResourceType::SHEEP) == 0) ||
+		(player.getResource(ResourceType::WHEAT) == 0)) {
+		return false; // can't afford it
+	}
+
+	player.removeResource(ResourceType::WOOD, 1);
+	player.removeResource(ResourceType::BRICK, 1);
+	player.removeResource(ResourceType::SHEEP, 1);
+	player.removeResource(ResourceType::WHEAT, 1);
+
+	player.useSettlement();
+	vertex.placeSettlement(player.getPlayerId());
+
+	player.addVictoryPoints(1);
+	return true;
+
+}
+
+int buildCity(Vertex& vertex, PlayerState& player) {
+	if (player.getRemainingCities() <= 0)
+		return false; // out of city pieces
+	if (vertex.getOwnerId() != player.getPlayerId() ||
+		(vertex.getBuildingType()!= BuildingType::SETTLEMENT)) {
+		return false; // vertex unavailable
+	}
+	if ((player.getResource(ResourceType::ORE) < 3) ||
+		(player.getResource(ResourceType::WHEAT) < 2)) {
+		return false; // can't afford it
+		}
+
+	player.removeResource(ResourceType::ORE, 3);
+	player.removeResource(ResourceType::WHEAT, 2);
+
+	player.returnSettlement();
+	player.useCity();
+	vertex.upgradeToCity();
+
+	player.addVictoryPoints(1);
+	return true;
+}
+
+int buildDevelopmentCard();
+
+int doProductionPhase();
+int passTurn();
+
+
 std::string Server::ToString() const
 {
 	return "Server";

@@ -17,12 +17,18 @@ private:
 	std::vector<std::vector<std::unique_ptr<Vertex>>> vertices;
 	std::vector<std::vector<Edge>> edges;
 
+	int robberTile;
+
 	void InitializeTiles();
 	void InitializeVertices();
 	void InitializeEdges();
 
 public:
 	Board();
+
+	void setRobberTile(int tileIndex);
+	int getRobberTile() const;
+
 
 	std::string ToString() const;
 

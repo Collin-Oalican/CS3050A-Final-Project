@@ -2,11 +2,25 @@
 
 #include <stdexcept>
 
-Board::Board()
-{
+Board::Board() {
     InitializeTiles();
     InitializeVertices();
     InitializeEdges();
+    robberTile = 9; //desert location
+}
+
+void Board::setRobberTile(int tileIndex) {
+    if (tileIndex < 0 ||
+        tileIndex >= static_cast<int>(tiles.size()))
+    {
+        throw std::out_of_range("Invalid robber tile index");
+    }
+
+    robberTile = tileIndex;
+}
+
+int Board::getRobberTile() const{
+    return robberTile;
 }
 
 void Board::InitializeTiles()
