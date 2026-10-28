@@ -39,15 +39,15 @@ class Server
 		int constructBoard();
 
 		int doKnight();
-		int doYearOfPlenty();
-		int doRoadBuilding();
+		bool doYearOfPlenty(PlayerState& player, ResourceType resource1, ResourceType resource2);
+		bool doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2);
 		int doMonopoly();
 
 		int doTrade();
 
-		int buildRoad();
-		bool buildSettlement();
-		int buildCity();
+		bool buildRoad(Edge& edge, PlayerState& player);
+		bool buildSettlement(Vertex& vertex, PlayerState& player);
+		bool buildCity(Vertex& vertex, PlayerState& player);
 		int buildDevelopmentCard();
 
 		int doProductionPhase();

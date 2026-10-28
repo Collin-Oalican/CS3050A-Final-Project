@@ -166,11 +166,42 @@ int Server::Stop()
 	return isRunning;
 }
 
-int Server::constructBoard();
+int Server::constructBoard() {
+	board = Board();
+	//TODO: starter placement logic
+}
 
 int Server::doKnight();
-int Server::doYearOfPlenty();
-int Server::doRoadBuilding()
+
+bool Server::doYearOfPlenty(PlayerState& player, ResourceType resource1, ResourceType resource2) {
+	player.addResource(resource1, 1);
+	player.addResource(resource2, 1);
+	return true;
+}
+
+bool Server::doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2) {
+	if (player.getRemainingRoads() <= 0)
+		return false; // out of road pieces
+	if (edge1.isOccupied()) {
+		return false; // edge unavailable
+	}
+
+	if (player.getRemainingRoads() == 1)
+		player.useRoad();
+		edge1.placeRoad(player.getPlayerId());
+		return true; // out of road pieces but one still gets placed
+	if (edge2.isOccupied()) {
+		return false; // edge unavailable
+	}
+	player.useRoad();
+	player.useRoad();
+	edge1.placeRoad(player.getPlayerId());
+	edge2.placeRoad(player.getPlayerId());
+
+	return true;
+}
+
+
 int Server::doMonopoly();
 
 int doTrade();
