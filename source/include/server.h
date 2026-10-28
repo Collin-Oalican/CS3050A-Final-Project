@@ -41,7 +41,7 @@ class Server
 		int doKnight();
 		bool doYearOfPlenty(PlayerState& player, ResourceType resource1, ResourceType resource2);
 		bool doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2);
-		int doMonopoly();
+		bool doMonopoly(PlayerState& player, ResourceType resource);
 
 		int doTrade();
 

@@ -11,6 +11,6 @@ class Deck
 	
 		friend std::ostream & operator<<(std::ostream & _stream, const Deck &deck);
 	private:
-		Card cards[52];
+		Card cards[25];
 };
 #endif

@@ -202,7 +202,16 @@ bool Server::doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2) {
 }
 
 
-int Server::doMonopoly();
+bool Server::doMonopoly(PlayerState& player, ResourceType resource) {
+	for (PlayerState target : players) {
+		if (player.getPlayerId() != target.getPlayerId()) {
+			int amount = target.getResource(resource);
+			target.removeResource(resource, amount);
+			player.addResource(resource, amount);
+		}
+	}
+	return true;
+}
 
 int doTrade();
 
@@ -275,7 +284,20 @@ int buildCity(Vertex& vertex, PlayerState& player) {
 	return true;
 }
 
-int buildDevelopmentCard();
+int buildDevelopmentCard(PlayerState& player) {
+	if ((player.getResource(ResourceType::ORE) == 0) ||
+		(player.getResource(ResourceType::SHEEP) == 0) ||
+		(player.getResource(ResourceType::WHEAT) == 0)) {
+		return false; // can't afford it
+		}
+
+	player.removeResource(ResourceType::ORE, 1);
+	player.removeResource(ResourceType::WHEAT, 1	);
+	player.removeResource(ResourceType::SHEEP, 1	);
+
+
+	return true;
+}
 
 int doProductionPhase();
 int passTurn();
