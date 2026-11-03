@@ -1,16 +1,31 @@
 #include <playerState.h>
 
+PlayerState::PlayerState()
+{
+}
 PlayerState::PlayerState(int playerId)
 {
 	this->playerId = playerId;
 }
 
 // getters
+std::string PlayerState::getPlayerName() const
+{
+	return this->playerName;
+}
 int PlayerState::getPlayerId() const
 {
 	return this->playerId;
 }
 
+
+struct PlayerStateData PlayerState::getPacket() const
+{
+	struct PlayerStateData packet;
+	std::memset(&packet,0,sizeof(struct PlayerStateData));
+	packet.playerId = (uint8_t)playerId;
+	return packet;
+}
 int PlayerState::getResource(ResourceType type) const
 {
 	return this->resources[static_cast<int>(type)];
@@ -36,6 +51,11 @@ int PlayerState::getVictoryPoints() const
 	return this->victoryPoints;
 }
 
+std::string PlayerState::setPlayerName(std::string name)
+{
+	this->playerName = name;
+	return this->playerName;
+}
 void PlayerState::addResource(ResourceType type, int amount)
 {
 	this->resources[static_cast<int>(type)] += amount;

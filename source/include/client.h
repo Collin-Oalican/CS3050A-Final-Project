@@ -30,6 +30,7 @@ class Client
 		int init();
 		int init(int _hostPort);
 		int handleInput();
+		int HandleMessage();
 		int MainLoop();
 		int Stop();
 		void Render(uint64_t* t0, uint64_t* perfFreq);

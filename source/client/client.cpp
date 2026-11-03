@@ -8,6 +8,7 @@
 Client::Client()
 {
 	playerState = PlayerState(0);
+	server = Socket();
 	localServer = false;
 	localSocket = nullptr;
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS))
@@ -56,13 +57,13 @@ int StartServer(int adminSock, int port)
 int StartServer(SOCKET adminSock, int port)
 #endif
 {
-	std::cout << "thread running"<<std::endl;
+	std::cout << "thread running"<<adminSock<<port<<std::endl;
 	std::cout << "========================================="<<std::endl;
-	Server server = Server();
-	server.setAdminSocket(adminSock);
-	server.init(std::to_string(port).c_str());
-	server.MainLoop();
-	std::cout << "thread done"<<std::endl;
+	Server serverObj = Server();
+	serverObj.setAdminSocket(adminSock);
+	serverObj.init(std::to_string(port).c_str());
+	serverObj.MainLoop();
+	std::cout << "thread done"<<serverObj<<std::endl;
 
 	return 0;
 }
@@ -102,17 +103,54 @@ int Client::ConnectToServer(const char* ip, const char* port)
 	
 	server.socket();
 	server.connect(ip, port);
+	std::cout<<"Stat:"<<isRunning<<std::endl;
+	std::cout<<"P:"<<&isRunning<<std::endl;
 	//handshake
-	server.send("HELLO");
-	/*
-	char* buff[1025];
+	char buff[1025];
+	std::memset(buff,0,1025);
 	int revent = 0;
 	int ret = server.poll(POLLRDNORM, &revent, 60000);// one minute timeout
 	if( ret == 1 && revent == POLLRDNORM)
 	{
-		server.recv(buff,1024);
+		int read = server.recv(buff,1024);
+		std::string message = buff;
+		if((int)message.size() != read || message.compare("ACCEPTED\n")!=0)
+		{
+			std::cout<<"recieved:"<<buff<<"\n expected: ACCEPTED"<<std::endl;
+			server.close();
+			return 1;
+		}
 	}
-	*/
+	else
+	{
+		std::cout<<"recieved:"<<buff<<"\n expected: ACCEPTED"<<std::endl;
+		server.close();
+		return 1;
+	}
+	//send player name
+	server.send("PLAYER:"+playerState.getPlayerName()+"\n");
+	
+
+	std::memset(buff,0,1025);
+	ret = server.poll(POLLRDNORM, &revent, 6000);// one/10 minute timeout
+	if( ret == 1 && revent == POLLRDNORM)
+	{
+		int read = server.recv(buff,1024);
+		std::string message = buff;
+		if((int)message.size() != read || message.substr(0,13).compare("PLAYER_STATE:")!=0)
+		{
+			std::cout<<"recieved:"<<buff<<"\n expected: PLAYER_STATE:<state>"<<std::endl;
+			server.close();
+			return 1;
+		}
+	}
+	else
+	{
+		std::cout<<"recieved:"<<buff<<"\n expected: PLAYER_STATE:<state>"<<std::endl;
+		server.close();
+		return 1;
+	}
+	std::cout<<"packet received"<<std::endl;
 	return 0;
 }
 
@@ -136,6 +174,7 @@ int asyncReadCin(std::mutex* mut, std::string* output)
 
 int Client::init()
 {
+	playerState.setPlayerName("test Client");
 
 	return 0;
 }
@@ -162,7 +201,8 @@ int Client::handleInput()
 			size_t addressEnd = input.find(" ",8);
 			std::string ip = input.substr(8,addressEnd-8);
 			std::string port = input.substr(addressEnd+1,input.size());
-			ConnectToServer(ip.c_str(), port.c_str());
+			int ret = ConnectToServer(ip.c_str(), port.c_str());
+			std::cout<<"connected:"<<ret<<std::endl;
 		}
 		else if(localServer && input.compare("i") == 0)
 		{
@@ -182,6 +222,26 @@ int Client::handleInput()
 	return 0;
 }
 
+int Client::HandleMessage()
+{
+	//do server parsing
+	
+	int revent = 0;
+	int ret = server.poll(POLLRDNORM, &revent,0);
+	if(ret == 1){
+		if(revent == POLLRDNORM)
+		{
+			char buff[1024];
+			server.recv(buff,1024);
+		}
+		else if(revent == (POLLRDHUP | POLLHUP))
+		{
+			server.close();
+		}
+	}
+	return 0;
+}
+
 int Client::MainLoop()
 {
 	std::cout << "Client Main" << std::endl;
@@ -195,6 +255,8 @@ int Client::MainLoop()
 	while(isRunning){
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		handleInput();
+
+		HandleMessage();
 		Render(&t0, &perfFreq);
 
 		if(++i>=10000){

@@ -16,6 +16,12 @@
 
 #include <chrono>
 #include <thread>
+#define PLAYER_DISCONNECTED 0
+#define PLAYER_CONNECTING 1
+#define PLAYER_WAIT 2
+
+#define PLAYER_TURN 3
+#define PLAYER_DISCONNECTING 4
 class Server
 {
 	public:
@@ -32,6 +38,9 @@ class Server
 		int init(const char* port);
 		int MainLoop();
 		int Stop();
+		int ConnectPlayer(int playerId);
+		std::string stateToMessage(int playerId);
+		int HandleMessage(int playerId);
 		std::string ToString() const;
 
 		friend std::ostream &operator<<(std::ostream & _stream, const Server &server);
@@ -55,9 +64,10 @@ class Server
 	private:
 		Board board;
 		Deck deck;
-		std::list<PlayerState> players;
+		PlayerState players[4];
 		Socket serverSocket;
 		Socket playerSockets[4];
+		int playerStatus[4];
 		Socket *adminSocket;
 		bool isRunning;
 		std::fstream log;

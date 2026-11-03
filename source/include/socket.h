@@ -64,7 +64,9 @@ class Socket
 		int sock;
 		//struct sockaddr_in address;
 		struct sockaddr* address;
-		socklen_t addrLen;
+		uint32_t addrLen = 0xaabbccdd;
+
+
 		#endif
 		#ifdef _WIN32
 		int accepted(SOCKET _sock);
