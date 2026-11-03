@@ -39,7 +39,7 @@ class Server
 		int MainLoop();
 		int Stop();
 		int ConnectPlayer(int playerId);
-		std::string stateToMessage(int playerId);
+		int stateToMessage(int playerId, char* buff);
 		int HandleMessage(int playerId);
 		std::string ToString() const;
 

@@ -84,16 +84,17 @@ int Server::ConnectPlayer(int playerId)
 	return 0;
 }
 
-std::string Server::stateToMessage(int playerId)
+int Server::stateToMessage(int playerId, char* packet)
 {
 	//send as raw data
-	char packet[1024] = "PLAYER_STATE:";
+	std::memcpy(packet,"PLAYER_STATE:",13);
 	struct PlayerStateData playDat = players[playerId].getPacket();
 	std::memcpy(&packet[13],&playDat,sizeof(playDat));
 	packet[13+sizeof(playDat)] = '\n';
 
 	log<<"packet created"<<std::endl;
-	return packet;
+
+	return 14+sizeof(playDat);
 }
 
 int Server::HandleMessage(int playerId)
@@ -110,6 +111,8 @@ int Server::HandleMessage(int playerId)
 		return 1;
 	}
 	log << "C"<<playerId<<":"<<read<<" '"<<input<<"'"<<std::endl;
+
+	int num;
 	switch (playerStatus[playerId]){
 		case PLAYER_DISCONNECTED:
 			//shouldn't happen
@@ -132,7 +135,8 @@ int Server::HandleMessage(int playerId)
 				return 1;
 			}
 			//send states
-			playerSockets[playerId].send(stateToMessage(playerId));
+			num = stateToMessage(playerId, buff);
+			playerSockets[playerId].send(buff,num);
 			playerStatus[playerId] = PLAYER_WAIT;
 			break;
 		case PLAYER_TURN:

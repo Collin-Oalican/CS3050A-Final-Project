@@ -137,12 +137,16 @@ int Client::ConnectToServer(const char* ip, const char* port)
 	{
 		int read = server.recv(buff,1024);
 		std::string message = buff;
-		if((int)message.size() != read || message.substr(0,13).compare("PLAYER_STATE:")!=0)
+		if(message.substr(0,13).compare("PLAYER_STATE:")!=0)
 		{
 			std::cout<<"recieved:"<<buff<<"\n expected: PLAYER_STATE:<state>"<<std::endl;
 			server.close();
 			return 1;
 		}
+		std::cout<<"packet received"<<std::endl;
+		struct PlayerStateData data;
+		std::memcpy(&data,&buff[13],read-13);
+		playerState.setData(data);
 	}
 	else
 	{
@@ -150,10 +154,8 @@ int Client::ConnectToServer(const char* ip, const char* port)
 		server.close();
 		return 1;
 	}
-	std::cout<<"packet received"<<std::endl;
-	struct PlayerStateData data;
-	std::memcpy(&data,&buff[13],sizeof(struct PlayerStateData));
-	std::cout<<data.playerId<<std::endl;
+
+
 	return 0;
 }
 

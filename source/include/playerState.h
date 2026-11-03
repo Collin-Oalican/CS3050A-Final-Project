@@ -26,7 +26,7 @@ struct PlayerStateData
 	uint8_t remainingCities = 4;
 	uint8_t victoryPoints = 0;
 	uint8_t nameLen;
-	char playerName[255]; //up to 255
+	char playerName[256]; //up to 255
 }__attribute__((packed));
 
 class PlayerState
@@ -58,7 +58,7 @@ class PlayerState
 
 		// setters
 		std::string setPlayerName(std::string name);
-		int setPacket(struct PlayerStateData);
+		int setData(struct PlayerStateData data);
 
 		// functions for managing resources
 		void addResource(ResourceType type, int amount);

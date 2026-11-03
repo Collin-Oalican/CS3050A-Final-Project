@@ -26,10 +26,11 @@ struct PlayerStateData PlayerState::getPacket() const
 	packet.playerId = (uint8_t)playerId;
 	packet.nameLen = (uint8_t)std::min(255,(int)playerName.size());
 	std::memcpy(&packet.playerName,playerName.c_str(),packet.nameLen);
+	packet.playerName[packet.nameLen] = 0;
 	packet.wood =resources.at(static_cast<int>(ResourceType::WOOD));
 	packet.brick =resources.at(static_cast<int>(ResourceType::BRICK));
-	packet.sheep =resources.at(static_cast<int>(ResourceType::ORE));
-	packet.wheat =resources.at(static_cast<int>(ResourceType::SHEEP));
+	packet.sheep =resources.at(static_cast<int>(ResourceType::SHEEP));
+	packet.wheat =resources.at(static_cast<int>(ResourceType::WHEAT));
 	packet.ore =resources.at(static_cast<int>(ResourceType::ORE));
 	packet.remainingRoads = remainingRoads;
 	packet.remainingSettlements = remainingSettlements;
@@ -62,6 +63,22 @@ int PlayerState::getVictoryPoints() const
 	return this->victoryPoints;
 }
 
+int PlayerState::setData(struct PlayerStateData packet)
+{
+	playerId = packet.playerId;
+	playerName = packet.playerName;
+
+	resources.at(static_cast<int>(ResourceType::WOOD)) = packet.wood;
+	resources.at(static_cast<int>(ResourceType::BRICK)) = packet.brick;
+	resources.at(static_cast<int>(ResourceType::WHEAT)) = packet.wheat;
+	resources.at(static_cast<int>(ResourceType::SHEEP)) = packet.sheep;
+	resources.at(static_cast<int>(ResourceType::ORE)) = packet.ore;
+	remainingRoads = packet.remainingRoads;
+	remainingSettlements = packet.remainingSettlements;
+	remainingCities = packet.remainingCities;
+	victoryPoints = packet.victoryPoints;
+	return 0;
+}
 std::string PlayerState::setPlayerName(std::string name)
 {
 	this->playerName = name;
