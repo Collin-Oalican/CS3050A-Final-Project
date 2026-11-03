@@ -13,6 +13,10 @@ public:
     virtual RenderInstanceParams RenderParams() override;
     virtual void Update(float dt) override;
 
+    virtual bool IsInside(const glm::ivec2& pos) const override;
+
+    void SetColor(const glm::vec3& color);
+
 protected:
     glm::vec3 bgColor;
     float cornerRounding;

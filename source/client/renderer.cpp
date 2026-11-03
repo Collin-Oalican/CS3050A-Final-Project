@@ -10,6 +10,8 @@
 #include <iterator>
 #include <stdexcept>
 
+#include <print>
+
 RenderBuffer::RenderBuffer(uint32_t size)
     : mappedSize(size)
 {
@@ -90,6 +92,11 @@ RenderPipeline& RenderPipeline::SetProgram(std::string_view name)
     return *this;
 }
 
+RenderPass::RenderPass()
+{
+    commandList.reserve(std::variant_size_v<RenderCmd>);
+}
+
 RenderPass& RenderPass::BindPipeline(const RenderPipeline* pipeline)
 {
     commandList.emplace_back(Cmd::BindPipeline{ pipeline });
@@ -143,6 +150,7 @@ Renderer::Renderer(SDL_Window* window)
 
     int windowWidth, windowHeight;
     SDL_GetWindowSizeInPixels(window, &windowWidth, &windowHeight);
+    std::println("feuker {} {}", windowWidth, windowHeight);
     projection = glm::ortho(0.0f, static_cast<float>(windowWidth), static_cast<float>(windowHeight), 0.0f, -1.0f, 1.0f);
 
     // this is necessary to make OpenGL behave even though we're not going to use it

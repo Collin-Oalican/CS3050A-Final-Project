@@ -5,6 +5,7 @@
 #include <SDL3/SDL.h>
 
 #include <memory>
+#include <string>
 #include <vector>
 
 // This mixin is used to prevent Widgets from being created without being a unique_ptr,
@@ -34,12 +35,13 @@ public:
     // Not all widgets will implement every parameter, the first four are required
     struct CreateInfo
     {
-        LayoutOrigin anchor;         // attachment point on the parent widget
-        LayoutOrigin pivot;          // attachment point on this widget to the anchor
-        glm::ivec2 position;         // position relative to anchor
-        glm::ivec2 size;             // bounding box size in pixels
-        glm::vec3 bgColor{};         // 
-        float cornerRounding = 0.0f; // 
+        std::string name = "unnamed-widget"; // internal name for the widget
+        LayoutOrigin anchor;                 // attachment point on the parent widget
+        LayoutOrigin pivot;                  // attachment point on this widget to the anchor
+        glm::ivec2 position;                 // position relative to anchor
+        glm::ivec2 size;                     // bounding box size in pixels
+        glm::vec3 bgColor{};                 // 
+        float cornerRounding = 0.0f;         // 
     };
 
     // MAKE SURE THIS FOLLOWS STD430 ALIGNMENT!!!!
@@ -69,14 +71,18 @@ public:
 
     virtual glm::ivec2 GetAbsolutePosition() const final;
 
+    // is a point inside this widget, should be implemented depending on it's shape
+    virtual bool IsInside(const glm::ivec2& pos) const = 0;
+
     std::weak_ptr<Widget> parent;
     std::vector<std::shared_ptr<Widget>> children;
 
-protected:
+    std::string name;
     bool hovered = false;
     bool focused = false;
     bool visible = true;
 
+protected:
     LayoutOrigin anchor;
     LayoutOrigin pivot;
     glm::ivec2 position;

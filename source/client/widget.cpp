@@ -1,7 +1,7 @@
 #include "widget.h"
 
 Widget::Widget(const CreateInfo& info)
-    : anchor(info.anchor), pivot(info.pivot), position(info.position), size(info.size)
+    : name(info.name), anchor(info.anchor), pivot(info.pivot), position(info.position), size(info.size)
 {
 }
 

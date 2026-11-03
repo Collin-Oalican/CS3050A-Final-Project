@@ -1,5 +1,7 @@
 #include "pane.h"
 
+#include <print>
+
 bool Pane::HandleEvent(const SDL_Event &event)
 {
     (void)event;
@@ -20,6 +22,18 @@ Widget::RenderInstanceParams Pane::RenderParams()
 void Pane::Update(float dt)
 {
     (void)dt;
+}
+
+bool Pane::IsInside(const glm::ivec2& pos) const
+{
+    auto absPos = GetAbsolutePosition();
+    return (pos.x >= absPos.x && pos.x <= absPos.x + size.x) &&
+           (pos.y >= absPos.y && pos.y <= absPos.y + size.y);
+}
+
+void Pane::SetColor(const glm::vec3& color)
+{
+    bgColor = color;
 }
 
 Pane::Pane(const CreateInfo& info)

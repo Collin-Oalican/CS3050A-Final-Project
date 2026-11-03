@@ -26,6 +26,7 @@ Client::Client()
     renderer = std::make_unique<Renderer>(window);
 
     Widget::CreateInfo rootPaneInfo{
+        .name = "root",
         .anchor = Widget::LayoutOrigin::TOP_LEFT,
         .pivot = Widget::LayoutOrigin::TOP_LEFT,
         .position{ 0, 0 },
@@ -38,6 +39,7 @@ Client::Client()
 
 
     Widget::CreateInfo paneInfo2{
+        .name = "left",
         .anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
         .pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
         .position{ 50, 0 },
@@ -49,6 +51,7 @@ Client::Client()
     rootPane->AddChild(test);
 
     Widget::CreateInfo paneInfo3{
+        .name = "right",
         .anchor = Widget::LayoutOrigin::MIDDLE_RIGHT,
         .pivot = Widget::LayoutOrigin::MIDDLE_RIGHT,
         .position{ -50, 0 },
@@ -60,6 +63,7 @@ Client::Client()
     rootPane->AddChild(test2);
 
     Widget::CreateInfo paneInfo4{
+        .name = "nested",
         .anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
         .pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
         .position{ 0, 0 },

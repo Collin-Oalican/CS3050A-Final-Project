@@ -94,6 +94,8 @@ using RenderCmd = std::variant<
 
 struct RenderPass
 {
+    RenderPass();
+    ~RenderPass() = default;
     RenderPass& BindPipeline(const RenderPipeline* pipeline);
     RenderPass& BindStorageBuffer(uint32_t location, const RenderBuffer* buffer);
     RenderPass& BindVertexBuffer(const RenderBuffer* buffer);
@@ -122,8 +124,8 @@ public:
 
     std::string ToString() const;
 
-private:
     SDL_Window* window;
+private:
     SDL_GLContext glContext;
 
     // The vertex buffer will always be in this location in shaders

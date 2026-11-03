@@ -9,7 +9,7 @@ class Button : public Widget, public WidgetCreate<Button>
 {
     friend class WidgetCreate<Button>;
 public:
-    using PressFunction = std::function<void()>;
+    using PressFunction = std::function<void(Button&)>;
 
     virtual ~Button() = default;
 
@@ -20,7 +20,7 @@ public:
     virtual void Press();
 
 protected:
-    Button(const CreateInfo& info, PressFunction fn);
+    Button(const CreateInfo& info, const PressFunction& fn);
     PressFunction pressFunction;
 };
 

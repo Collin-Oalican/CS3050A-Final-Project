@@ -3,8 +3,10 @@
 
 #include <SDL3/SDL_events.h>
 
+#include <SDL3/SDL_video.h>
 #include <memory>
-#include <stack>
+
+#include <print>
 
 Gui::Gui(Renderer& renderer, std::shared_ptr<Widget> root)
     : renderer(renderer), root(root)
@@ -19,36 +21,77 @@ void Gui::HandleEvent(const SDL_Event& event)
     {
         case SDL_EVENT_MOUSE_MOTION:
         {
-            // auto i = event.motion;
+			Widget* lastHovered = hoveredWidget.lock().get();
+            bool foundAnything = false;
+            TraverseBottomUp([&](Widget* widget) {
+                const auto motion = event.motion;
+                auto screenCoordinates = ScreenToPixel(motion.x, motion.y);
+
+                if (widget->IsInside(screenCoordinates))
+                {
+                    foundAnything = true;
+                    widget->hovered = true;
+                    hoveredWidget = widget->weak_from_this();
+                    return true;
+                }
+
+                return false;
+            });
+
+            if (!foundAnything)
+                hoveredWidget.reset();
+
+            if (lastHovered && lastHovered != hoveredWidget.lock().get())
+            {
+                lastHovered->hovered = false;
+            }
+
             break;
         }
-        
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+        {
+			Widget* lastFocused = focusedWidget.lock().get();
+            bool foundAnything = false;
+            TraverseBottomUp([&](Widget* widget) {
+				const auto button = event.button;
+				auto screenCoordinates = ScreenToPixel(button.x, button.y);
+
+                if (widget->IsInside(screenCoordinates))
+                {
+                    foundAnything = true;
+                    widget->focused = true;
+                    focusedWidget = widget->weak_from_this();
+                    return true;
+                }
+                return false;
+			});
+
+			if (!foundAnything)
+				focusedWidget.reset();
+
+			if (lastFocused && lastFocused != focusedWidget.lock().get())
+			{
+				lastFocused->focused = false;
+			}
+
+            break;
+        }
     }
-    // focusedWidget->HandleEvent(event);
-    // hoveredWidget->HandleEvent(event);
-    // root->HandleEvent(event);
+
+    if (hoveredWidget.lock())
+		std::println("hovered: {}", hoveredWidget.lock()->name);
+    if (focusedWidget.lock())
+		std::println("focused {}", focusedWidget.lock()->name);
 }
 
 void Gui::Render()
 {
     std::vector<Widget::RenderInstanceParams> renderParams;
 
-    std::stack<Widget*> traversalStack;
-
-    traversalStack.push(root.get());
-
-    while (!traversalStack.empty())
-    {
-        Widget* curr = traversalStack.top();
-        traversalStack.pop();
-
-        renderParams.emplace_back(curr->RenderParams());
-
-        for (auto it = curr->children.rbegin(); it != curr->children.rend(); ++it)
-        {
-            traversalStack.push(it->get());
-        }
-    }
+    TraverseTopDown([&](Widget* widget) {
+        renderParams.emplace_back(widget->RenderParams());
+        return false;
+    });
 
     widgetInstanceBuffer.Upload(renderParams.data(), sizeof(Widget::RenderInstanceParams) * renderParams.size(), 0);
 
@@ -72,6 +115,11 @@ void Gui::Update([[maybe_unused]] float dt)
 std::string Gui::ToString() const
 {
 	return "Gui";
+}
+
+glm::ivec2 Gui::ScreenToPixel(float x, float y) const
+{
+    return { x, y };
 }
 
 std::ostream & operator<<(std::ostream & _stream, const Gui &gui)
