@@ -24,6 +24,17 @@ struct PlayerStateData PlayerState::getPacket() const
 	struct PlayerStateData packet;
 	std::memset(&packet,0,sizeof(struct PlayerStateData));
 	packet.playerId = (uint8_t)playerId;
+	packet.nameLen = (uint8_t)std::min(255,(int)playerName.size());
+	std::memcpy(&packet.playerName,playerName.c_str(),packet.nameLen);
+	packet.wood =resources.at(static_cast<int>(ResourceType::WOOD));
+	packet.brick =resources.at(static_cast<int>(ResourceType::BRICK));
+	packet.sheep =resources.at(static_cast<int>(ResourceType::ORE));
+	packet.wheat =resources.at(static_cast<int>(ResourceType::SHEEP));
+	packet.ore =resources.at(static_cast<int>(ResourceType::ORE));
+	packet.remainingRoads = remainingRoads;
+	packet.remainingSettlements = remainingSettlements;
+	packet.remainingCities = remainingCities;
+	packet.victoryPoints = victoryPoints;
 	return packet;
 }
 int PlayerState::getResource(ResourceType type) const

@@ -23,7 +23,7 @@ if(MSVC)
     )
 else()
     target_compile_options(compiler-options INTERFACE
-        -Wall -Wextra -Wpedantic -Werror
+        -Wall -Wextra -Wpedantic -Werror -ggdb
     )
     # stops outdated default clion compiler from breaking on windows
     target_link_libraries(compiler-options INTERFACE stdc++exp)

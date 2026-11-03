@@ -151,6 +151,9 @@ int Client::ConnectToServer(const char* ip, const char* port)
 		return 1;
 	}
 	std::cout<<"packet received"<<std::endl;
+	struct PlayerStateData data;
+	std::memcpy(&data,&buff[13],sizeof(struct PlayerStateData));
+	std::cout<<data.playerId<<std::endl;
 	return 0;
 }
 

@@ -15,17 +15,17 @@ enum class ResourceType
 };
 struct PlayerStateData
 {
-	unsigned char playerId;
-	unsigned char charwood;
-	unsigned char brick;
-	unsigned char wheat;
-	unsigned char sheep;
-	unsigned char ore;
-	unsigned char remainingRoads = 15;
-	unsigned char remainingSettlements = 5;
-	unsigned char remainingCities = 4;
-	unsigned char victoryPoints = 0;
-	unsigned char nameLen;
+	uint8_t playerId;
+	uint8_t wood;
+	uint8_t brick;
+	uint8_t wheat;
+	uint8_t sheep;
+	uint8_t ore;
+	uint8_t remainingRoads = 15;
+	uint8_t remainingSettlements = 5;
+	uint8_t remainingCities = 4;
+	uint8_t victoryPoints = 0;
+	uint8_t nameLen;
 	char playerName[255]; //up to 255
 }__attribute__((packed));
 

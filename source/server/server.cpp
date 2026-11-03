@@ -5,6 +5,9 @@ Server::Server()
 	adminSocket = NULL;
 	adminSocket = new Socket();
 	serverSocket = Socket();
+	for(int i = 0; i<4; i++){
+		players[i] = PlayerState(i);
+	}
 	log.open("server.log",std::ios::out | std::ios::trunc);
 
 
@@ -186,7 +189,7 @@ int Server::MainLoop()
 				int revent = 0;
 				if(serverSocket.poll(POLLRDNORM, &revent))
 				{
-					log <<j<< ":"<<playerSockets[j].Connected()<<std::endl;
+					//log <<j<< ":"<<playerSockets[j].Connected()<<std::endl;
 					if( revent == POLLRDNORM)
 					{
 						ConnectPlayer(j);
