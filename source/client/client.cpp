@@ -83,6 +83,7 @@ int Client::SpawnServer()
 
 	return 0;
 }
+
 int Client::ConnectToServer(const char* ip, const char* port)
 {
 	
@@ -130,49 +131,6 @@ int Client::ConnectToServer(const char* ip, const char* port)
 	//send player name
 	server.send("PLAYER:"+playerState.getPlayerName()+"\n");
 	
-
-	std::memset(buff,0,1025);
-	ret = server.poll(POLLRDNORM, &revent, 6000);// one/10 minute timeout
-	if( ret == 1 && revent == POLLRDNORM)
-	{
-		int read = server.recv(buff,1024);
-		int end = 13+sizeof(struct PlayerStateData);
-		if(std::memcmp("PLAYER_STATE:",buff,13) == 0)
-		{
-			std::cout<<"player data received"<<std::endl;
-			struct PlayerStateData data;
-			std::memcpy(&data,&buff[13],end-13);
-			playerState.setData(data);
-		}
-		else
-		{
-			std::cout<<"recieved:"<<buff<<"\n expected: PLAYER_STATE:<state>"<<std::endl;
-			server.close();
-			return 1;
-		}
-		if(std::memcmp("BOARD_STATE:",&buff[end],12) == 0)
-		{
-			std::cout<<"board data received"<<std::endl;
-			struct BoardData data;
-			std::memcpy(&data,&buff[end+12],read-end-12);
-			board.setData(data);
-		}
-		else
-		{
-			std::cout<<"recieved:"<<buff<<"\n expected: BOARD_STATE:<state>"<<std::endl;
-			server.close();
-			return 1;
-		}
-
-	}
-	else
-	{
-		std::cout<<"recieved:"<<buff<<"\n expected: PLAYER_STATE:<state>"<<std::endl;
-		server.close();
-		return 1;
-	}
-
-
 	return 0;
 }
 
@@ -268,34 +226,67 @@ int Client::handleInput()
 int Client::HandleMessage()
 {
 	//do server parsing
-	
-	if(server.Connected())
-	{
-		int revent = 0;
-		int ret = server.poll(POLLRDNORM, &revent,0);
-		if(ret == 1){
-			if((revent & POLLRDNORM) != 0)
-			{
-				char buff[1024];
-				server.recv(buff,1024);
+	int revent = 0;
+	int ret = server.poll(POLLRDNORM, &revent,0);
+	if(ret == 1){
+		if((revent & POLLRDNORM) != 0)
+		{
+			char buff[1024];
+			int read = server.recv(buff,1024);
+			int used = 0;
+			while(used<read){
+				if(std::memcmp("PLAYER_STATE:",&buff[used],13) == 0 && read-used >= (int)(14+sizeof(struct PlayerStateData)))
+				{
+					std::cout<<"player data received"<<std::endl;
+					struct PlayerStateData data;
+					std::memcpy(&data,&buff[used+13],sizeof(struct PlayerStateData));
+					playerState.setData(data);
+					used += 14+sizeof(struct PlayerStateData);
+				}
+				else if(std::memcmp("BOARD_STATE:",&buff[used],12) == 0 && read-used >= (int)(13+sizeof(struct BoardData)))
+				{
+					std::cout<<"board data received"<<std::endl;
+					struct BoardData data;
+					std::memcpy(&data,&buff[used+12],sizeof(struct BoardData));
+					board.setData(data);
+					used += 14+sizeof(struct BoardData);
+				}
+				else if(read == 1024)
+				{
+					//read more data
+					
+					std::cout<<"re-read socket needed"<<std::endl;
+					/*
+					int read = server.recv(buff,1024);
+					int used = 0;
+					*/
+				}
+				else
+				{
+					std::cout<<"Nonsense recieved from server"<<std::endl;
+					server.send("DISCON:"+std::to_string(playerState.getPlayerId())+"\n");
+					server.close();
+					std::cout<<"disconnected"<<std::endl;
+					return 1;
+				}
 			}
-			else if((revent & (POLLRDHUP | POLLHUP)) !=0)
-			{
-				server.close();
-				std::cout<<"disconnected"<<std::endl;
-			}
-			else if((revent & POLLNVAL) !=0)
-			{
-				std::cout<<"POLLNVAL "<<POLLNVAL<<std::endl;
-				return 1;
-			}
-			else if(revent !=0)
-			{
-				
-				std::cout<<"revent:"<<revent<<std::endl;
-				std::cout<<"POLLERR"<<POLLERR<<std::endl;
-				return 1;
-			}
+		}
+		else if((revent & (POLLRDHUP | POLLHUP)) !=0)
+		{
+			server.close();
+			std::cout<<"disconnected"<<std::endl;
+		}
+		else if((revent & POLLNVAL) !=0)
+		{
+			std::cout<<"POLLNVAL "<<POLLNVAL<<std::endl;
+			return 1;
+		}
+		else if(revent !=0)
+		{
+			
+			std::cout<<"revent:"<<revent<<std::endl;
+			std::cout<<"POLLERR"<<POLLERR<<std::endl;
+			return 1;
 		}
 	}
 	return 0;
@@ -315,7 +306,10 @@ int Client::MainLoop()
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		handleInput();
 
-		HandleMessage();
+		if(server.Connected())
+		{
+			HandleMessage();
+		}
 		Render(&t0, &perfFreq);
 
 		if(++i>=10000){

@@ -90,8 +90,9 @@ int Server::BoardStateToMessage(char* packet)
 	std::memcpy(packet,"BOARD_STATE:",12);
 	struct BoardData data = board.getData();
 	std::memcpy(&packet[12],&data,sizeof(data));
+	packet[12+sizeof(data)] = '\0';
 
-	return 12+sizeof(data);
+	return 13+sizeof(data);
 }
 int Server::PlayerStateToMessage(int playerId, char* packet)
 {
@@ -99,9 +100,10 @@ int Server::PlayerStateToMessage(int playerId, char* packet)
 	std::memcpy(packet,"PLAYER_STATE:",13);
 	struct PlayerStateData playDat = players[playerId].getPacket();
 	std::memcpy(&packet[13],&playDat,sizeof(playDat));
+	packet[13+sizeof(playDat)] = '\0';
 
 
-	return 13+sizeof(playDat);
+	return 14+sizeof(playDat);
 }
 
 int Server::stateToMessage(int playerId, char* packet)
