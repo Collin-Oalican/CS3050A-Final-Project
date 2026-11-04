@@ -1,5 +1,6 @@
 #include "client.h"
 
+#include "button.h"
 #include "gui.h"
 #include "pane.h"
 #include "renderer.h"
@@ -37,8 +38,12 @@ Client::Client()
     auto rootPane = Pane::Create(rootPaneInfo);
     gui = std::make_unique<Gui>(*renderer, rootPane);
 
+    auto testPress = [](Button& b) {
+        std::cout << "pressed the left button\n";
+        b.SetColor({ 0.0, 0.0, 0.0 });
+    };
 
-    Widget::CreateInfo paneInfo2{
+    Widget::CreateInfo leftButtonInfo {
         .name = "left",
         .anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
         .pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
@@ -47,10 +52,10 @@ Client::Client()
         .bgColor{ 1.0, 1.0, 1.0 },
         .cornerRounding = 0.2f
     };
-    auto test = Pane::Create(paneInfo2);
-    rootPane->AddChild(test);
+    auto leftButton = Button::Create(leftButtonInfo, testPress);
+    rootPane->AddChild(leftButton);
 
-    Widget::CreateInfo paneInfo3{
+    Widget::CreateInfo rightPaneInfo {
         .name = "right",
         .anchor = Widget::LayoutOrigin::MIDDLE_RIGHT,
         .pivot = Widget::LayoutOrigin::MIDDLE_RIGHT,
@@ -59,11 +64,11 @@ Client::Client()
         .bgColor{ 0.0, 0.0, 1.0 },
         .cornerRounding = 0.2f
     };
-    auto test2 = Pane::Create(paneInfo3);
-    rootPane->AddChild(test2);
+    auto rightPane = Pane::Create(rightPaneInfo);
+    rootPane->AddChild(rightPane);
 
-    Widget::CreateInfo paneInfo4{
-        .name = "nested",
+    Widget::CreateInfo nestedButtonInfo {
+        .name = "nested button",
         .anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
         .pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
         .position{ 0, 0 },
@@ -71,8 +76,19 @@ Client::Client()
         .bgColor{ 0.0, 1.0, 0.0 },
         .cornerRounding = 0.2f
     };
-    auto test3 = Pane::Create(paneInfo4);
-    test2->AddChild(test3);
+
+    struct StatefulAction
+    {
+        bool enabled = false;
+        void operator()(Button& button)
+        {
+            button.SetColor(enabled ? glm::vec3{ 1.0, 1.0, 1.0 } : glm::vec3{} );
+            enabled = !enabled;
+        }
+    };
+
+    auto nestedButton = Button::Create(nestedButtonInfo, StatefulAction{});
+    rightPane->AddChild(nestedButton);
 }
 
 Client::~Client()

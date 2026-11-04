@@ -16,10 +16,16 @@ public:
     virtual bool HandleEvent(const SDL_Event& event) override;
     virtual RenderInstanceParams RenderParams() override;
     virtual void Update(float dt) override;
+    virtual bool IsInside(const glm::ivec2& pos) const override;
 
     virtual void Press();
 
+    void SetColor(const glm::vec3& color);
+
 protected:
+    glm::vec3 bgColor;
+    float cornerRounding;
+
     Button(const CreateInfo& info, const PressFunction& fn);
     PressFunction pressFunction;
 };

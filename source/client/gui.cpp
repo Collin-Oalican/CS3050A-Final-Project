@@ -3,10 +3,7 @@
 
 #include <SDL3/SDL_events.h>
 
-#include <SDL3/SDL_video.h>
 #include <memory>
-
-#include <print>
 
 Gui::Gui(Renderer& renderer, std::shared_ptr<Widget> root)
     : renderer(renderer), root(root)
@@ -78,10 +75,26 @@ void Gui::HandleEvent(const SDL_Event& event)
         }
     }
 
-    if (hoveredWidget.lock())
-		std::println("hovered: {}", hoveredWidget.lock()->name);
-    if (focusedWidget.lock())
-		std::println("focused {}", focusedWidget.lock()->name);
+    // handle hover events here (idk what this would be yet)
+    if (auto hw = hoveredWidget.lock())
+    {
+        // switch (event.type)
+        // {
+
+        // }
+        // hw->HandleEvent(event);
+    }
+
+    // handle focused events here (clicking, keyboard input, etc)
+    if (auto fw = focusedWidget.lock())
+        switch (event.type)
+        {
+			case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            {
+				fw->HandleEvent(event);
+                break;
+            }
+        }
 }
 
 void Gui::Render()
