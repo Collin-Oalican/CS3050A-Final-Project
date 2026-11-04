@@ -44,6 +44,7 @@ class Client
 		PlayerState playerState = PlayerState(0);
 		Board board; // local copy
 		Socket server;
+		bool isMyTurn;
 		bool isRunning;
 		bool localServer;
 		int hostPort;

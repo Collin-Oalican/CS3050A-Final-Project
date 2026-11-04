@@ -226,6 +226,16 @@ int Client::handleInput()
 int Client::HandleMessage()
 {
 	//do server parsing
+	// sync
+	// turn:<id>
+	// we play a move
+	// sync
+	// we play a move or done
+	// or receive turn:<other id> which means our turn timed out
+	// we wait and update with states until 
+	// turn<id>
+	// or
+	// GAME_OVER:scores?
 	int revent = 0;
 	int ret = server.poll(POLLRDNORM, &revent,0);
 	if(ret == 1){
@@ -250,6 +260,28 @@ int Client::HandleMessage()
 					std::memcpy(&data,&buff[used+12],sizeof(struct BoardData));
 					board.setData(data);
 					used += 13+sizeof(struct BoardData);
+				}
+				else if(std::memcmp("TURN:",&buff[used],5) == 0 && read-used >= (int)(6))
+				{
+					//TURN:<uint8_t id>
+					//notify that its your turn
+					uint8_t id = 0;
+					std::memcpy(&id,&buff[used+5],sizeof(uint8_t));
+					if(id == playerState.getPlayerId()){
+						isMyTurn = true;
+					}
+					else
+					{
+						isMyTurn = false;
+					}
+					used += 6;
+				}
+				else if(std::memcmp("GAME_OVER:",&buff[used],10) == 0 && read-used >= (int)(10))
+				{
+				
+					std::cout<<"Game Over"<<std::endl;
+					isMyTurn = false;
+					used += 10;
 				}
 				else if(read == 1024)
 				{
