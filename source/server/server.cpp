@@ -90,11 +90,8 @@ int Server::BoardStateToMessage(char* packet)
 	std::memcpy(packet,"BOARD_STATE:",12);
 	struct BoardData data = board.getData();
 	std::memcpy(&packet[12],&data,sizeof(data));
-	packet[12+sizeof(data)] = '\n';
 
-	log<<"packet created"<<std::endl;
-
-	return 13+sizeof(data);
+	return 12+sizeof(data);
 }
 int Server::PlayerStateToMessage(int playerId, char* packet)
 {
@@ -102,11 +99,19 @@ int Server::PlayerStateToMessage(int playerId, char* packet)
 	std::memcpy(packet,"PLAYER_STATE:",13);
 	struct PlayerStateData playDat = players[playerId].getPacket();
 	std::memcpy(&packet[13],&playDat,sizeof(playDat));
-	packet[13+sizeof(playDat)] = '\n';
 
-	log<<"packet created"<<std::endl;
 
-	return 14+sizeof(playDat);
+	return 13+sizeof(playDat);
+}
+
+int Server::stateToMessage(int playerId, char* packet)
+{
+	//send as raw data
+	std::memset(packet,0,1024);
+	int num = PlayerStateToMessage(playerId, packet);
+	num += BoardStateToMessage(&packet[num]);
+
+	return num;
 }
 
 int Server::HandleMessage(int playerId)
@@ -122,7 +127,7 @@ int Server::HandleMessage(int playerId)
 		playerStatus[playerId] = PLAYER_DISCONNECTED;
 		return 1;
 	}
-	log << "C"<<playerId<<":"<<read<<" '"<<input<<"'"<<std::endl;
+	//log << "C"<<playerId<<":"<<read<<" '"<<input<<"'"<<std::endl;
 
 	int num;
 	switch (playerStatus[playerId]){
@@ -133,8 +138,7 @@ int Server::HandleMessage(int playerId)
 			return 1;
 			break;
 		case PLAYER_CONNECTING:
-			log<<"play"<<std::endl;
-			log<<"'"<<(input.substr(7,input.size()-8))<<"'"<<std::endl;
+			log<<"Connected:'"<<(input.substr(7,input.size()-8))<<"'"<<std::endl;
 			if(input.substr(0,7).compare("PLAYER:") == 0)
 			{
 				players[playerId].setPlayerName(input.substr(7,input.size()-8));
@@ -147,18 +151,21 @@ int Server::HandleMessage(int playerId)
 				return 1;
 			}
 			//send states
-			num = PlayerStateToMessage(playerId, buff);
-			playerSockets[playerId].send(buff,num);
-			num = BoardStateToMessage(buff);
+			num = stateToMessage(playerId, buff);
 			playerSockets[playerId].send(buff,num);
 			playerStatus[playerId] = PLAYER_WAIT;
 			break;
 		case PLAYER_TURN:
 		case PLAYER_WAIT:
-			log << "P"<<playerId<<": "<<buff<<std::endl;
+			//log << "P"<<playerId<<": "<<buff<<std::endl;
 			// DISCON:<id>\n
-			if(input.substr(0,7).compare("DISCON:") == 0 && std::stoi(input.substr(7,input.find('\n'))) == playerId)
+			if(input.substr(0,4).compare("MSG:") == 0)
 			{
+				log <<""<<players[playerId].getPlayerName()<<":"<<(read-4)<<" \""<<input.substr(4,read-4)<<"\""<<std::endl;
+			}
+			if(input.substr(0,7).compare("DISCON:") == 0)
+			{
+				log<< std::stoi(input.substr(7,input.find('\n')))<<std::endl;
 				//disconnect
 				playerSockets[playerId].close();
 				playerStatus[playerId] = PLAYER_DISCONNECTED;
@@ -198,7 +205,13 @@ int Server::MainLoop()
 					else if ((revent & (POLLRDHUP|POLLHUP)) != 0)
 					{
 						playerSockets[j].close();
+						playerStatus[j] = PLAYER_DISCONNECTED;
 						log <<j<< " disconnected"<<std::endl;
+					}
+					else
+					{
+						log<<"revent:"<<revent<<std::endl;
+						log<<"POLLHUP:"<<POLLHUP<<std::endl;
 					}
 				}
 			}

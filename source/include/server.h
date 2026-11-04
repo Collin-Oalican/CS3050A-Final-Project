@@ -39,6 +39,7 @@ class Server
 		int MainLoop();
 		int Stop();
 		int ConnectPlayer(int playerId);
+		int stateToMessage(int playerId, char* buff);
 		int PlayerStateToMessage(int playerId, char* buff);
 		int BoardStateToMessage(char* buff);
 		int HandleMessage(int playerId);

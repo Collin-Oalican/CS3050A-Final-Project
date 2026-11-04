@@ -31,6 +31,10 @@ Socket::~Socket()
 int Socket::socket()
 {
 	#ifdef linux
+	if(sock != -1){
+		close();
+		return -1;
+	}
 	sock = ::socket(AF_INET, SOCK_STREAM, 0);
 	return sock;
 	#endif
@@ -54,6 +58,11 @@ int Socket::socket()
 int Socket::unixSocket(std::string path)
 {
 	#ifdef linux
+	if(address != NULL)
+	{
+		delete address;
+		address = NULL;
+	}
 	sock = ::socket(AF_UNIX, SOCK_STREAM,0);
 	address = (struct sockaddr*)(new struct sockaddr_un());
 	addrLen = sizeof(struct sockaddr_un);
@@ -103,6 +112,11 @@ void Socket::socketPair(Socket* other)
 int Socket::listen(int backlog, const char* port)
 {
 	#ifdef linux
+	if(address != NULL)
+	{
+		delete address;
+		address = NULL;
+	}
 	address = (struct sockaddr*)(new struct sockaddr_in());
 	addrLen = sizeof(struct sockaddr_in);
 	std::memset(address, 0, addrLen);
@@ -224,6 +238,16 @@ int Socket::accepted(SOCKET serv)
 int Socket::connect(const char* ip, const char* port)
 {
 	#ifdef linux
+	if(address != NULL)
+	{
+		delete address;
+		address = NULL;
+	}
+	if(isConnected)
+	{
+		close();
+		return 1;
+	}
 	address = (struct sockaddr*)(new struct sockaddr_in());
 	addrLen = sizeof(struct sockaddr_in);
 	std::memset(address, 0, addrLen);
@@ -232,7 +256,12 @@ int Socket::connect(const char* ip, const char* port)
 	((struct sockaddr_in*)address)->sin_port = htons(atoi(port));
 
 
-	return ::connect(sock, (struct sockaddr*)address, addrLen);
+	int ret = ::connect(sock, (struct sockaddr*)address, addrLen);
+	if(ret == 0)
+	{
+		isConnected = true;
+	}
+	return ret;
 	#endif
 	#ifdef _WIN32
 	int iResult = getaddrinfo(ip,port,&hint,&result);
@@ -330,12 +359,15 @@ int Socket::close()
 {
 	isConnected = false;
 	#ifdef linux
-	return ::close(sock);
+	int ret = ::close(sock);
+	sock = -1;
+	return ret;
 	#endif
 	#ifdef _WIN32
 	closesocket(sock);
+	sock = INVALID_SOCKET;
 	WSACleanup();
-	return -1;
+	return 0;
 	#endif
 }
 

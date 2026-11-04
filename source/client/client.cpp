@@ -77,21 +77,6 @@ int Client::SpawnServer()
 	clientSocket = new Socket();
 
 	localSocket->socketPair(clientSocket);
-	/*
-	std::string msg = "test message";
-	std::cout << "sending: "<<msg<<std::endl;
-	clientSocket->send(msg);
-	int revent =0;
-	localSocket->poll(POLLRDNORM,&revent,0);
-	char buff[1025];
-	localSocket->recv(buff,1024);
-	std::cout << "recv: "<<buff << std::endl;
-	std::cout << "sending: "<<msg<<std::endl;
-	localSocket->send(msg);
-	clientSocket->poll(POLLRDNORM,&revent,0);
-	clientSocket->recv(buff,1024);
-	std::cout << "recv: "<<buff << std::endl;
-	*/
 
 	serverThread = new std::thread(StartServer, clientSocket->getFD(), hostPort);
 	std::cout << "=========================================" << std::endl;
@@ -101,15 +86,30 @@ int Client::SpawnServer()
 int Client::ConnectToServer(const char* ip, const char* port)
 {
 	
-	server.socket();
-	server.connect(ip, port);
-	std::cout<<"Stat:"<<isRunning<<std::endl;
-	std::cout<<"P:"<<&isRunning<<std::endl;
+	if(server.Connected())
+	{
+	
+		std::cout<<"ConnectToServer: already connected"<<std::endl;
+		return 1;
+	}
+	int ret = server.socket();
+	if(ret == -1)
+	{
+		std::cout<<"ConnectToServer: socket creation failed"<<std::endl;
+		return 1;
+	}
+	ret = server.connect(ip, port);
+	if(ret != 0)
+	{
+		server.close();
+		std::cout<<"ConnectToServer: connect failed"<<std::endl;
+		return 1;
+	}
 	//handshake
 	char buff[1025];
 	std::memset(buff,0,1025);
 	int revent = 0;
-	int ret = server.poll(POLLRDNORM, &revent, 60000);// one minute timeout
+	ret = server.poll(POLLRDNORM, &revent, 60000);// one minute timeout
 	if( ret == 1 && revent == POLLRDNORM)
 	{
 		int read = server.recv(buff,1024);
@@ -136,20 +136,13 @@ int Client::ConnectToServer(const char* ip, const char* port)
 	if( ret == 1 && revent == POLLRDNORM)
 	{
 		int read = server.recv(buff,1024);
-		std::string message = buff;
-		if(message.substr(0,13).compare("PLAYER_STATE:")==0)
+		int end = 13+sizeof(struct PlayerStateData);
+		if(std::memcmp("PLAYER_STATE:",buff,13) == 0)
 		{
 			std::cout<<"player data received"<<std::endl;
 			struct PlayerStateData data;
-			std::memcpy(&data,&buff[13],read-13);
+			std::memcpy(&data,&buff[13],end-13);
 			playerState.setData(data);
-		}
-		else if(message.substr(0,12).compare("BOARD_STATE:")==0)
-		{
-			std::cout<<"board data received"<<std::endl;
-			struct BoardData data;
-			std::memcpy(&data,&buff[12],read-12);
-			board.setData(data);
 		}
 		else
 		{
@@ -157,6 +150,20 @@ int Client::ConnectToServer(const char* ip, const char* port)
 			server.close();
 			return 1;
 		}
+		if(std::memcmp("BOARD_STATE:",&buff[end],12) == 0)
+		{
+			std::cout<<"board data received"<<std::endl;
+			struct BoardData data;
+			std::memcpy(&data,&buff[end+12],read-end-12);
+			board.setData(data);
+		}
+		else
+		{
+			std::cout<<"recieved:"<<buff<<"\n expected: BOARD_STATE:<state>"<<std::endl;
+			server.close();
+			return 1;
+		}
+
 	}
 	else
 	{
@@ -207,25 +214,46 @@ int Client::handleInput()
 		std::cout<<input<<std::endl;
 		if(input.compare("q\r") == 0 || input.compare("q") == 0)
 		{
+			if(server.Connected())
+			{
+				server.send("DISCON:"+std::to_string(playerState.getPlayerId())+"\n");
+				server.close();
+				std::cout<<"disconnected"<<std::endl;
+			}
 			std::cout << "quiting" <<std::endl;
+
 			Stop();
 		}
-		else if(input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
+		else if(!server.Connected() &&input.substr(0,8).compare("connect ") == 0 && input.size() >= 23)
 		{
 			//127.0.0.1 12874
 			size_t addressEnd = input.find(" ",8);
 			std::string ip = input.substr(8,addressEnd-8);
 			std::string port = input.substr(addressEnd+1,input.size());
 			int ret = ConnectToServer(ip.c_str(), port.c_str());
-			std::cout<<"connected:"<<ret<<std::endl;
+			if(ret==0)
+			{
+				std::cout<<"connected"<<std::endl;
+			}
+			else
+			{
+				std::cout<<"connection failed"<<std::endl;
+			}
 		}
 		else if(localServer && input.compare("i") == 0)
 		{
 			localSocket->send("test message\n");
 		}
-		else if(input.substr(0,3).compare("msg") == 0)
+		else if(server.Connected() && input.compare("d") == 0)
 		{
-			server.send(input.substr(4,input.size()));
+			std::cout<<server.Connected()<<std::endl;
+			server.send("DISCON:"+std::to_string(playerState.getPlayerId())+"\n");
+			server.close();
+			std::cout<<"disconnected"<<std::endl;
+		}
+		else if(input.substr(0,4).compare("msg ") == 0)
+		{
+			server.send("MSG:"+input.substr(4,input.size()-4));
 		}
 		inputMut.unlock();
 		inputThread.join();
@@ -241,17 +269,33 @@ int Client::HandleMessage()
 {
 	//do server parsing
 	
-	int revent = 0;
-	int ret = server.poll(POLLRDNORM, &revent,0);
-	if(ret == 1){
-		if(revent == POLLRDNORM)
-		{
-			char buff[1024];
-			server.recv(buff,1024);
-		}
-		else if(revent == (POLLRDHUP | POLLHUP))
-		{
-			server.close();
+	if(server.Connected())
+	{
+		int revent = 0;
+		int ret = server.poll(POLLRDNORM, &revent,0);
+		if(ret == 1){
+			if((revent & POLLRDNORM) != 0)
+			{
+				char buff[1024];
+				server.recv(buff,1024);
+			}
+			else if((revent & (POLLRDHUP | POLLHUP)) !=0)
+			{
+				server.close();
+				std::cout<<"disconnected"<<std::endl;
+			}
+			else if((revent & POLLNVAL) !=0)
+			{
+				std::cout<<"POLLNVAL "<<POLLNVAL<<std::endl;
+				return 1;
+			}
+			else if(revent !=0)
+			{
+				
+				std::cout<<"revent:"<<revent<<std::endl;
+				std::cout<<"POLLERR"<<POLLERR<<std::endl;
+				return 1;
+			}
 		}
 	}
 	return 0;
