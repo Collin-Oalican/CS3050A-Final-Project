@@ -249,17 +249,17 @@ int Client::HandleMessage()
 					struct BoardData data;
 					std::memcpy(&data,&buff[used+12],sizeof(struct BoardData));
 					board.setData(data);
-					used += 14+sizeof(struct BoardData);
+					used += 13+sizeof(struct BoardData);
 				}
 				else if(read == 1024)
 				{
 					//read more data
 					
 					std::cout<<"re-read socket needed"<<std::endl;
-					/*
-					int read = server.recv(buff,1024);
-					int used = 0;
-					*/
+					std::memcpy(buff,&buff[used],read-used);
+					read -= used;
+					read += server.recv(buff,1024 - read);
+					used = 0;
 				}
 				else
 				{
