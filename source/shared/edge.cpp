@@ -26,9 +26,22 @@ bool Edge::isOccupied() const
     return ownerId != -1;
 }
 
+struct EdgeData Edge::toStruct() const
+{
+	struct EdgeData data;
+	data.ownerId = (uint8_t)ownerId;
+	return data;
+}
 void Edge::placeRoad(int playerId)
 {
     if (!isOccupied() && playerId >= 0) {
         ownerId = playerId;
     }
+}
+
+
+int Edge::fromStruct(struct EdgeData data)
+{
+	ownerId = data.ownerId == 0xff? -1: data.ownerId;
+	return 0;
 }

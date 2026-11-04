@@ -3,6 +3,11 @@
 #include <iostream>
 #include "vertex.h"
 
+struct EdgeData
+{
+	//edge doesn't change its vertexes so we don't need to send it
+	uint8_t ownerId;
+};
 class Edge
 {
     private:
@@ -19,8 +24,10 @@ class Edge
         int getOwnerId() const;
         // checks if a player has a road
         bool isOccupied() const;
+        struct EdgeData toStruct() const;
         // places road if the edge is unoccupied and the playerId is valid
         void placeRoad(int playerId);
+        int fromStruct(struct EdgeData);
 };
 
 #endif

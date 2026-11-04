@@ -84,7 +84,19 @@ int Server::ConnectPlayer(int playerId)
 	return 0;
 }
 
-int Server::stateToMessage(int playerId, char* packet)
+int Server::BoardStateToMessage(char* packet)
+{
+	//send as raw data
+	std::memcpy(packet,"BOARD_STATE:",12);
+	struct BoardData data = board.getData();
+	std::memcpy(&packet[12],&data,sizeof(data));
+	packet[12+sizeof(data)] = '\n';
+
+	log<<"packet created"<<std::endl;
+
+	return 13+sizeof(data);
+}
+int Server::PlayerStateToMessage(int playerId, char* packet)
 {
 	//send as raw data
 	std::memcpy(packet,"PLAYER_STATE:",13);
@@ -135,7 +147,9 @@ int Server::HandleMessage(int playerId)
 				return 1;
 			}
 			//send states
-			num = stateToMessage(playerId, buff);
+			num = PlayerStateToMessage(playerId, buff);
+			playerSockets[playerId].send(buff,num);
+			num = BoardStateToMessage(buff);
 			playerSockets[playerId].send(buff,num);
 			playerStatus[playerId] = PLAYER_WAIT;
 			break;

@@ -5,10 +5,21 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <cstdint>
 
 #include "Tile.h"
 #include "vertex.h"
 #include "edge.h"
+
+struct BoardData{
+	//19 tile tuples
+	struct TileData tiles[19];
+	//vert
+	//7,9,11,11,9,7 = 54
+	struct VertexData verts[54];
+	//edges
+	struct EdgeData edges[131];
+};
 
 class Board
 {
@@ -30,6 +41,9 @@ public:
 	const std::vector<std::vector<std::unique_ptr<Vertex>>>&
 		getVertices() const;
 	const std::vector<std::vector<Edge>>& getEdges() const;
+
+	int setData(struct BoardData data);
+	struct BoardData getData();
 
 	Vertex* GetVertex(int row, int col) const;
 

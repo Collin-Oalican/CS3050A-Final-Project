@@ -2,7 +2,15 @@
 #define VERTEX_H 1
 #include <iostream>
 #include <vector>
+#include <cstdint>
 
+struct VertexData{
+
+	uint8_t row;
+	uint8_t column;
+	//ownerId of 255 is unowned
+	uint8_t ownerId;
+};
 // enum for the type of building on a vertex
 enum class BuildingType
 {
@@ -37,6 +45,10 @@ class Vertex
     int getColumn() const;
     int getOwnerId() const;
     BuildingType getBuildingType() const;
+
+
+	struct VertexData toStruct() const;
+	int fromStruct(struct VertexData data);
 };
 
 #endif

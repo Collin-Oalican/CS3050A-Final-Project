@@ -108,6 +108,65 @@ void Board::InitializeEdges()
     }
 }
 
+int Board::setData(struct BoardData data)
+{
+	for(int i = 0; i< tiles.size(); ++i)
+	{
+		tiles.at(i).fromStruct(data.tiles[i]);
+	}
+	int index = 0;
+	for(int i = 0; i< vertices.size(); ++i)
+	{
+		for(int j = 0; j< vertices.at(i).size(); ++j)
+		{
+
+			vertices.at(i).at(j)->fromStruct(data.verts[index]);
+			index++;
+		}
+	}
+	index = 0;
+	for(int i = 0; i<edges.size(); ++i)
+	{
+		for(int j = 0; j<edges.at(i).size(); ++j)
+		{
+			edges.at(i).at(j).fromStruct(data.edges[index]);
+			index++;
+		}
+	}
+
+	return 0;
+}
+struct BoardData Board::getData()
+{
+	
+	struct BoardData data;
+	struct VertexData test;
+	for(int i = 0; i< tiles.size(); ++i)
+	{
+		data.tiles[i] = tiles.at(i).toStruct();
+	}
+	int index = 0;
+	for(int i = 0; i< vertices.size(); ++i)
+	{
+		for(int j = 0; j< vertices.at(i).size(); ++j)
+		{
+
+			data.verts[index] = vertices.at(i).at(j)->toStruct();
+			index++;
+		}
+	}
+	index = 0;
+	for(int i = 0; i<edges.size(); ++i)
+	{
+		for(int j = 0; j<edges.at(i).size(); ++j)
+		{
+			data.edges[index] = edges.at(i).at(j).toStruct();
+			index++;
+		}
+	}
+
+	return data;
+}
 const std::vector<Tile>& Board::getTiles() const
 {
     return tiles;

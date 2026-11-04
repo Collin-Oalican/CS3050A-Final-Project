@@ -45,3 +45,21 @@ void Vertex::upgradeToCity()
         building = BuildingType::CITY;
     }
 }
+
+struct VertexData Vertex::toStruct() const
+{
+	struct VertexData data;
+	data.row = (uint8_t)row;
+	data.column = (uint8_t)column;
+	data.ownerId = (uint8_t)ownerId;
+	return data;
+}
+int Vertex::fromStruct(struct VertexData data)
+{
+	row = data.row;
+	column = data.column;
+	//remap 255 to -1 without mapping all negatives of 8bit
+	ownerId = data.ownerId == 0xff? -1: data.ownerId;
+
+	return 0;
+}
