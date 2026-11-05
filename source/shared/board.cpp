@@ -6,21 +6,8 @@ Board::Board() {
     InitializeTiles();
     InitializeVertices();
     InitializeEdges();
-    robberTile = 9; //desert location
-}
-
-void Board::setRobberTile(int tileIndex) {
-    if (tileIndex < 0 ||
-        tileIndex >= static_cast<int>(tiles.size()))
-    {
-        throw std::out_of_range("Invalid robber tile index");
-    }
-
-    robberTile = tileIndex;
-}
-
-int Board::getRobberTile() const{
-    return robberTile;
+    // use setter to assign robber tile
+    setRobberTile(9);
 }
 
 void Board::InitializeTiles()
@@ -41,6 +28,9 @@ void Board::InitializeTiles()
         10, 6, 3, 8,
         4, 5, 9
     };
+    // start with empty vector allocate room for the 19 tiles
+    tiles.clear();
+    tiles.reserve(19);
 
     for (int i = 0; i < 19; ++i) {
         tiles.emplace_back(numbers[i], biomes[i]);
@@ -50,19 +40,58 @@ void Board::InitializeTiles()
 void Board::InitializeVertices()
 {
     const int rowLengths[] = {7, 9, 11, 11, 9, 7};
-
+    // clear existing rows before vertices are created
+    vertices.clear();
     vertices.resize(6);
 
     for (int row = 0; row < 6; ++row) {
         for (int col = 0; col < rowLengths[row]; ++col) {
-            vertices[row].push_back(
-                std::make_unique<Vertex>(row, col)
-            );
+            vertices[row].emplace_back(std::make_unique<Vertex>(row, col));
         }
     }
 }
 
-Vertex* Board::GetVertex(int row, int col) const
+void Board::InitializeEdges()
+{
+    edges.clear();
+    edges.resize(11);
+
+    for (int vertexRow = 0; vertexRow < 6; ++vertexRow) {
+        const int edgeRow = vertexRow * 2;
+        const int length = static_cast<int>(vertices[vertexRow].size());
+
+        for (int col = 0; col < length - 1; ++col) {
+            edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow, col + 1));
+        }
+    }
+    //fixed edge initialization 
+    for (int vertexRow = 0; vertexRow < 5; ++vertexRow) {
+        const int edgeRow = vertexRow * 2 + 1;
+        const int upperLength = static_cast<int>(vertices[vertexRow].size());
+        // when it widens, upper columns 0,2,4 connec to lower columns 1,3,4
+        if (vertexRow < 2) {
+            for (int col = 0; col < upperLength; col += 2)
+            {
+                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col + 1));
+            }
+        }
+        // connect matching even columns in the middle 
+        else if (vertexRow == 2) {
+            for (int col = 0; col < upperLength; col += 2)
+            {
+                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col));
+            }
+        }
+        //when it narrows, upper columns 1,3,5 connect to lower 0,2,4
+        else {
+            for (int col = 1; col < upperLength; col +=2) {
+                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col - 1));
+            }
+        }
+    }
+}
+
+Vertex* Board::getVertex(int row, int col) const
 {
     if (row < 0 || row >= static_cast<int>(vertices.size()))
         return nullptr;
@@ -73,53 +102,14 @@ Vertex* Board::GetVertex(int row, int col) const
     return vertices[row][col].get();
 }
 
-void Board::InitializeEdges()
-{
-    edges.resize(11);
-
-    // even rows (zigzag horizontal eges)
-    for (int vertexRow = 0; vertexRow < 6; ++vertexRow) {
-        int edgeRow = vertexRow * 2;
-
-        for (int col = 0;
-             col + 1 < static_cast<int>(vertices[vertexRow].size());
-             ++col) {
-            edges[edgeRow].emplace_back(
-                GetVertex(vertexRow, col),
-                GetVertex(vertexRow, col + 1)
-            );
-        }
+Edge* Board::getEdge(int row, int col) {
+    if (row < 0 || row >= static_cast<int>(edges.size())) {
+        return nullptr;
     }
-
-    // odd rows (vertical edges)
-    for (int vertexRow = 0; vertexRow < 5; ++vertexRow) {
-        int edgeRow = vertexRow * 2 + 1;
-
-        int upperLength =
-            static_cast<int>(vertices[vertexRow].size());
-        int lowerLength =
-            static_cast<int>(vertices[vertexRow + 1].size());
-
-        for (int col = 0; col < upperLength; ++col) {
-            int lowerCol = col;
-
-            if (lowerCol >= 0 && lowerCol < lowerLength) {
-                edges[edgeRow].emplace_back(
-                    GetVertex(vertexRow, col),
-                    GetVertex(vertexRow + 1, lowerCol)
-                );
-            }
-
-            lowerCol = col + 1;
-
-            if (lowerCol >= 0 && lowerCol < lowerLength) {
-                edges[edgeRow].emplace_back(
-                    GetVertex(vertexRow, col),
-                    GetVertex(vertexRow + 1, lowerCol)
-                );
-            }
-        }
+    if (col < 0 || col >= static_cast<int>(edges[row].size())) {
+        return nullptr;
     }
+    return &edges[row][col];
 }
 
 const std::vector<Tile>& Board::getTiles() const
@@ -147,4 +137,49 @@ std::ostream& operator<<(std::ostream& stream, const Board& board)
 {
     stream << board.ToString() << '\n';
     return stream;
+}
+
+void Board::setRobberTile(int tileIndex) {
+    if (tileIndex < 0 || tileIndex >= static_cast<int>(tiles.size())) {
+        throw std::out_of_range("Invalid robber tile");
+    }
+    // clear previous robber position
+    for (Tile& tile : tiles) {
+        tile.setHasRobber(false);
+    }
+    robberTile = tileIndex;
+    // set robber at specified tile
+    tiles[tileIndex].setHasRobber(true);
+}
+
+int Board::getRobberTile() const{
+    return robberTile;
+}
+// get vertices around a tile for resource production and robber
+std::array<Vertex*, 6> Board::getTileVertices(int tileIndex) const {
+    if (tileIndex < 0 || tileIndex >= static_cast<int>(tiles.size())) {
+        throw std::out_of_range("Invalid tile id");
+    }
+    //match initialize tiles func
+    const int tileRowLengths[] = {3, 4, 5, 4, 3};
+    int tileRow = 0;
+    int tileColumn = tileIndex;
+    // convert tile index into tile row and col
+    while (tileColumn >= tileRowLengths[tileRow]) {
+        tileColumn -= tileRowLengths[tileRow];
+        ++tileRow;
+    }
+    // each tile has thre vertices in upper and lower vertex row, 
+    // offsets for top and bottom of the board
+    const int upperStart = 2 * tileColumn + (tileRow > 2 ? 1 : 0);
+    const int lowerStart = 2 * tileColumn + (tileRow < 2 ? 1 : 0);
+    //returns corners in order
+    return {{
+        getVertex(tileRow, upperStart),
+        getVertex(tileRow, upperStart + 1),
+        getVertex(tileRow, upperStart + 2),
+        getVertex(tileRow + 1, lowerStart + 2),
+        getVertex(tileRow + 1, lowerStart + 1),
+        getVertex(tileRow + 1, lowerStart)
+    }};
 }

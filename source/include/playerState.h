@@ -2,6 +2,8 @@
 #define PLAYER_STATE_H 1
 #include <iostream>
 #include <array>
+#include <vector>
+#include "card.h"
 
 enum class ResourceType
 {
@@ -15,6 +17,12 @@ enum class ResourceType
 class PlayerState
 {
 	private:
+		struct OwnedDevCard
+		{
+			Card card;
+			// checks if card was crafted this turn to check if it can be used
+			bool craftedThisTurn;
+		};
 		int playerId;
 		// resources owned by player
 		std::array<int, 5> resources = {0, 0 , 0, 0, 0};
@@ -24,12 +32,18 @@ class PlayerState
 		int remainingCities = 4;
 		// tracks players placement
 		int victoryPoints = 0;
+		// creates dev card hand
+		std::vector<OwnedDevCard> ownedDevCards;
+		// checks if dev card was played this turn
+		bool playedDevCard = false;
+		static std::size_t resourceIndex(ResourceType type);
 	public:
 		PlayerState(int playerId);
 		
 		// getters
 		int getPlayerId() const;
 		int getResource(ResourceType type) const;
+		int getTotalResources() const;
 		int getRemainingRoads() const;
 		int getRemainingSettlements() const;
 		int getRemainingCities() const;
@@ -45,6 +59,14 @@ class PlayerState
 		void returnSettlement();
 		// function for gaining points
 		void addVictoryPoints(int points);
+		// dev card functions
+		void addDevCard(const Card& card);
+		int getDevCardCount(Card::Action actionType) const;
+		bool canPlayDevCard(Card::Action actionType) const;
+		bool playDevCard(Card::Action actionType);
+		// called at start of player turn
+		void startTurn();
+
 
 };
 #endif

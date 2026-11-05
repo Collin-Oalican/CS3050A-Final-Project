@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <array>
 
 #include "Tile.h"
 #include "vertex.h"
@@ -26,10 +27,6 @@ private:
 public:
 	Board();
 
-	void setRobberTile(int tileIndex);
-	int getRobberTile() const;
-
-
 	std::string ToString() const;
 
 	const std::vector<Tile>& getTiles() const;
@@ -37,12 +34,18 @@ public:
 		getVertices() const;
 	const std::vector<std::vector<Edge>>& getEdges() const;
 
-	Vertex* GetVertex(int row, int col) const;
+	Vertex* getVertex(int row, int col) const;
+	Edge* getEdge(int row, int col);
 
 	friend std::ostream& operator<<(
 		std::ostream& stream,
 		const Board& board
 	);
+
+	void setRobberTile(int tileIndex);
+	int getRobberTile() const;
+
+	std::array<Vertex*, 6> getTileVertices(int tileIndex) const;
 };
 
 #endif
