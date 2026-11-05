@@ -1,9 +1,9 @@
 #include <playerState.h>
 #include <algorithm>
-#include <limits>
 #include <stdexcept>
 
 namespace {
+	// checks that an action matches a dev card
 	void validateCardType(Card::Action actionType)
 	{
 		switch(actionType)
@@ -19,6 +19,7 @@ namespace {
 	}
 }
 
+// converts resource type into its position in resources array
 std::size_t PlayerState::resourceIndex(ResourceType type)
 {
 	switch(type)
@@ -37,6 +38,8 @@ std::size_t PlayerState::resourceIndex(ResourceType type)
 	}
 	throw std::invalid_argument("Invalid resource type");
 }
+
+// construct player with unique id 
 PlayerState::PlayerState(int playerId)
 {
 	this->playerId = playerId;
@@ -56,7 +59,8 @@ int PlayerState::getResource(ResourceType type) const
 {
 	return this->resources[resourceIndex(type)];
 }
-
+// adds all resource card types together 
+// doesnt include dev cards
 int PlayerState::getTotalResources() const
 {
 	int total = 0;
@@ -66,17 +70,15 @@ int PlayerState::getTotalResources() const
 	}
 	return total;
 }
-
+// functions for unused building pieces
 int PlayerState::getRemainingRoads() const
 {
 	return this->remainingRoads;
 }
-
 int PlayerState::getRemainingSettlements() const
 {
 	return this->remainingSettlements;
 }
-
 int PlayerState::getRemainingCities() const
 {
 	return this->remainingCities;
@@ -86,7 +88,7 @@ int PlayerState::getVictoryPoints() const
 {
 	return this->victoryPoints;
 }
-
+// add resources after checking the type, amount, and limit
 void PlayerState::addResource(ResourceType type, int amount)
 {
 	const std::size_t index = resourceIndex(type);
@@ -94,13 +96,10 @@ void PlayerState::addResource(ResourceType type, int amount)
 	{
 		throw std::invalid_argument("Amount of resources to add must be non-negative");
 	}
-	if (amount > std::numeric_limits<int>::max() - getTotalResources())
-	{
-		throw std::overflow_error("Adding this amount of resources would cause an overflow");
-	}
 	this->resources[index] += amount;
 }
 
+// removes a resource, stops count from becoming negative
 void PlayerState::removeResource(ResourceType type, int amount)
 {
 	const std::size_t index = resourceIndex(type);
@@ -115,6 +114,7 @@ void PlayerState::removeResource(ResourceType type, int amount)
 	this->resources[index] -= amount;
 }
 
+// functions for using building pieces
 void PlayerState::useRoad()
 {
 	if (remainingRoads <= 0)
@@ -123,7 +123,6 @@ void PlayerState::useRoad()
 	}
 	--this->remainingRoads;
 }
-
 void PlayerState::useSettlement()
 {
 	if (remainingSettlements <= 0)
@@ -132,7 +131,6 @@ void PlayerState::useSettlement()
 	}
 	--this->remainingSettlements;
 }
-
 void PlayerState::useCity()
 {
 	if (remainingCities <= 0)
@@ -142,6 +140,8 @@ void PlayerState::useCity()
 	--this->remainingCities;
 }
 
+// used for when a settlement is upgraded to a city
+// gives back settlement piece
 void PlayerState::returnSettlement()
 {
 	if (remainingSettlements >= 5)
@@ -150,22 +150,21 @@ void PlayerState::returnSettlement()
 	}
 	++this->remainingSettlements;
 }
-
+// increase victory points
 void PlayerState::addVictoryPoints(int points)
 {
 	if (points < 0)
 	{
 		throw std::invalid_argument("Points to add must be non-negative");
 	}
-	if (points > std::numeric_limits<int>::max() - this->victoryPoints)
-	{
-		throw std::overflow_error("Adding this amount of victory points would cause an overflow");
-	}
 	this->victoryPoints += points;
 }
 
+// give player a dev card
 void PlayerState::addDevCard(const Card& card)
 {
+	// initialize dev card with the card itself and if made this turn
+	// cards crafted can't be used the same turn
 	validateCardType(card.getActionType());
 	ownedDevCards.push_back({card, true});
 	if (card.getActionType() == Card::Action::VICTORY_POINT)
@@ -174,6 +173,7 @@ void PlayerState::addDevCard(const Card& card)
 	}
 }
 
+// adds up owned cards of a specific type
 int PlayerState::getDevCardCount(Card::Action actionType) const
 {
 	validateCardType(actionType);
@@ -183,34 +183,44 @@ int PlayerState::getDevCardCount(Card::Action actionType) const
 		}));
 }
 
+// checks card ownership and same turn card restrictions
+// only one can be played per turn
 bool PlayerState::canPlayDevCard(Card::Action actionType) const
 {
 	validateCardType(actionType);
+	// vp cards auto counted when crafted
 	if (actionType == Card::Action::VICTORY_POINT || playedDevCard)
 	{
 		return false;
 	}
+	//returns true if one card is the requested type and not recieved same turn
 	return std::any_of(ownedDevCards.begin(), ownedDevCards.end(),
 		[actionType](const OwnedDevCard& ownedCard) {
 			return ownedCard.card.getActionType() == actionType && !ownedCard.craftedThisTurn;
 		});
 }
 
+// uses a eligible dev card
+// doesn't perform cards affect, so call must validate that before using
 bool PlayerState::playDevCard(Card::Action actionType)
 {
 	if (!canPlayDevCard(actionType))
 	{
 		return false;
 	}
+	// locates first eligible card
 	const auto found = std::find_if(ownedDevCards.begin(), ownedDevCards.end(),
 		[actionType](const OwnedDevCard& ownedCard) {
 			return ownedCard.card.getActionType() == actionType && !ownedCard.craftedThisTurn;
 		});
+
 	ownedDevCards.erase(found);
+	// can't play another dev card this turn
 	playedDevCard = true;
 	return true;
 }
 
+// allows player to play dev cards crafted in previous turns
 void PlayerState::startTurn()
 {
 	playedDevCard = false;

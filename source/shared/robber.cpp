@@ -2,7 +2,6 @@
 #include <random>
 #include <algorithm>
 #include <set>
-#include <limits>
 
 // resource list local to this file
 namespace {
@@ -123,7 +122,7 @@ bool Robber::stealResource(PlayerState& currentPlayer, PlayerState& targetPlayer
     }
     // rejects empty hand and prevents adding over max
     const int totalResources = targetPlayer.getTotalResources();
-    if (totalResources == 0 || currentPlayer.getTotalResources() >= std::numeric_limits<int>::max())
+    if (totalResources == 0)
     {
         return false;
     }
