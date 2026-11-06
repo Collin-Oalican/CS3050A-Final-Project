@@ -129,7 +129,11 @@ int Client::ConnectToServer(const char* ip, const char* port)
 		return 1;
 	}
 	//send player name
-	server.send("PLAYER:"+playerState.getPlayerName()+"\n");
+	
+
+	std::string msg = "PLAYER: "+playerState.getPlayerName()+"\n";
+	msg[7] = (uint8_t)playerState.getPlayerName().size();
+	server.send(msg);
 	
 	return 0;
 }
@@ -205,13 +209,17 @@ int Client::handleInput()
 		else if(server.Connected() && input.compare("d") == 0)
 		{
 			std::cout<<server.Connected()<<std::endl;
-			server.send("DISCON:"+std::to_string(playerState.getPlayerId())+"\n");
+			std::string msg = "DISCON: ";
+			msg[7] = (uint8_t)playerState.getPlayerId();
+			server.send(msg);
 			server.close();
 			std::cout<<"disconnected"<<std::endl;
 		}
 		else if(input.substr(0,4).compare("msg ") == 0)
 		{
-			server.send("MSG:"+input.substr(4,input.size()-4));
+			std::string msg = "MSG: "+input.substr(4,input.size()-4);
+			msg[4]=(uint8_t)(input.size()-4);
+			server.send(msg);
 		}
 		inputMut.unlock();
 		inputThread.join();

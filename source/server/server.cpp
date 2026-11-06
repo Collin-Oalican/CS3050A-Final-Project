@@ -118,32 +118,42 @@ int Server::stateToMessage(int playerId, char* packet)
 
 int Server::HandleMessage(int playerId)
 {
+	// sync
+	// turn:<id>
+	// we play a move
+	// sync
+	// we play a move or done
+	// or receive turn:<other id> which means our turn timed out
+	// we wait and update with states until 
+	// turn<id>
+	// or
+	// GAME_OVER:scores?
 	char buff[1024];
-	memset(buff,0,1024);
 	int read = playerSockets[playerId].recv(buff,1024);
-	std::string input = buff;
-	if((int)input.size()!=read)
+	int used = 0;
+	while(used<read)
 	{
-		log<<"Buffer read Error!"<<std::endl;
-		playerSockets[playerId].close();
-		playerStatus[playerId] = PLAYER_DISCONNECTED;
-		return 1;
-	}
-	//log << "C"<<playerId<<":"<<read<<" '"<<input<<"'"<<std::endl;
-
-	int num;
-	switch (playerStatus[playerId]){
-		case PLAYER_DISCONNECTED:
-			//shouldn't happen
-			log <<"message from disconnected player"<<std::endl;
-			playerSockets[playerId].close();
-			return 1;
-			break;
-		case PLAYER_CONNECTING:
-			log<<"Connected:'"<<(input.substr(7,input.size()-8))<<"'"<<std::endl;
-			if(input.substr(0,7).compare("PLAYER:") == 0)
+		if(std::memcmp("PLAYER:",&buff[used],7) == 0 && read-used >= (int)(7+sizeof(uint8_t)))
+		{
+			if(playerStatus[playerId] == PLAYER_CONNECTING)
 			{
-				players[playerId].setPlayerName(input.substr(7,input.size()-8));
+				uint8_t nameLength = (uint8_t)buff[7];
+				if(read < (int)(7+sizeof(uint8_t)+nameLength+1))
+				{
+					log<<"bad message"<<std::endl;
+					playerSockets[playerId].close();
+					playerStatus[playerId] = PLAYER_DISCONNECTED;
+					return 1;
+				}
+				if(read-used >= (int)(7+sizeof(uint8_t)+nameLength+1))
+				{
+					//send states
+					int num = stateToMessage(playerId, buff);
+					playerSockets[playerId].send(buff,num);
+					playerStatus[playerId] = PLAYER_WAIT;
+					used += (int)(7+sizeof(uint8_t)+nameLength+1);
+				}
+
 			}
 			else
 			{
@@ -152,30 +162,83 @@ int Server::HandleMessage(int playerId)
 				playerStatus[playerId] = PLAYER_DISCONNECTED;
 				return 1;
 			}
-			//send states
-			num = stateToMessage(playerId, buff);
-			playerSockets[playerId].send(buff,num);
-			playerStatus[playerId] = PLAYER_WAIT;
-			break;
-		case PLAYER_TURN:
-		case PLAYER_WAIT:
-			//log << "P"<<playerId<<": "<<buff<<std::endl;
-			// DISCON:<id>\n
-			if(input.substr(0,4).compare("MSG:") == 0)
+		}
+		else if(std::memcmp("MSG:",&buff[used],4) == 0 && read-used >= (int)(4+sizeof(uint8_t)))
+		{
+			uint8_t msgLength = (uint8_t)buff[4];
+			if(read < (int)(4+sizeof(uint8_t)+msgLength))
 			{
-				log <<""<<players[playerId].getPlayerName()<<":"<<(read-4)<<" \""<<input.substr(4,read-4)<<"\""<<std::endl;
+				log<<"bad message"<<std::endl;
+				return 1;
 			}
-			if(input.substr(0,7).compare("DISCON:") == 0)
+			if(read-used >= (int)(4+sizeof(uint8_t)+msgLength))
 			{
-				log<< std::stoi(input.substr(7,input.find('\n')))<<std::endl;
+				//send states
+
+				std::string output = &buff[4+sizeof(uint8_t)];
+				log<< output.substr(0,msgLength)<<std::endl;
+				used += (int)(4+sizeof(uint8_t)+msgLength);
+			}
+		}
+		else if(std::memcmp("DISCON:",&buff[used],7) == 0 && read-used >= (int)(7+sizeof(uint8_t)))
+		{
+			uint8_t id = buff[7];
+			if(id == playerId)
+			{
 				//disconnect
+				log<<players[playerId].getPlayerName()<<" disconnected"<<std::endl;
 				playerSockets[playerId].close();
 				playerStatus[playerId] = PLAYER_DISCONNECTED;
 			}
-			break;
-		case PLAYER_DISCONNECTING:
-			log <<"DCN:"<< buff <<std::endl;
-			break;
+			used += 7+sizeof(uint8_t);
+		}
+		// actions will go here
+		/*
+		else if(std::memcmp("ACTION:",&buff[used],4) == 0 && read-used >= (int)(4+sizeof(uint8_t)))
+		{
+			uint8_t msgLength = (uint8_t)buff[4];
+			if(read < (int)(4+sizeof(uint8_t)+msgLength))
+			{
+				log<<"bad message"<<std::endl;
+				return 1;
+			}
+			if(read-used >= (int)(4+sizeof(uint8_t)+msgLength))
+			{
+				//send states
+
+				std::string output = &buff[4+sizeof(uint8_t)];
+				log<< output.substr(0,msgLength)<<std::endl;
+				used += (int)(4+sizeof(uint8_t)+msgLength);
+			}
+		}
+		*/
+		else if(std::memcmp("TURN_DONE:",&buff[used],10) == 0 && read-used >= (int)(10+sizeof(uint8_t)))
+		{
+			uint8_t id = buff[10];
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			{
+				//some other status flags will probably need to be updated
+				log<<players[playerId].getPlayerName()<<" done with turn"<<std::endl;
+				playerStatus[playerId] = PLAYER_WAIT;
+			}
+			used += 10+sizeof(uint8_t);
+		}
+		else if(read == 1024)
+		{
+			//read more data
+			
+			std::cout<<"re-read socket needed"<<std::endl;
+			std::memcpy(buff,&buff[used],read-used);
+			read -= used;
+			read += playerSockets[playerId].recv(buff,1024 - read);
+			used = 0;
+		}
+		else
+		{
+			std::cout<<"Nonsense recieved from "<<players[playerId].getPlayerName()<<" disconnecting"<<std::endl;
+			playerSockets[playerId].close();
+			return 1;
+		}
 	}
 	return 0;
 
