@@ -18,7 +18,7 @@ private:
     int index;
 
 public:
-    Tile(int number = 6, Biome biome = FOREST, index = -1);
+    Tile(int number = 6, Biome biome = FOREST, int index = -1);
 
     int getNumber() const;
     bool getHasRobber() const;

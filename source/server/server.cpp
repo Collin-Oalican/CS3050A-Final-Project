@@ -169,6 +169,7 @@ int Server::Stop()
 int Server::constructBoard() {
 	board = Board();
 	//TODO: starter placement logic
+	return 0;
 }
 
 bool Server::doKnight(PlayerState& player, int tileIndex, int targetPlayerId) {
@@ -211,10 +212,11 @@ bool Server::doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2) {
 		return false; // edge unavailable
 	}
 
-	if (player.getRemainingRoads() == 1)
+	if (player.getRemainingRoads() == 1) {
 		player.useRoad();
 		edge1.placeRoad(player.getPlayerId());
 		return true; // out of road pieces but one still gets placed
+	}
 	if (edge2.isOccupied()) {
 		return false; // edge unavailable
 	}
