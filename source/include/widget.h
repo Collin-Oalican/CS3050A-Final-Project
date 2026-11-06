@@ -7,6 +7,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <utility>
 
 // This mixin is used to prevent Widgets from being created without being a unique_ptr,
 // see how it is used in client.cpp for an example on how this works.
