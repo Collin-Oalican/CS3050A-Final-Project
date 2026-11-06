@@ -109,6 +109,7 @@ void Gui::Render()
     widgetInstanceBuffer.Upload(renderParams.data(), sizeof(Widget::RenderInstanceParams) * renderParams.size(), 0);
 
     RenderPipeline pipeline;
+    pipeline.SetColorBlending(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     pipeline.SetProgram("quad");
 
     RenderPass pass;

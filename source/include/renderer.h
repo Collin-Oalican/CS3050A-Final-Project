@@ -24,6 +24,8 @@ struct RenderBuffer
 
 struct RenderPipeline
 {
+    RenderPipeline& SetColorBlending(bool enabled, GLenum srcFactor, GLenum dstFactor);
+
     // Sets the shader program of the current render pass:
     // argument should be the file name corresponding to the shaders excluding the
     // file extension. [name].vert and [name].frag
@@ -31,6 +33,13 @@ struct RenderPipeline
 
     // probably don't need much else here, can assume we are always
     // rendering triangles
+    
+    struct BlendingState
+    {
+        bool enabled;
+        GLenum srcFactor;
+        GLenum dstFactor;
+    } blending;
 
     std::string programName;
     GLuint programHandle;

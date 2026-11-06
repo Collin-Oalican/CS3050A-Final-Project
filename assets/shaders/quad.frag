@@ -31,13 +31,15 @@ void main()
 {
     Instance curInstance = instanceData[instanceId];
 
-    float d = sdRoundedBox(vec2(uv - 0.5), vec2(0.5, 0.5), vec4(curInstance.cornerRounding));
-    if (d>0.0)
-        discard;
+    float d = sdRoundedBox(vec2(uv - 0.5), vec2(0.5), vec4(curInstance.cornerRounding));
 
+    // anti aliasing for sdf edges
+    float w = fwidth(d);
+    float a = 1.0 - smoothstep(-w, w, d);
+
+    // don't forget to mix in the alpha if the instance requires it,
+    // unused right now
     vec3 color = curInstance.color.rgb;
 
-    // TODO: anti aliasing? borders?
-
-    fragColor = vec4(color, 1.0);
+    fragColor = vec4(color, a);
 }

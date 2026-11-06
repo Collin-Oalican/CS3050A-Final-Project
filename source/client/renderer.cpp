@@ -34,6 +34,12 @@ void RenderBuffer::Upload(const void* data, size_t size, uint32_t offset)
     std::memcpy(dest, data, size);
 }
 
+RenderPipeline& RenderPipeline::SetColorBlending(bool enabled, GLenum srcFactor, GLenum dstFactor)
+{
+    blending = { enabled, srcFactor, dstFactor };
+    return *this;
+}
+
 RenderPipeline& RenderPipeline::SetProgram(std::string_view name)
 {
     std::string nameStr = std::string(name);
@@ -191,7 +197,15 @@ void Renderer::Submit(const RenderPass& pass)
         std::visit(Overloaded {
             [&](const Cmd::BindPipeline& pipeline)
             {
-                currentProgram = pipeline.pipeline->programHandle;
+                auto* p = pipeline.pipeline;
+                if (p->blending.enabled)
+                    glEnable(GL_BLEND);
+                else
+                    glDisable(GL_BLEND);
+
+                glBlendFunc(p->blending.srcFactor, p->blending.dstFactor);
+
+                currentProgram = p->programHandle;
                 glUseProgram(currentProgram);
             },
             [&](const Cmd::BindStorageBuffer& buffer)
