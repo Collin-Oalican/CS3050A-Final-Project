@@ -171,7 +171,31 @@ int Server::constructBoard() {
 	//TODO: starter placement logic
 }
 
-int Server::doKnight();
+bool Server::doKnight(PlayerState& player, int tileIndex, int targetPlayerId) {
+	if (!robber.placeRobber(board, tileIndex)) {
+		return false;
+	}
+
+	std::vector<int> adjacentPlayers = robber.getAdjacentPlayers(board, players, player.getPlayerId());
+
+	if (std::find(adjacentPlayers.begin(),
+	adjacentPlayers.end(),
+		targetPlayerId) == adjacentPlayers.end()) {
+		return false;
+	}
+
+	auto target = std::find_if(
+		players.begin(), players.end(), [targetPlayerId](const PlayerState& p) {
+			return p.getPlayerId() == targetPlayerId;
+		});
+
+	if (target == players.end()) {
+		return false;
+	}
+
+	player.increaseKnightsPlayed();
+	return robber.stealResource(player, *target);
+}
 
 bool Server::doYearOfPlenty(PlayerState& player, ResourceType resource1, ResourceType resource2) {
 	player.addResource(resource1, 1);
@@ -180,8 +204,9 @@ bool Server::doYearOfPlenty(PlayerState& player, ResourceType resource1, Resourc
 }
 
 bool Server::doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2) {
-	if (player.getRemainingRoads() <= 0)
+	if (player.getRemainingRoads() <= 0) {
 		return false; // out of road pieces
+	}
 	if (edge1.isOccupied()) {
 		return false; // edge unavailable
 	}
@@ -203,7 +228,7 @@ bool Server::doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2) {
 
 
 bool Server::doMonopoly(PlayerState& player, ResourceType resource) {
-	for (PlayerState target : players) {
+	for (PlayerState& target : players) {
 		if (player.getPlayerId() != target.getPlayerId()) {
 			int amount = target.getResource(resource);
 			target.removeResource(resource, amount);

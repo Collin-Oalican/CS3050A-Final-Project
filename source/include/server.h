@@ -10,6 +10,7 @@
 #include "../include/socket.h"
 #include "../include/card.h"
 #include "../include/deck.h"
+#include "../include/robber.h"
 #include <iostream>
 #include <list>
 #include <fstream>
@@ -38,7 +39,7 @@ class Server
 
 		int constructBoard();
 
-		int doKnight();
+		bool doKnight(PlayerState& player, int tileIndex, int targetPlayerId);
 		bool doYearOfPlenty(PlayerState& player, ResourceType resource1, ResourceType resource2);
 		bool doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2);
 		bool doMonopoly(PlayerState& player, ResourceType resource);
@@ -62,6 +63,7 @@ class Server
 		bool isRunning;
 		std::fstream log;
 		std::FILE* logFile;
+		Robber robber;
 };
 
 #endif

@@ -33,7 +33,7 @@ void Board::InitializeTiles()
     tiles.reserve(19);
 
     for (int i = 0; i < 19; ++i) {
-        tiles.emplace_back(numbers[i], biomes[i]);
+        tiles.emplace_back(numbers[i], biomes[i], i);
     }
 }
 

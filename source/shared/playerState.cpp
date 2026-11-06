@@ -88,6 +88,17 @@ int PlayerState::getVictoryPoints() const
 {
 	return this->victoryPoints;
 }
+
+int PlayerState::getKnightsPlayed() const
+{
+	return this->knightsPlayed;
+}
+
+// enumerate knightd played
+void PlayerState::increaseKnightsPlayed()
+{
+	knightsPlayed++;
+}
 // add resources after checking the type, amount, and limit
 void PlayerState::addResource(ResourceType type, int amount)
 {

@@ -32,6 +32,8 @@ class PlayerState
 		int remainingCities = 4;
 		// tracks players placement
 		int victoryPoints = 0;
+		// tracks amount of knight cards played for biggest army
+		int knightsPlayed = 0;
 		// creates dev card hand
 		std::vector<OwnedDevCard> ownedDevCards;
 		// checks if dev card was played this turn
@@ -48,7 +50,10 @@ class PlayerState
 		int getRemainingSettlements() const;
 		int getRemainingCities() const;
 		int getVictoryPoints() const;
+		int getKnightsPlayed() const;
 
+		// function for adding a played knight
+		void increaseKnightsPlayed();
 		// functions for managing resources
 		void addResource(ResourceType type, int amount);
 		void removeResource(ResourceType type, int amount);

@@ -4,7 +4,7 @@
 
 #include <Tile.h>
 
-Tile::Tile(int number, Biome biome): biome(biome){
+Tile::Tile(int number, Biome biome, int index): biome(biome), index(index){
     if (biome == DESERT) {
         this->hasRobber = true;
         this->number = -1;
@@ -26,6 +26,9 @@ Tile::Biome Tile::getBiome() const {
 }
 Tile::Resource Tile::getResource() const {
     return resource;
+}
+int Tile::getIndex() const {
+    return index;
 }
 
 void Tile::setNumber(int newNumber) {
