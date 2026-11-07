@@ -20,19 +20,19 @@ namespace {
 }
 
 // converts resource type into its position in resources array
-std::size_t PlayerState::resourceIndex(ResourceType type)
+std::size_t PlayerState::resourceIndex(Tile::Resource type)
 {
 	switch(type)
 	{
-		case ResourceType::WOOD:
+		case Tile::Resource::LUMBER:
 			return 0;
-		case ResourceType::BRICK:
+		case Tile::Resource::WOOL:
 			return 1;
-		case ResourceType::SHEEP:
+		case Tile::Resource::GRAIN:
 			return 2;
-		case ResourceType::WHEAT:
+		case Tile::Resource::BRICK:
 			return 3;
-		case ResourceType::ORE:
+		case Tile::Resource::ORE:
 			return 4;
 		
 	}
@@ -55,7 +55,7 @@ int PlayerState::getPlayerId() const
 	return this->playerId;
 }
 
-int PlayerState::getResource(ResourceType type) const
+int PlayerState::getResource(Tile::Resource type) const
 {
 	return this->resources[resourceIndex(type)];
 }
@@ -100,7 +100,7 @@ void PlayerState::increaseKnightsPlayed()
 	knightsPlayed++;
 }
 // add resources after checking the type, amount, and limit
-void PlayerState::addResource(ResourceType type, int amount)
+void PlayerState::addResource(Tile::Resource type, int amount)
 {
 	const std::size_t index = resourceIndex(type);
 	if (amount < 0)
@@ -111,7 +111,7 @@ void PlayerState::addResource(ResourceType type, int amount)
 }
 
 // removes a resource, stops count from becoming negative
-void PlayerState::removeResource(ResourceType type, int amount)
+void PlayerState::removeResource(Tile::Resource type, int amount)
 {
 	const std::size_t index = resourceIndex(type);
 	if (amount < 0)

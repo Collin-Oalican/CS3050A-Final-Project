@@ -6,12 +6,12 @@
 // resource list local to this file
 namespace {
     // known at compile time
-    constexpr std::array<ResourceType, 5> resourceTypes = {
-        ResourceType::WOOD,
-        ResourceType::BRICK,
-        ResourceType::SHEEP,
-        ResourceType::WHEAT,
-        ResourceType::ORE
+    constexpr std::array<Tile::Resource, 5> resourceTypes = {
+        Tile::Resource::LUMBER,
+        Tile::Resource::WOOL,
+        Tile::Resource::GRAIN,
+        Tile::Resource::BRICK,
+        Tile::Resource::ORE
     };
 }
 
@@ -80,7 +80,7 @@ bool Robber::placeRobber(Board& board, int tileIndex)
 }
 
 // find opponents who have buildings touching the robbers tile for stealing
-std::vector<int> Robber::getAdjacentPlayers(const Board& board, const std::list<PlayerState>& players, int currentPlayerId)
+std::vector<int> Robber::getAdjacentPlayers(const Board& board, const std::vector<PlayerState>& players, int currentPlayerId)
 {
     // stores id once for each player
     std::set<int> availablePlayers;
@@ -131,7 +131,7 @@ bool Robber::stealResource(PlayerState& currentPlayer, PlayerState& targetPlayer
     static thread_local std::mt19937 generator(std::random_device{}());
     std::uniform_int_distribution<int> distribution(0, totalResources - 1);
     int randomIndex = distribution(generator);
-    for (const ResourceType type : resourceTypes)
+    for (const Tile::Resource type : resourceTypes)
     {
         const int count = targetPlayer.getResource(type);
         if (randomIndex < count)

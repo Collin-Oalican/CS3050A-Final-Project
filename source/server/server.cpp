@@ -1,6 +1,4 @@
-#include "deck.cpp"
 #include <server.h>
-#include "../shared/vertex.cpp"
 Server::Server()
 {
 	adminSocket = NULL;
@@ -198,7 +196,7 @@ bool Server::doKnight(PlayerState& player, int tileIndex, int targetPlayerId) {
 	return robber.stealResource(player, *target);
 }
 
-bool Server::doYearOfPlenty(PlayerState& player, ResourceType resource1, ResourceType resource2) {
+bool Server::doYearOfPlenty(PlayerState& player, Tile::Resource resource1, Tile::Resource resource2) {
 	player.addResource(resource1, 1);
 	player.addResource(resource2, 1);
 	return true;
@@ -229,7 +227,7 @@ bool Server::doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2) {
 }
 
 
-bool Server::doMonopoly(PlayerState& player, ResourceType resource) {
+bool Server::doMonopoly(PlayerState& player, Tile::Resource resource) {
 	for (PlayerState& target : players) {
 		if (player.getPlayerId() != target.getPlayerId()) {
 			int amount = target.getResource(resource);
@@ -242,19 +240,19 @@ bool Server::doMonopoly(PlayerState& player, ResourceType resource) {
 
 int doTrade();
 
-bool buildRoad(Edge& edge, PlayerState& player) {
+bool Server::buildRoad(Edge& edge, PlayerState& player) {
 	if (player.getRemainingRoads() <= 0)
 		return false; // out of road pieces
 	if (edge.isOccupied()) {
 		return false; // vertex unavailable
 	}
-	if ((player.getResource(ResourceType::WOOD) == 0) ||
-		(player.getResource(ResourceType::BRICK) == 0)) {
+	if ((player.getResource(Tile::Resource::LUMBER) == 0) ||
+		(player.getResource(Tile::Resource::BRICK) == 0)) {
 		return false; // can't afford it
 		}
 
-	player.removeResource(ResourceType::WOOD, 1);
-	player.removeResource(ResourceType::BRICK, 1);
+	player.removeResource(Tile::Resource::LUMBER, 1);
+	player.removeResource(Tile::Resource::BRICK, 1);
 
 	player.useRoad();
 	edge.placeRoad(player.getPlayerId());
@@ -262,23 +260,23 @@ bool buildRoad(Edge& edge, PlayerState& player) {
 	return true;
 }
 
-bool buildSettlement(Vertex& vertex, PlayerState& player) {
+bool Server::buildSettlement(Vertex& vertex, PlayerState& player) {
 	if (player.getRemainingSettlements() <= 0)
 		return false; // out of settlement pieces
 	if (vertex.isOccupied()) {
 		return false; // vertex unavailable
 	}
-	if ((player.getResource(ResourceType::WOOD) == 0) ||
-		(player.getResource(ResourceType::BRICK) == 0) ||
-		(player.getResource(ResourceType::SHEEP) == 0) ||
-		(player.getResource(ResourceType::WHEAT) == 0)) {
+	if ((player.getResource(Tile::Resource::LUMBER) == 0) ||
+		(player.getResource(Tile::Resource::BRICK) == 0) ||
+		(player.getResource(Tile::Resource::WOOL) == 0) ||
+		(player.getResource(Tile::Resource::GRAIN) == 0)) {
 		return false; // can't afford it
 	}
 
-	player.removeResource(ResourceType::WOOD, 1);
-	player.removeResource(ResourceType::BRICK, 1);
-	player.removeResource(ResourceType::SHEEP, 1);
-	player.removeResource(ResourceType::WHEAT, 1);
+	player.removeResource(Tile::Resource::LUMBER, 1);
+	player.removeResource(Tile::Resource::BRICK, 1);
+	player.removeResource(Tile::Resource::WOOL, 1);
+	player.removeResource(Tile::Resource::GRAIN, 1);
 
 	player.useSettlement();
 	vertex.placeSettlement(player.getPlayerId());
@@ -288,20 +286,20 @@ bool buildSettlement(Vertex& vertex, PlayerState& player) {
 
 }
 
-int buildCity(Vertex& vertex, PlayerState& player) {
+bool Server::buildCity(Vertex& vertex, PlayerState& player) {
 	if (player.getRemainingCities() <= 0)
 		return false; // out of city pieces
 	if (vertex.getOwnerId() != player.getPlayerId() ||
 		(vertex.getBuildingType()!= BuildingType::SETTLEMENT)) {
 		return false; // vertex unavailable
 	}
-	if ((player.getResource(ResourceType::ORE) < 3) ||
-		(player.getResource(ResourceType::WHEAT) < 2)) {
+	if ((player.getResource(Tile::Resource::ORE) < 3) ||
+		(player.getResource(Tile::Resource::GRAIN) < 2)) {
 		return false; // can't afford it
 		}
 
-	player.removeResource(ResourceType::ORE, 3);
-	player.removeResource(ResourceType::WHEAT, 2);
+	player.removeResource(Tile::Resource::ORE, 3);
+	player.removeResource(Tile::Resource::GRAIN, 2);
 
 	player.returnSettlement();
 	player.useCity();
@@ -311,22 +309,46 @@ int buildCity(Vertex& vertex, PlayerState& player) {
 	return true;
 }
 
-int buildDevelopmentCard(PlayerState& player) {
-	if ((player.getResource(ResourceType::ORE) == 0) ||
-		(player.getResource(ResourceType::SHEEP) == 0) ||
-		(player.getResource(ResourceType::WHEAT) == 0)) {
+bool Server::buildDevelopmentCard(PlayerState& player) {
+	if ((player.getResource(Tile::Resource::ORE) == 0) ||
+		(player.getResource(Tile::Resource::WOOL) == 0) ||
+		(player.getResource(Tile::Resource::GRAIN) == 0)) {
 		return false; // can't afford it
 		}
 
-	player.removeResource(ResourceType::ORE, 1);
-	player.removeResource(ResourceType::WHEAT, 1	);
-	player.removeResource(ResourceType::SHEEP, 1	);
+	player.removeResource(Tile::Resource::ORE, 1);
+	player.removeResource(Tile::Resource::GRAIN, 1	);
+	player.removeResource(Tile::Resource::WOOL, 1	);
 
 
 	return true;
 }
 
-int doProductionPhase();
+bool Server::doProductionPhase() {
+	int rollOne = (rand() % 6) + 1;
+	int rollTwo = (rand() % 6) + 1;
+	int rollSum = rollOne+rollTwo;
+	if (rollSum == 7) {
+		// TODO: add robber logic here
+		return true;
+	}
+	for (const Tile& tile: board.getTiles()) {
+		if (tile.getNumber() == rollSum) {
+			for (Vertex* v : board.getTileVertices(tile.getIndex())) {
+
+				if (v == nullptr) {
+					continue;
+				}
+				if (v->getBuildingType() == BuildingType::SETTLEMENT){
+					players[v->getOwnerId()].addResource(tile.getResource(), 1);
+				} else if (v->getBuildingType() == BuildingType::CITY){
+					players[v->getOwnerId()].addResource(tile.getResource(), 2);
+				}
+			}
+		}
+	}
+	return true;
+}
 int passTurn();
 
 

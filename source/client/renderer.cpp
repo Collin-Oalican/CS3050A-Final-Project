@@ -144,7 +144,7 @@ template<class... Ts> struct Overloaded : Ts... { using Ts::operator()...; };
 // it's probably easier to use vulkan at this point
 void Renderer::Submit(const RenderPass& pass)
 {
-    GLuint currentProgram;
+    GLuint currentProgram = 0;
     for (const auto& cmd : pass.commandList)
     {
         std::visit(Overloaded{
@@ -166,11 +166,13 @@ void Renderer::Submit(const RenderPass& pass)
                 std::visit(Overloaded{
                     [&](const float f)
                     {
-                        glProgramUniform1f(currentProgram, constant.location, f);
+                        if (currentProgram != 0)
+                            glProgramUniform1f(currentProgram, constant.location, f);
                     },
                     [&](const uint32_t u)
                     {
-                        glProgramUniform1ui(currentProgram, constant.location, u);
+                        if (currentProgram != 0)
+                            glProgramUniform1ui(currentProgram, constant.location, u);
                     }
                 }, constant.constant); 
             },

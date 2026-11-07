@@ -4,15 +4,9 @@
 #include <array>
 #include <vector>
 #include "card.h"
+#include "tile.h"
 
-enum class ResourceType
-{
-	WOOD,
-	BRICK,
-	SHEEP,
-	WHEAT,
-	ORE
-};
+
 
 class PlayerState
 {
@@ -38,13 +32,13 @@ class PlayerState
 		std::vector<OwnedDevCard> ownedDevCards;
 		// checks if dev card was played this turn
 		bool playedDevCard = false;
-		static std::size_t resourceIndex(ResourceType type);
+		static std::size_t resourceIndex(Tile::Resource type);
 	public:
 		PlayerState(int playerId);
 		
 		// getters
 		int getPlayerId() const;
-		int getResource(ResourceType type) const;
+		int getResource(Tile::Resource type) const;
 		int getTotalResources() const;
 		int getRemainingRoads() const;
 		int getRemainingSettlements() const;
@@ -55,8 +49,8 @@ class PlayerState
 		// function for adding a played knight
 		void increaseKnightsPlayed();
 		// functions for managing resources
-		void addResource(ResourceType type, int amount);
-		void removeResource(ResourceType type, int amount);
+		void addResource(Tile::Resource type, int amount);
+		void removeResource(Tile::Resource type, int amount);
 		// functions for building
 		void useRoad();
 		void useSettlement();

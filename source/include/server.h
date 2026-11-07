@@ -40,23 +40,23 @@ class Server
 		int constructBoard();
 
 		bool doKnight(PlayerState& player, int tileIndex, int targetPlayerId);
-		bool doYearOfPlenty(PlayerState& player, ResourceType resource1, ResourceType resource2);
+		bool doYearOfPlenty(PlayerState& player, Tile::Resource resource1, Tile::Resource resource2);
 		bool doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2);
-		bool doMonopoly(PlayerState& player, ResourceType resource);
+		bool doMonopoly(PlayerState& player, Tile::Resource resource);
 
 		int doTrade();
 
 		bool buildRoad(Edge& edge, PlayerState& player);
 		bool buildSettlement(Vertex& vertex, PlayerState& player);
 		bool buildCity(Vertex& vertex, PlayerState& player);
-		int buildDevelopmentCard();
+		bool buildDevelopmentCard(PlayerState& player);
 
-		int doProductionPhase();
+		bool doProductionPhase();
 		int passTurn();
 	private:
 		Board board;
 		Deck deck;
-		std::list<PlayerState> players;
+		std::vector<PlayerState> players;
 		Socket serverSocket;
 		Socket playerSockets[4];
 		Socket *adminSocket;

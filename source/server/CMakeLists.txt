@@ -8,6 +8,7 @@ target_include_directories(catan-server-lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/.
 target_sources(catan-server-lib PRIVATE
 		# empty.cpp # just to get it to compile, does nothing
 	server.cpp
+	deck.cpp
 )
 
 target_link_libraries(catan-server-lib PRIVATE compiler-options)
