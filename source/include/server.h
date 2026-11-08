@@ -22,6 +22,7 @@
 
 #define PLAYER_TURN 3
 #define PLAYER_DISCONNECTING 4
+#define MAX_PLAYERS 4
 class Server
 {
 	public:
@@ -66,14 +67,18 @@ class Server
 	private:
 		Board board;
 		Deck deck;
-		PlayerState players[4];
+		PlayerState players[MAX_PLAYERS];
 		Socket serverSocket;
-		Socket playerSockets[4];
-		int playerStatus[4];
+		Socket playerSockets[MAX_PLAYERS];
+		int playerStatus[MAX_PLAYERS];
 		Socket *adminSocket;
 		bool isRunning;
+		bool gameIsRunning;
+		int currentTurn;
 		std::fstream log;
 		std::FILE* logFile;
+		int checkSocket(int num);
+		int checkAdmin();
 };
 
 #endif

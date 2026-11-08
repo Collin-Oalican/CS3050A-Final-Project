@@ -42,7 +42,7 @@ void Server::setAdminSocket(SOCKET sock)
 
 int Server::init(const char* port)
 {
-		log << "testing"<<std::endl;
+	log << "testing"<<std::endl;
 	if (serverSocket.socket() == -1)
 	{
 		#ifdef _WIN32
@@ -69,6 +69,8 @@ int Server::init(const char* port)
 	//adminSocket->socket(ip, port
 	// unix socket
 
+	gameIsRunning = false;
+	currentTurn = -1;
 
 
 	return 0;
@@ -244,6 +246,82 @@ int Server::HandleMessage(int playerId)
 
 }
 
+int Server::checkSocket(int j)
+{
+	if (playerSockets[j].Connected())
+	{
+		int revent = 0;
+		if (playerSockets[j].poll(POLLRDNORM | POLLRDHUP, &revent))
+		{
+			if (revent == POLLRDNORM)
+			{
+				HandleMessage(j);
+			}
+			else if ((revent & (POLLRDHUP|POLLHUP)) != 0)
+			{
+				playerSockets[j].close();
+				playerStatus[j] = PLAYER_DISCONNECTED;
+				log <<j<< " disconnected"<<std::endl;
+			}
+			else
+			{
+				log<<"revent:"<<revent<<std::endl;
+				log<<"POLLHUP:"<<POLLHUP<<std::endl;
+			}
+		}
+	}
+	else
+	{
+		int revent = 0;
+		if(serverSocket.poll(POLLRDNORM, &revent))
+		{
+			//log <<j<< ":"<<playerSockets[j].Connected()<<std::endl;
+			if( revent == POLLRDNORM)
+			{
+				ConnectPlayer(j);
+			}
+		}
+
+	}
+	return 0;
+}
+
+int Server::checkAdmin()
+{
+	char buff[1025];
+	if(adminSocket == NULL || !adminSocket->Connected())
+	{
+		log << "no admin socket connection" << std::endl;
+		Stop();
+		return 1;
+	}
+	int revent = 0;
+
+	int pollRes = adminSocket->poll(POLLRDNORM, &revent);
+	if(pollRes == -1)
+	{
+		Stop();
+	}
+	if(pollRes == 1)
+	{
+		if (revent == POLLRDNORM)
+		{
+			std::memset(buff,0,1025);
+			int ret = adminSocket->recv(buff,1024);
+			log<< "recv:"<<ret<<" "<<buff << std::endl;
+			if(std::string(buff).compare("QUIT\n") == 0)
+			{
+				log << "quiting" <<std::endl;
+				Stop();
+			}
+		}
+		else if ((revent & (POLLRDHUP|POLLHUP)) != 0)
+		{
+			Stop();
+		}
+	}
+	return 0;
+}
 int Server::MainLoop()
 {
 	
@@ -253,83 +331,51 @@ int Server::MainLoop()
     int i = 0;
 
 	log<< "admin con:"<< adminSocket->Connected() <<std::endl;
-	char buff[1025];
 	while(isRunning){
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		for(int j = 0; j<4; j++)
 		{
-			if (playerSockets[j].Connected())
-			{	
-				int revent = 0;
-				if (playerSockets[j].poll(POLLRDNORM | POLLRDHUP, &revent))
+			checkSocket(j);
+		}
+		if(gameIsRunning)
+		{
+			if(currentTurn == -1)
+			{
+				//do production
+				currentTurn = 0;
+			}
+			//add timer condition
+			if(playerStatus[currentTurn] != PLAYER_TURN)
+			{
+				//move on
+				currentTurn +=1;
+				if(currentTurn >= MAX_PLAYERS)
 				{
-					if (revent == POLLRDNORM)
+					//check if game is done
+					for(int j = 0; j < MAX_PLAYERS; j++)
 					{
-						HandleMessage(j);
+						if(players[j].getVictoryPoints() >= 10)
+						{
+							gameIsRunning = false;
+						}
 					}
-					else if ((revent & (POLLRDHUP|POLLHUP)) != 0)
+					//TODO:tally final points
+					//send scores
+					std::string msg = "GAME_OVER:    ";
+					msg[10] = (uint8_t)players[0].getVictoryPoints();
+					msg[11] = (uint8_t)players[1].getVictoryPoints();
+					msg[12] = (uint8_t)players[2].getVictoryPoints();
+					msg[13] = (uint8_t)players[3].getVictoryPoints();
+					for(int j = 0; j < MAX_PLAYERS; j++)
 					{
-						playerSockets[j].close();
-						playerStatus[j] = PLAYER_DISCONNECTED;
-						log <<j<< " disconnected"<<std::endl;
+						playerSockets[j].send(msg);
 					}
-					else
-					{
-						log<<"revent:"<<revent<<std::endl;
-						log<<"POLLHUP:"<<POLLHUP<<std::endl;
-					}
+					currentTurn=-1;
 				}
 			}
-			else
-			{
-				int revent = 0;
-				if(serverSocket.poll(POLLRDNORM, &revent))
-				{
-					//log <<j<< ":"<<playerSockets[j].Connected()<<std::endl;
-					if( revent == POLLRDNORM)
-					{
-						ConnectPlayer(j);
-					}
-				}
-
-			}
 		}
 
-		if(adminSocket == NULL || !adminSocket->Connected())
-		{
-			log << "no admin socket connection" << std::endl;
-			Stop();
-			break;
-		}
-		int revent = 0;
-
-		int pollRes = adminSocket->poll(POLLRDNORM, &revent);
-		if(pollRes == -1)
-		{
-			Stop();
-		}
-		if(pollRes == 1)
-		{
-			if (revent == POLLRDNORM)
-			{
-				std::memset(buff,0,1025);
-				int ret = adminSocket->recv(buff,1024);
-				log<< "recv:"<<ret<<" "<<buff << std::endl;
-				if(std::string(buff).compare("QUIT\n") == 0)
-				{
-					log << "quiting" <<std::endl;
-					Stop();
-				}
-			}
-			else if ((revent & (POLLRDHUP|POLLHUP)) != 0)
-			{
-				Stop();
-			}
-		}
-
-
-
-
+		checkAdmin();
 		if(++i>=10000){
 			Stop();
 		}
