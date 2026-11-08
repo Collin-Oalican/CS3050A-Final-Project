@@ -6,8 +6,9 @@
 #include <vector>
 #include <memory>
 #include <cstdint>
+#include <array>
 
-#include "Tile.h"
+#include "tile.h"
 #include "vertex.h"
 #include "edge.h"
 
@@ -28,6 +29,8 @@ private:
 	std::vector<std::vector<std::unique_ptr<Vertex>>> vertices;
 	std::vector<std::vector<Edge>> edges;
 
+	int robberTile;
+
 	void InitializeTiles();
 	void InitializeVertices();
 	void InitializeEdges();
@@ -45,12 +48,18 @@ public:
 	int setData(struct BoardData data);
 	struct BoardData getData();
 
-	Vertex* GetVertex(int row, int col) const;
+	Vertex* getVertex(int row, int col) const;
+	Edge* getEdge(int row, int col);
 
 	friend std::ostream& operator<<(
 		std::ostream& stream,
 		const Board& board
 	);
+
+	void setRobberTile(int tileIndex);
+	int getRobberTile() const;
+
+	std::array<Vertex*, 6> getTileVertices(int tileIndex) const;
 };
 
 #endif

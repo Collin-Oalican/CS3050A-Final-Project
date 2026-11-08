@@ -23,15 +23,17 @@ private:
     bool hasRobber;
     Biome biome;
     Resource resource;
+    int index;
 
 public:
-    Tile(int number = 6, Biome biome = FOREST);
+    Tile(int number = 6, Biome biome = FOREST, int index = -1);
 
     int getNumber() const;
     bool getHasRobber() const;
     Biome getBiome() const;
     Resource getResource() const;
 	struct TileData toStruct() const;
+    int getIndex() const;
 
     void setNumber(int number);
     void setHasRobber(bool hasRobber);

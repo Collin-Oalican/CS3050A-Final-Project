@@ -10,6 +10,7 @@
 #include "../include/socket.h"
 #include "../include/card.h"
 #include "../include/deck.h"
+#include "../include/robber.h"
 #include <iostream>
 #include <list>
 #include <fstream>
@@ -50,24 +51,24 @@ class Server
 
 		int constructBoard();
 
-		int doKnight();
-		int doYearOfPlenty();
-		int doRoadBuilding();
-		int doMonopoly();
+		bool doKnight(PlayerState& player, int tileIndex, int targetPlayerId);
+		bool doYearOfPlenty(PlayerState& player, Tile::Resource resource1, Tile::Resource resource2);
+		bool doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2);
+		bool doMonopoly(PlayerState& player, Tile::Resource resource);
 
 		int doTrade();
 
-		int buildRoad();
-		int buildSettlement();
-		int buildCity();
-		int buildDevelopmentCard();
+		bool buildRoad(Edge& edge, PlayerState& player);
+		bool buildSettlement(Vertex& vertex, PlayerState& player);
+		bool buildCity(Vertex& vertex, PlayerState& player);
+		bool buildDevelopmentCard(PlayerState& player);
 
-		int doProductionPhase();
+		bool doProductionPhase();
 		int passTurn();
 	private:
 		Board board;
 		Deck deck;
-		PlayerState players[MAX_PLAYERS];
+		std::vector<PlayerState> players;
 		Socket serverSocket;
 		Socket playerSockets[MAX_PLAYERS];
 		int playerStatus[MAX_PLAYERS];
@@ -79,6 +80,7 @@ class Server
 		std::FILE* logFile;
 		int checkSocket(int num);
 		int checkAdmin();
+		Robber robber;
 };
 
 #endif

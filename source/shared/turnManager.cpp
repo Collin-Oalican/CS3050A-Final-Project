@@ -19,7 +19,7 @@ Phase TurnManager::getTurnPhase() const {
 }
 // checks which player's turn it is
 bool TurnManager::isPlayerTurn(int playerId) const {
-    return currentPlayer == playerId;
+    return turnPhase != Phase::GAME_OVER && currentPlayer == playerId;
 }
 // checks if the current player can roll the dice
 bool TurnManager::canRollDice() const {
@@ -39,7 +39,29 @@ void TurnManager::nextTurn() {
 }
 // transitions from roll to turn phase
 void TurnManager::finishRoll() {
-    if (turnPhase != Phase::ROLL) {
+    if (turnPhase == Phase::ROLL) {
         turnPhase = Phase::ACTIONS;
     }
+}
+
+void TurnManager::startRobberPhase() {
+    if (turnPhase != Phase::ROLL && turnPhase != Phase::ACTIONS) {
+        return;
+    }
+    phaseAfterRobber = turnPhase;
+    turnPhase = Phase::ROBBER;
+}
+
+void TurnManager::finishRobberPhase() {
+    if (turnPhase == Phase::ROBBER) {
+        turnPhase = phaseAfterRobber;
+    }
+}
+
+bool TurnManager::isGameOver() const {
+    return turnPhase == Phase::GAME_OVER;
+}
+
+void TurnManager::endGame() {
+    turnPhase = Phase::GAME_OVER;
 }

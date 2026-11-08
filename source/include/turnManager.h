@@ -4,8 +4,11 @@
 // enum class for turn phases
 enum class Phase
 {
+    SETUP,
     ROLL,
-    ACTIONS
+    ACTIONS,
+    ROBBER,
+    GAME_OVER
 };
 
 class TurnManager {
@@ -13,11 +16,11 @@ class TurnManager {
         int currentPlayer;
         int playerCount;
         Phase turnPhase;
+        Phase phaseAfterRobber = Phase::ACTIONS;
     public:
         TurnManager(int playerCount);
         // getters
         int getCurrentPlayer() const;
-        Phase getTurnPhase() const;
         Phase getTurnPhase() const;
         // turn conditions
         bool isPlayerTurn(int playerId) const;
@@ -26,6 +29,12 @@ class TurnManager {
         // turn management
         void nextTurn();
         void finishRoll();
+        // robber functions
+        void startRobberPhase();
+        void finishRobberPhase();
+        // game over functions 
+        bool isGameOver() const;
+        void endGame();
 
 };
 

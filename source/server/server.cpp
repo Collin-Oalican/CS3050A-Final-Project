@@ -1,12 +1,13 @@
-#include "deck.cpp"
 #include <server.h>
 Server::Server()
 {
+	deck = Deck();
 	adminSocket = NULL;
 	adminSocket = new Socket();
 	serverSocket = Socket();
+	players = std::vector<PlayerState>();
 	for(int i = 0; i<4; i++){
-		players[i] = PlayerState(i);
+		players.push_back(PlayerState(i));
 	}
 	log.open("server.log",std::ios::out | std::ios::trunc);
 
@@ -390,6 +391,195 @@ int Server::Stop()
 	isRunning = false;
 	return isRunning;
 }
+
+int Server::constructBoard() {
+	board = Board();
+	//TODO: starter placement logic
+	return 0;
+}
+
+bool Server::doKnight(PlayerState& player, int tileIndex, int targetPlayerId) {
+	if (!robber.placeRobber(board, tileIndex)) {
+		return false;
+	}
+
+	std::vector<int> adjacentPlayers = robber.getAdjacentPlayers(board, players, player.getPlayerId());
+
+	if (std::find(adjacentPlayers.begin(),
+	adjacentPlayers.end(),
+		targetPlayerId) == adjacentPlayers.end()) {
+		return false;
+	}
+
+	auto target = std::find_if(
+		players.begin(), players.end(), [targetPlayerId](const PlayerState& p) {
+			return p.getPlayerId() == targetPlayerId;
+		});
+
+	if (target == players.end()) {
+		return false;
+	}
+
+	player.increaseKnightsPlayed();
+	return robber.stealResource(player, *target);
+}
+
+bool Server::doYearOfPlenty(PlayerState& player, Tile::Resource resource1, Tile::Resource resource2) {
+	player.addResource(resource1, 1);
+	player.addResource(resource2, 1);
+	return true;
+}
+
+bool Server::doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2) {
+	if (player.getRemainingRoads() <= 0) {
+		return false; // out of road pieces
+	}
+	if (edge1.isOccupied()) {
+		return false; // edge unavailable
+	}
+
+	if (player.getRemainingRoads() == 1) {
+		player.useRoad();
+		edge1.placeRoad(player.getPlayerId());
+		return true; // out of road pieces but one still gets placed
+	}
+	if (edge2.isOccupied()) {
+		return false; // edge unavailable
+	}
+	player.useRoad();
+	player.useRoad();
+	edge1.placeRoad(player.getPlayerId());
+	edge2.placeRoad(player.getPlayerId());
+
+	return true;
+}
+
+
+bool Server::doMonopoly(PlayerState& player, Tile::Resource resource) {
+	for (PlayerState& target : players) {
+		if (player.getPlayerId() != target.getPlayerId()) {
+			int amount = target.getResource(resource);
+			target.removeResource(resource, amount);
+			player.addResource(resource, amount);
+		}
+	}
+	return true;
+}
+
+int doTrade();
+
+bool Server::buildRoad(Edge& edge, PlayerState& player) {
+	if (player.getRemainingRoads() <= 0)
+		return false; // out of road pieces
+	if (edge.isOccupied()) {
+		return false; // vertex unavailable
+	}
+	if ((player.getResource(Tile::Resource::LUMBER) == 0) ||
+		(player.getResource(Tile::Resource::BRICK) == 0)) {
+		return false; // can't afford it
+		}
+
+	player.removeResource(Tile::Resource::LUMBER, 1);
+	player.removeResource(Tile::Resource::BRICK, 1);
+
+	player.useRoad();
+	edge.placeRoad(player.getPlayerId());
+
+	return true;
+}
+
+bool Server::buildSettlement(Vertex& vertex, PlayerState& player) {
+	if (player.getRemainingSettlements() <= 0)
+		return false; // out of settlement pieces
+	if (vertex.isOccupied()) {
+		return false; // vertex unavailable
+	}
+	if ((player.getResource(Tile::Resource::LUMBER) == 0) ||
+		(player.getResource(Tile::Resource::BRICK) == 0) ||
+		(player.getResource(Tile::Resource::WOOL) == 0) ||
+		(player.getResource(Tile::Resource::GRAIN) == 0)) {
+		return false; // can't afford it
+	}
+
+	player.removeResource(Tile::Resource::LUMBER, 1);
+	player.removeResource(Tile::Resource::BRICK, 1);
+	player.removeResource(Tile::Resource::WOOL, 1);
+	player.removeResource(Tile::Resource::GRAIN, 1);
+
+	player.useSettlement();
+	vertex.placeSettlement(player.getPlayerId());
+
+	player.addVictoryPoints(1);
+	return true;
+
+}
+
+bool Server::buildCity(Vertex& vertex, PlayerState& player) {
+	if (player.getRemainingCities() <= 0)
+		return false; // out of city pieces
+	if (vertex.getOwnerId() != player.getPlayerId() ||
+		(vertex.getBuildingType()!= BuildingType::SETTLEMENT)) {
+		return false; // vertex unavailable
+	}
+	if ((player.getResource(Tile::Resource::ORE) < 3) ||
+		(player.getResource(Tile::Resource::GRAIN) < 2)) {
+		return false; // can't afford it
+		}
+
+	player.removeResource(Tile::Resource::ORE, 3);
+	player.removeResource(Tile::Resource::GRAIN, 2);
+
+	player.returnSettlement();
+	player.useCity();
+	vertex.upgradeToCity();
+
+	player.addVictoryPoints(1);
+	return true;
+}
+
+bool Server::buildDevelopmentCard(PlayerState& player) {
+	if ((player.getResource(Tile::Resource::ORE) == 0) ||
+		(player.getResource(Tile::Resource::WOOL) == 0) ||
+		(player.getResource(Tile::Resource::GRAIN) == 0)) {
+		return false; // can't afford it
+		}
+
+	player.removeResource(Tile::Resource::ORE, 1);
+	player.removeResource(Tile::Resource::GRAIN, 1	);
+	player.removeResource(Tile::Resource::WOOL, 1	);
+
+
+	return true;
+}
+
+bool Server::doProductionPhase() {
+	int rollOne = (rand() % 6) + 1;
+	int rollTwo = (rand() % 6) + 1;
+	int rollSum = rollOne+rollTwo;
+	if (rollSum == 7) {
+		// TODO: add robber logic here
+		return true;
+	}
+	for (const Tile& tile: board.getTiles()) {
+		if (tile.getNumber() == rollSum) {
+			for (Vertex* v : board.getTileVertices(tile.getIndex())) {
+
+				if (v == nullptr) {
+					continue;
+				}
+				if (v->getBuildingType() == BuildingType::SETTLEMENT){
+					players[v->getOwnerId()].addResource(tile.getResource(), 1);
+				} else if (v->getBuildingType() == BuildingType::CITY){
+					players[v->getOwnerId()].addResource(tile.getResource(), 2);
+				}
+			}
+		}
+	}
+	return true;
+}
+int passTurn();
+
+
 std::string Server::ToString() const
 {
 	return "Server";
