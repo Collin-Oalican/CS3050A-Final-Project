@@ -1,6 +1,5 @@
 #ifndef DECK_H
 #define DECK_H 1
-#include "../include/card.h"
 #include <iostream>
 #include <string>
 #include <ostream>

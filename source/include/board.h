@@ -7,7 +7,7 @@
 #include <memory>
 #include <array>
 
-#include "Tile.h"
+#include "tile.h"
 #include "vertex.h"
 #include "edge.h"
 

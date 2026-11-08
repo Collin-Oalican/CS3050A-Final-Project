@@ -1,6 +1,7 @@
 #include <server.h>
 Server::Server()
 {
+	deck = Deck();
 	adminSocket = NULL;
 	adminSocket = new Socket();
 	serverSocket = Socket();

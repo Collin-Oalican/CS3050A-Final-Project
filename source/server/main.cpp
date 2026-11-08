@@ -2,7 +2,7 @@
 #include <iostream>
 #include <ostream>
 #include <cstring>
-#include "server.cpp"
+#include "server.h"
 #include <socket.h>
 
 int main()

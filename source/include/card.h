@@ -5,7 +5,7 @@
 #ifndef FINAL_CARD_H
 #define FINAL_CARD_H
 
-#include "Tile.h"
+#include "tile.h"
 
 
 class Card {

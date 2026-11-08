@@ -6,9 +6,8 @@ add_library(catan-server-lib STATIC)
 target_include_directories(catan-server-lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../include)
 
 target_sources(catan-server-lib PRIVATE
-		# empty.cpp # just to get it to compile, does nothing
-	server.cpp
 	deck.cpp
+	server.cpp
 )
 
 target_link_libraries(catan-server-lib PRIVATE compiler-options)
@@ -17,6 +16,12 @@ target_link_libraries(catan-server-lib PRIVATE catan-shared-lib)
 # probably unused right now, dedicated server exeuctable
 add_executable(catan-server)
 
+target_include_directories(catan-server PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+
+target_sources(catan-server PRIVATE
+	deck.cpp
+	server.cpp
+)
 target_sources(catan-server PRIVATE
     main.cpp
 )
