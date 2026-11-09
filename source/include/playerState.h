@@ -16,6 +16,8 @@ enum class ResourceType
 	WHEAT,
 	ORE
 };
+
+#pragma pack(push, 1)
 struct PlayerStateData
 {
 	uint8_t playerId;
@@ -30,7 +32,8 @@ struct PlayerStateData
 	uint8_t victoryPoints = 0;
 	uint8_t nameLen;
 	char playerName[256]; //up to 255
-}__attribute__((packed));
+};
+#pragma pack(pop)
 
 class PlayerState
 {
