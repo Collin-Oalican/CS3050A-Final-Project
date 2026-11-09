@@ -1,28 +1,97 @@
-#include <memory>
 #ifndef GUI_H
 #define GUI_H 1
 
+#include "renderer.h"
 #include "widget.h"
 
+#include <concepts>
 #include <iostream>
+#include <memory>
+#include <stack>
 
 class Gui
 {
 public:
-    Gui(std::shared_ptr<Widget> root);
+    Gui(Renderer& renderer, std::shared_ptr<Widget> root);
     ~Gui();
 
     void HandleEvent(const SDL_Event& event);
+    void Render();
     void Update(float dt);
 
     std::string ToString() const;
     friend std::ostream & operator<<(std::ostream & _stream, const Gui &gui);
 
 private:
+    Renderer& renderer;
     std::shared_ptr<Widget> root;
 
-    std::shared_ptr<Widget> hoveredWidget;
-    std::shared_ptr<Widget> focusedWidget;
+    std::weak_ptr<Widget> hoveredWidget;
+    std::weak_ptr<Widget> focusedWidget;
+
+    // allocate video memory for a lot of widgets up front
+    RenderBuffer widgetInstanceBuffer = RenderBuffer(sizeof(Widget::RenderInstanceParams) * 1000);
+
+    // traverses the widget tree from the top down and calls `func`
+    // with each widget. `func` should return true if iteration is finished,
+    // otherwise return false to continue
+    template <std::invocable<Widget*> TraverseWidgetsFunc>
+    void TraverseTopDown(TraverseWidgetsFunc func) requires std::same_as<std::invoke_result_t<TraverseWidgetsFunc, Widget*>, bool>
+    {
+        std::stack<Widget*> traversalStack;
+
+        traversalStack.push(root.get());
+
+        while (!traversalStack.empty())
+        {
+            Widget* curr = traversalStack.top();
+            traversalStack.pop();
+
+            if (func(curr))
+                return;
+
+            for (auto it = curr->children.rbegin(); it != curr->children.rend(); ++it)
+            {
+                traversalStack.push(it->get());
+            }
+        }
+    }
+
+    // traverses the widget tree from the bottom up and calls `func`
+    // with each widget. `func` should return true if iteration is finished,
+    // otherwise return false to continue
+    template <std::invocable<Widget*> TraverseWidgetsFunc>
+    void TraverseBottomUp(TraverseWidgetsFunc func) requires std::same_as<std::invoke_result_t<TraverseWidgetsFunc, Widget*>, bool>
+    {
+        std::stack<Widget*> traversalStack;
+        std::stack<Widget*> processingStack;
+
+        traversalStack.push(root.get());
+
+        while (!traversalStack.empty())
+        {
+            Widget* curr = traversalStack.top();
+            traversalStack.pop();
+
+            processingStack.push(curr);
+
+            for (const auto& child : curr->children)
+            {
+                traversalStack.push(child.get());
+            }
+        }
+
+        while (!processingStack.empty())
+        {
+            auto* widget = processingStack.top();
+            processingStack.pop();
+            if (func(widget))
+                return;
+        }
+    }
+
+    // Converts normalized [0,1] screen coordinates to pixels
+    glm::ivec2 ScreenToPixel(float x, float y) const;
 };
 
 #endif

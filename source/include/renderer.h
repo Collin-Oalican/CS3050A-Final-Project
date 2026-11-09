@@ -6,7 +6,6 @@
 #include <SDL3/SDL.h>
 
 #include <string>
-#include <cstring>
 #include <unordered_map>
 #include <variant>
 #include <vector>
@@ -16,7 +15,7 @@ struct RenderBuffer
     RenderBuffer(uint32_t size);
     ~RenderBuffer();
 
-    void Upload(const void* data, uint32_t size, uint32_t offset);
+    void Upload(const void* data, size_t size, uint32_t offset);
     
     GLuint handle;
     uint32_t mappedSize;
@@ -25,6 +24,8 @@ struct RenderBuffer
 
 struct RenderPipeline
 {
+    RenderPipeline& SetColorBlending(bool enabled, GLenum srcFactor, GLenum dstFactor);
+
     // Sets the shader program of the current render pass:
     // argument should be the file name corresponding to the shaders excluding the
     // file extension. [name].vert and [name].frag
@@ -32,6 +33,13 @@ struct RenderPipeline
 
     // probably don't need much else here, can assume we are always
     // rendering triangles
+    
+    struct BlendingState
+    {
+        bool enabled;
+        GLenum srcFactor;
+        GLenum dstFactor;
+    } blending;
 
     std::string programName;
     GLuint programHandle;
@@ -41,34 +49,40 @@ private:
 };
 
 // Can add more types to this for use as uniforms in shaders
-using ProgramConstantType = std::variant<float, uint32_t>;
+using ProgramConstantType = std::variant<float, uint32_t, glm::mat4>;
 
 namespace Cmd
 {
-    struct BindVertexBuffer
-    { 
-        const RenderBuffer* buffer;
-    };
-
     struct BindPipeline 
     {
         const RenderPipeline* pipeline; 
     };
 
+    struct BindStorageBuffer
+    {
+        uint32_t location;
+        const RenderBuffer* buffer;
+    };
+
+    struct BindVertexBuffer
+    { 
+        const RenderBuffer* buffer;
+    };
+
     struct Clear {};
+
+    struct Draw
+    {
+        uint32_t count; 
+        size_t instanceCount; 
+        uint32_t firstVertex; 
+        uint32_t firstInstance; 
+    };
 
     struct PushConstant
     {
         uint32_t location;
         ProgramConstantType constant;
-    };
-
-    struct Draw
-    {
-        uint32_t count; 
-        uint32_t instanceCount; 
-        uint32_t firstVertex; 
-        uint32_t firstInstance; 
     };
 
     struct SetClearColor
@@ -78,8 +92,9 @@ namespace Cmd
 }
 
 using RenderCmd = std::variant<
-    Cmd::BindVertexBuffer,
     Cmd::BindPipeline,
+    Cmd::BindStorageBuffer,
+    Cmd::BindVertexBuffer,
     Cmd::Clear,
     Cmd::PushConstant,
     Cmd::Draw,
@@ -88,10 +103,14 @@ using RenderCmd = std::variant<
 
 struct RenderPass
 {
+    RenderPass();
+    ~RenderPass() = default;
     RenderPass& BindPipeline(const RenderPipeline* pipeline);
+    RenderPass& BindStorageBuffer(uint32_t location, const RenderBuffer* buffer);
     RenderPass& BindVertexBuffer(const RenderBuffer* buffer);
     RenderPass& Clear();
-    RenderPass& Draw(uint32_t count, uint32_t instanceCount, uint32_t firstVertex, uint32_t firstInstance);
+    RenderPass& Draw(uint32_t count, size_t instanceCount, uint32_t firstVertex, uint32_t firstInstance);
+    RenderPass& PushConstant(uint32_t location, ProgramConstantType constant);
     RenderPass& SetClearColor(const glm::vec4& color);
 
     std::vector<RenderCmd> commandList;
@@ -104,18 +123,24 @@ public:
     Renderer(const Renderer &) = delete;
     Renderer& operator=(const Renderer &) = delete;
 
+    void BeginFrame();
+    void EndFrame();
+
     void Submit(const RenderPass& pass);
 
     RenderBuffer& UnitQuad() const;
+    glm::mat4 Projection() const;
 
     std::string ToString() const;
 
-private:
     SDL_Window* window;
+private:
     SDL_GLContext glContext;
 
     // The vertex buffer will always be in this location in shaders
     static constexpr int VERTEX_BUFFER_LOCATION = 0;
+
+    glm::mat4 projection;
 };
 
 #endif // RENDERER_H

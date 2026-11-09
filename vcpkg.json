@@ -1,13 +1,23 @@
 {
-  "dependencies" : [ {
-    "name" : "sdl3",
-    "features" : [ "alsa", "wayland", "x11" ],
-    "platform" : "linux"
-  }, {
-    "name" : "sdl3",
-    "platform" : "!linux"
-  }, "glm", {
-    "name" : "glad",
-    "version>=" : "0.1.36"
-  } ]
+  "dependencies": [
+    {
+      "name": "glad",
+      "version>=": "0.1.36"
+    },
+    "glm",
+    {
+      "name": "sdl3",
+      "features": [
+        "alsa",
+        "wayland",
+        "x11"
+      ],
+      "platform": "linux"
+    },
+    {
+      "name": "sdl3",
+      "platform": "!linux"
+    },
+    "sdl3-ttf"
+  ]
 }

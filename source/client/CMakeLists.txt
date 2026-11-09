@@ -13,6 +13,7 @@ target_sources(catan-client PRIVATE
     main.cpp
     pane.cpp
     renderer.cpp
+    widget.cpp
 )
 
 target_link_libraries(catan-client PRIVATE compiler-options)
@@ -26,3 +27,4 @@ ENDIF()
 target_link_libraries(catan-client PRIVATE glad::glad)
 target_link_libraries(catan-client PRIVATE glm::glm)
 target_link_libraries(catan-client PRIVATE SDL3::SDL3)
+target_link_libraries(catan-client PRIVATE SDL3_ttf::SDL3_ttf)

@@ -3,14 +3,25 @@
 
 #include "widget.h"
 
-class Pane : public Widget
+class Pane : public Widget, public WidgetCreate<Pane>
 {
+    friend class WidgetCreate<Pane>;
 public:
-    Pane() = default;
     virtual ~Pane() = default;
 
     virtual bool HandleEvent(const SDL_Event& event) override;
+    virtual RenderInstanceParams RenderParams() override;
     virtual void Update(float dt) override;
+
+    virtual bool IsInside(const glm::ivec2& pos) const override;
+
+    void SetColor(const glm::vec3& color);
+
+protected:
+    glm::vec3 bgColor;
+    float cornerRounding;
+
+    Pane(const CreateInfo& info);
 };
 
 #endif // PANE_H

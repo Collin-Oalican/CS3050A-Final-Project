@@ -1,10 +1,16 @@
 #include "renderer.h"
 
+#include <cstdint>
 #include <glad/glad.h>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <stdexcept>
+
+#include <print>
 
 RenderBuffer::RenderBuffer(uint32_t size)
     : mappedSize(size)
@@ -22,10 +28,16 @@ RenderBuffer::~RenderBuffer()
     glDeleteBuffers(1, &handle);
 }
 
-void RenderBuffer::Upload(const void* data, uint32_t size, uint32_t offset)
+void RenderBuffer::Upload(const void* data, size_t size, uint32_t offset)
 {
     uint8_t* dest = reinterpret_cast<uint8_t*>(mappedRegion) + offset;
     std::memcpy(dest, data, size);
+}
+
+RenderPipeline& RenderPipeline::SetColorBlending(bool enabled, GLenum srcFactor, GLenum dstFactor)
+{
+    blending = { enabled, srcFactor, dstFactor };
+    return *this;
 }
 
 RenderPipeline& RenderPipeline::SetProgram(std::string_view name)
@@ -86,15 +98,26 @@ RenderPipeline& RenderPipeline::SetProgram(std::string_view name)
     return *this;
 }
 
+RenderPass::RenderPass()
+{
+    commandList.reserve(std::variant_size_v<RenderCmd>);
+}
+
 RenderPass& RenderPass::BindPipeline(const RenderPipeline* pipeline)
 {
-    commandList.emplace_back(Cmd::BindPipeline{pipeline});
+    commandList.emplace_back(Cmd::BindPipeline{ pipeline });
     return *this;
 }
 
+RenderPass& RenderPass::BindStorageBuffer(uint32_t location, const RenderBuffer* buffer)
+{
+    commandList.emplace_back(Cmd::BindStorageBuffer { location, buffer });
+    return *this;
+};
+
 RenderPass& RenderPass::BindVertexBuffer(const RenderBuffer* buffer)
 { 
-    commandList.emplace_back(Cmd::BindVertexBuffer{buffer});
+    commandList.emplace_back(Cmd::BindVertexBuffer{ buffer });
     return *this; 
 }
 
@@ -104,15 +127,21 @@ RenderPass& RenderPass::Clear()
     return *this;
 }
 
-RenderPass& RenderPass::Draw(uint32_t count, uint32_t instanceCount, uint32_t firstVertex, uint32_t firstInstance)
+RenderPass& RenderPass::Draw(uint32_t count, size_t instanceCount, uint32_t firstVertex, uint32_t firstInstance)
 {
-    commandList.emplace_back(Cmd::Draw{count, instanceCount, firstVertex, firstInstance});
+    commandList.emplace_back(Cmd::Draw{ count, instanceCount, firstVertex, firstInstance });
+    return *this;
+}
+
+RenderPass& RenderPass::PushConstant(uint32_t location, ProgramConstantType constant)
+{
+    commandList.emplace_back(Cmd::PushConstant{ location, constant });
     return *this;
 }
 
 RenderPass& RenderPass::SetClearColor(const glm::vec4& color)
 {
-    commandList.emplace_back(Cmd::SetClearColor{color});
+    commandList.emplace_back(Cmd::SetClearColor{ color });
     return *this;
 }
 
@@ -125,15 +154,33 @@ Renderer::Renderer(SDL_Window* window)
     gladLoadGLLoader(reinterpret_cast<GLADloadproc>(SDL_GL_GetProcAddress));
     SDL_Log("Running OpenGL %d.%d\n", GLVersion.major, GLVersion.minor);
 
+    int windowWidth, windowHeight;
+    SDL_GetWindowSizeInPixels(window, &windowWidth, &windowHeight);
+    projection = glm::ortho(0.0f, static_cast<float>(windowWidth), static_cast<float>(windowHeight), 0.0f, -1.0f, 1.0f);
+
     // this is necessary to make OpenGL behave even though we're not going to use it
     GLuint emptyVao;
     glCreateVertexArrays(1, &emptyVao);
     glBindVertexArray(emptyVao);
+
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
 Renderer::~Renderer()
 {
     SDL_GL_DestroyContext(glContext);
+}
+
+void Renderer::BeginFrame()
+{
+    int width, height;
+    SDL_GetWindowSizeInPixels(window, &width, &height);
+    glViewport(0, 0, width, height);
+    glClear(GL_COLOR_BUFFER_BIT);
+}
+
+void Renderer::EndFrame()
+{
 }
 
 // maybe this can go somewhere else if we use std::variant elsewhere
@@ -147,15 +194,29 @@ void Renderer::Submit(const RenderPass& pass)
     GLuint currentProgram = 0;
     for (const auto& cmd : pass.commandList)
     {
-        std::visit(Overloaded{
+        std::visit(Overloaded {
+            [&](const Cmd::BindPipeline& pipeline)
+            {
+                auto* p = pipeline.pipeline;
+                if (p->blending.enabled)
+                    glEnable(GL_BLEND);
+                else
+                    glDisable(GL_BLEND);
+
+                glBlendFunc(p->blending.srcFactor, p->blending.dstFactor);
+
+                currentProgram = p->programHandle;
+                glUseProgram(currentProgram);
+            },
+            [&](const Cmd::BindStorageBuffer& buffer)
+            {
+                if (buffer.location == VERTEX_BUFFER_LOCATION)
+                    throw std::runtime_error("Location 0 is reserved for the vertex buffer");
+                glBindBufferBase(GL_SHADER_STORAGE_BUFFER, buffer.location, buffer.buffer->handle);
+            },
             [](const Cmd::BindVertexBuffer& buffer)
             {
                 glBindBufferBase(GL_SHADER_STORAGE_BUFFER, VERTEX_BUFFER_LOCATION, buffer.buffer->handle);
-            },
-            [&](const Cmd::BindPipeline& pipeline)
-            {
-                currentProgram = pipeline.pipeline->programHandle;
-                glUseProgram(currentProgram);
             },
             [](const Cmd::Clear&)
             {
@@ -172,13 +233,18 @@ void Renderer::Submit(const RenderPass& pass)
                     [&](const uint32_t u)
                     {
                         if (currentProgram != 0)
-                            glProgramUniform1ui(currentProgram, constant.location, u);
+                        	glProgramUniform1ui(currentProgram, constant.location, u);
+                    },
+                    [&](const glm::mat4& m)
+                    {
+                        if (currentProgram != 0)
+                        	glProgramUniformMatrix4fv(currentProgram, constant.location, 1, GL_FALSE, glm::value_ptr(m));
                     }
                 }, constant.constant); 
             },
             [](const Cmd::Draw& draw)
             {
-                glDrawArraysInstancedBaseInstance(GL_TRIANGLES, draw.firstVertex, draw.count, draw.instanceCount, draw.firstInstance);
+                glDrawArraysInstancedBaseInstance(GL_TRIANGLES, draw.firstVertex, draw.count, static_cast<GLsizei>(draw.instanceCount), draw.firstInstance);
             },
             [](const Cmd::SetClearColor& color)
             {
@@ -210,6 +276,11 @@ RenderBuffer& Renderer::UnitQuad() const
     }();
 
     return unitQuad;
+}
+
+glm::mat4 Renderer::Projection() const
+{
+    return projection;
 }
 
 std::string Renderer::ToString() const

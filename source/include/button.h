@@ -5,20 +5,28 @@
 
 #include <functional>
 
-class Button : public Widget
+class Button : public Widget, public WidgetCreate<Button>
 {
+    friend class WidgetCreate<Button>;
 public:
-    using PressFunction = std::function<void()>;
+    using PressFunction = std::function<void(Button&)>;
 
-    Button(PressFunction fn);
     virtual ~Button() = default;
 
     virtual bool HandleEvent(const SDL_Event& event) override;
+    virtual RenderInstanceParams RenderParams() override;
     virtual void Update(float dt) override;
+    virtual bool IsInside(const glm::ivec2& pos) const override;
 
     virtual void Press();
 
+    void SetColor(const glm::vec3& color);
+
 protected:
+    glm::vec3 bgColor;
+    float cornerRounding;
+
+    Button(const CreateInfo& info, const PressFunction& fn);
     PressFunction pressFunction;
 };
 

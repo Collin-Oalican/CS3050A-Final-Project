@@ -1,5 +1,6 @@
 #include "client.h"
 
+#include "button.h"
 #include "gui.h"
 #include "pane.h"
 #include "renderer.h"
@@ -25,8 +26,70 @@ Client::Client()
     window = SDL_CreateWindow("catan-client", 640, 480, SDL_WINDOW_OPENGL);
 
     renderer = std::make_unique<Renderer>(window);
-    auto mainPane = std::make_shared<Pane>();
-    gui = std::make_unique<Gui>(mainPane);
+
+    Widget::CreateInfo rootPaneInfo{
+        .name = "root",
+        .anchor = Widget::LayoutOrigin::TOP_LEFT,
+        .pivot = Widget::LayoutOrigin::TOP_LEFT,
+        .position{ 0, 0 },
+        .size{ 640, 480 },
+        .bgColor{ 1.0, 0.0, 0.0 },
+        .cornerRounding = 0.0f
+    };
+    auto rootPane = Pane::Create(rootPaneInfo);
+    gui = std::make_unique<Gui>(*renderer, rootPane);
+
+    auto testPress = [](Button& b) {
+        std::cout << "pressed the left button\n";
+        b.SetColor({ 0.0, 0.0, 0.0 });
+    };
+
+    Widget::CreateInfo leftButtonInfo {
+        .name = "left",
+        .anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+        .pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+        .position{ 50, 0 },
+        .size{ 200, 150 },
+        .bgColor{ 1.0, 1.0, 1.0 },
+        .cornerRounding = 0.2f
+    };
+    auto leftButton = Button::Create(leftButtonInfo, testPress);
+    rootPane->AddChild(leftButton);
+
+    Widget::CreateInfo rightPaneInfo {
+        .name = "right",
+        .anchor = Widget::LayoutOrigin::MIDDLE_RIGHT,
+        .pivot = Widget::LayoutOrigin::MIDDLE_RIGHT,
+        .position{ -50, 0 },
+        .size{ 200, 150 },
+        .bgColor{ 0.0, 0.0, 1.0 },
+        .cornerRounding = 0.2f
+    };
+    auto rightPane = Pane::Create(rightPaneInfo);
+    rootPane->AddChild(rightPane);
+
+    Widget::CreateInfo nestedButtonInfo {
+        .name = "nested button",
+        .anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+        .pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+        .position{ 0, 0 },
+        .size{ 50, 50 },
+        .bgColor{ 0.0, 1.0, 0.0 },
+        .cornerRounding = 0.2f
+    };
+
+    struct StatefulAction
+    {
+        bool enabled = false;
+        void operator()(Button& button)
+        {
+            button.SetColor(enabled ? glm::vec3{ 1.0, 1.0, 1.0 } : glm::vec3{} );
+            enabled = !enabled;
+        }
+    };
+
+    auto nestedButton = Button::Create(nestedButtonInfo, StatefulAction{});
+    rightPane->AddChild(nestedButton);
 }
 
 Client::~Client()
@@ -342,7 +405,8 @@ int Client::MainLoop()
 
     uint64_t t0 = SDL_GetPerformanceCounter();
     uint64_t perfFreq = SDL_GetPerformanceFrequency();
-	while(isRunning){
+	while(isRunning)
+    {
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		handleInput();
 
@@ -350,7 +414,7 @@ int Client::MainLoop()
 		{
 			HandleMessage();
 		}
-		Render(&t0, &perfFreq);
+		Render(t0, perfFreq);
 
 		if(++i>=10000){
 			Stop();
@@ -392,13 +456,16 @@ int Client::Stop()
 	return isRunning;
 }
 
-void Client::Render(uint64_t* t0, uint64_t* perfFreq)
+void Client::Render(uint64_t& t0, uint64_t& perfFreq)
 {
 	uint64_t t1 = SDL_GetPerformanceCounter();
 	// Important: use this to make continuous animations, calculations etc,
 	// independent of frame rate
-	float deltaTime = static_cast<float>(t1 - *t0) / static_cast<float>(*perfFreq);
-	*t0 = t1;
+	float deltaTime = static_cast<float>(t1 - t0) / static_cast<float>(perfFreq);
+	t0 = t1;
+
+    renderer->BeginFrame();
+
 	SDL_Event event;
 	while (SDL_PollEvent(&event))
 	{
@@ -411,17 +478,9 @@ void Client::Render(uint64_t* t0, uint64_t* perfFreq)
 	}
 
 	gui->Update(deltaTime);
-	RenderPipeline pipeline;
-	pipeline.SetProgram("quad");
+    gui->Render();
 
-	RenderPass pass;
-	pass.SetClearColor({0.0, 0.0, 0.0, 1.0});
-	pass.Clear();
-	pass.BindVertexBuffer(&renderer->UnitQuad());
-	pass.BindPipeline(&pipeline);
-	pass.Draw(6, 1, 0, 0);
-
-	renderer->Submit(pass);
+    renderer->EndFrame();
 
 	SDL_GL_SwapWindow(window);
 }

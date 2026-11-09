@@ -16,6 +16,7 @@ target_compile_features(compiler-options INTERFACE cxx_std_23)
 if(MSVC)
     target_compile_options(compiler-options INTERFACE
         /W4 /WX /permissive- /EHsc
+        /wd4324 # ignore warning about explicitly padded struct
     )
 else()
     target_compile_options(compiler-options INTERFACE
@@ -43,5 +44,6 @@ target_compile_definitions(compiler-options INTERFACE ASSET_DIR="${CMAKE_SOURCE_
 find_package(glad CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(SDL3 CONFIG REQUIRED)
+find_package(SDL3_ttf CONFIG REQUIRED)
 
 add_subdirectory(source)
