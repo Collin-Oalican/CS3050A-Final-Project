@@ -171,6 +171,16 @@ int Server::constructBoard() {
 	return 0;
 }
 
+bool doTrade(PlayerState& player, PlayerState& target,
+	const std::array<int, 5> &resourcesToGive, const std::array<int, 5> &resourcesToGet ) {
+
+	for ( int i = Tile::LUMBER; i != Tile::ORE; i++ ) {
+		player.removeResource(static_cast<Tile::Resource>(i), resourcesToGet[i]);
+		target.addResource(static_cast<Tile::Resource>(i), resourcesToGive[i]);
+	}
+	return true;
+}
+
 bool Server::doKnight(PlayerState& player, int tileIndex, int targetPlayerId) {
 	if (!robber.placeRobber(board, tileIndex)) {
 		return false;

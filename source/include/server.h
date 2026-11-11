@@ -39,6 +39,9 @@ class Server
 
 		int constructBoard();
 
+		bool doTrade(PlayerState& player, PlayerState& target,
+			std::array<int, 5> resourcesToGive, std::array<int, 5> resourcesToGet );
+
 		bool doKnight(PlayerState& player, int tileIndex, int targetPlayerId);
 		bool doYearOfPlenty(PlayerState& player, Tile::Resource resource1, Tile::Resource resource2);
 		bool doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2);
