@@ -4,6 +4,7 @@
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 #include <string>
 #include <unordered_map>
@@ -136,6 +137,7 @@ public:
     SDL_Window* window;
 private:
     SDL_GLContext glContext;
+    TTF_TextEngine* textEngine;
 
     // The vertex buffer will always be in this location in shaders
     static constexpr int VERTEX_BUFFER_LOCATION = 0;

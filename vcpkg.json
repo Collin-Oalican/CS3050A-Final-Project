@@ -17,7 +17,6 @@
     {
       "name": "sdl3",
       "platform": "!linux"
-    },
-    "sdl3-ttf"
+    }
   ]
 }

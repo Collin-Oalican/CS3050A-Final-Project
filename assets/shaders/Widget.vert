@@ -1,5 +1,8 @@
 #version 460 core
 
+#define WIDGET_TYPE_QUAD 0
+#define WIDGET_TYPE_HEX 1
+
 struct VertexAttribute
 {
     float pos[3];
@@ -12,6 +15,7 @@ struct Instance
     ivec2 size;
     vec4 color;
     float cornerRounding;
+    const uint widgetType;
 };
 
 layout (std430, binding = 0) readonly buffer VertexAttributes

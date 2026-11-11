@@ -45,6 +45,12 @@ public:
         float cornerRounding = 0.0f;         // 
     };
 
+    enum class Type : uint32_t // this must be 4 bytes
+    {
+        QUAD,
+        HEX
+    };
+
     // MAKE SURE THIS FOLLOWS STD430 ALIGNMENT!!!!
     // Put all the instance params that widgets need in here
     // (some might not use all of them)
@@ -54,6 +60,7 @@ public:
         glm::ivec2 size;
         glm::vec4 color;
         float cornerRounding;
+        Type widgetType;
         // ...
     };
 

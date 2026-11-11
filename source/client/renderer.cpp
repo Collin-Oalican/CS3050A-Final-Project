@@ -10,8 +10,6 @@
 #include <iterator>
 #include <stdexcept>
 
-#include <print>
-
 RenderBuffer::RenderBuffer(uint32_t size)
     : mappedSize(size)
 {
@@ -164,6 +162,8 @@ Renderer::Renderer(SDL_Window* window)
     glBindVertexArray(emptyVao);
 
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+
+    textEngine = TTF_CreateGLTextEngine();
 }
 
 Renderer::~Renderer()

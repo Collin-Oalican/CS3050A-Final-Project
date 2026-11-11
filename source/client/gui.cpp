@@ -110,7 +110,7 @@ void Gui::Render()
 
     RenderPipeline pipeline;
     pipeline.SetColorBlending(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    pipeline.SetProgram("quad");
+    pipeline.SetProgram("Widget");
 
     RenderPass pass;
     pass.BindPipeline(&pipeline);

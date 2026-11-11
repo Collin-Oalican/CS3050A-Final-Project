@@ -27,7 +27,8 @@ Widget::RenderInstanceParams Button::RenderParams()
         .position = GetAbsolutePosition(),
         .size = this->size,
         .color = glm::vec4(this->bgColor, 1.0f),
-        .cornerRounding = this->cornerRounding
+        .cornerRounding = this->cornerRounding,
+        .widgetType = Type::QUAD
     };
     return params;
 }

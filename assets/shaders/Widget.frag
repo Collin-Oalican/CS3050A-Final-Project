@@ -1,11 +1,15 @@
 #version 460 core
 
+#define WIDGET_TYPE_QUAD 0
+#define WIDGET_TYPE_HEX 1
+
 struct Instance
 {
     ivec2 position;
     ivec2 size;
     vec4 color;
     float cornerRounding;
+    const uint widgetType;
 };
 
 layout (std430, binding = 1) readonly buffer InstanceData
@@ -27,11 +31,9 @@ float sdRoundedBox( in vec2 p, in vec2 b, in vec4 r )
     return min(max(q.x,q.y),0.0) + length(max(q,0.0)) - r.x;
 }
 
-void main()
+vec4 drawQuad(vec2 uv, Instance instance)
 {
-    Instance curInstance = instanceData[instanceId];
-
-    float d = sdRoundedBox(vec2(uv - 0.5), vec2(0.5), vec4(curInstance.cornerRounding));
+    float d = sdRoundedBox(vec2(uv - 0.5), vec2(0.5), vec4(instance.cornerRounding));
 
     // anti aliasing for sdf edges
     float w = fwidth(d);
@@ -39,7 +41,29 @@ void main()
 
     // don't forget to mix in the alpha if the instance requires it,
     // unused right now
-    vec3 color = curInstance.color.rgb;
+    return vec4(instance.color.rgb, a);
+}
 
-    fragColor = vec4(color, a);
+void main()
+{
+    Instance curInstance = instanceData[instanceId];
+
+    switch (curInstance.widgetType)
+    {
+        case WIDGET_TYPE_QUAD:
+        {
+            fragColor = drawQuad(uv, curInstance);
+            break;
+        }
+        case WIDGET_TYPE_HEX:
+        {
+            break;
+        }
+        default:
+        {
+            fragColor = vec4(0.0, 0.0, 0.0, 1.0);
+            break;
+        }
+    }
+
 }
