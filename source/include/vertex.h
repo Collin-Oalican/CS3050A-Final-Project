@@ -4,6 +4,7 @@
 #include <vector>
 #include <cstdint>
 
+#pragma pack(push, 1)
 struct VertexData{
 
 	uint8_t row;
@@ -11,6 +12,7 @@ struct VertexData{
 	//ownerId of 255 is unowned
 	uint8_t ownerId;
 };
+#pragma pack(pop)
 // enum for the type of building on a vertex
 enum class BuildingType
 {

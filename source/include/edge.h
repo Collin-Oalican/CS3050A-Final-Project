@@ -3,11 +3,15 @@
 #include <iostream>
 #include "vertex.h"
 
+
+#pragma pack(push, 1)
 struct EdgeData
 {
 	//edge doesn't change its vertexes so we don't need to send it
 	uint8_t ownerId;
 };
+#pragma pack(pop)
+
 class Edge
 {
     private:

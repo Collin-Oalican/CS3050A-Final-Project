@@ -6,6 +6,7 @@
 #define FINAL_TILE_H 1
 #include <cstdint>
 
+#pragma pack(push, 1)
 struct TileData{
 	uint8_t number;
 	uint8_t hasRobber;
@@ -13,6 +14,7 @@ struct TileData{
 	uint8_t resource;
 
 };
+#pragma pack(pop)
 
 class Tile {
 public:

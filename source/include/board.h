@@ -12,6 +12,7 @@
 #include "vertex.h"
 #include "edge.h"
 
+#pragma pack(push, 1)
 struct BoardData{
 	//19 tile tuples
 	struct TileData tiles[19];
@@ -21,6 +22,7 @@ struct BoardData{
 	//edges
 	struct EdgeData edges[131];
 };
+#pragma pack(pop)
 
 class Board
 {
