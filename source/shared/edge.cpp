@@ -4,6 +4,8 @@ Edge::Edge(Vertex* vertex1, Vertex* vertex2)
 {
     this->vertex1 = vertex1;
     this->vertex2 = vertex2;
+	//TODO: assign edge row/columns
+
 }
 
 Vertex* Edge::getVertex1() const
@@ -14,6 +16,16 @@ Vertex* Edge::getVertex1() const
 Vertex* Edge::getVertex2() const
 {
     return this->vertex2;
+}
+
+int Edge::getColumn() const
+{
+    return this->column;
+}
+
+int Edge::getRow() const
+{
+    return this->row;
 }
 
 int Edge::getOwnerId() const

@@ -58,6 +58,18 @@ class Client
         SDL_Window* window = nullptr;
 		std::unique_ptr<Gui> gui;
         std::unique_ptr<Renderer> renderer;
+
+		int doKnight(int tileIndex, int targetPlayerId);
+		int doYearOfPlenty(Tile::Resource resource1, Tile::Resource resource2);
+		int doRoadBuilding(Edge& edge1, Edge& edge2);
+		int doMonopoly(Tile::Resource resource);
+
+		int buildRoad(Edge& edge);
+		int buildSettlement( Vertex& vertex);
+		int buildCity(Vertex& vertex);
+		int buildDevelopmentCard();
+		int doProductionPhase();
+		int passTurn();
 };
 
 #endif

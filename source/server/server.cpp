@@ -127,7 +127,8 @@ int Server::HandleMessage(int playerId)
 	// sync
 	// we play a move or done
 	// or receive turn:<other id> which means our turn timed out
-	// we wait and update with states until 
+	// fails silently for now
+	// we wait and update with states until with possible
 	// turn<id>
 	// or
 	// GAME_OVER:scores?
@@ -136,6 +137,7 @@ int Server::HandleMessage(int playerId)
 	int used = 0;
 	while(used<read)
 	{
+		bool sync = false;
 		if(std::memcmp("PLAYER:",&buff[used],7) == 0 && read-used >= (int)(7+sizeof(uint8_t)))
 		{
 			if(playerStatus[playerId] == PLAYER_CONNECTING)
@@ -151,8 +153,7 @@ int Server::HandleMessage(int playerId)
 				if(read-used >= (int)(7+sizeof(uint8_t)+nameLength+1))
 				{
 					//send states
-					int num = stateToMessage(playerId, buff);
-					playerSockets[playerId].send(buff,num);
+					sync = true;
 					playerStatus[playerId] = PLAYER_WAIT;
 					used += (int)(7+sizeof(uint8_t)+nameLength+1);
 				}
@@ -196,25 +197,164 @@ int Server::HandleMessage(int playerId)
 			used += 7+sizeof(uint8_t);
 		}
 		// actions will go here
-		/*
-		else if(std::memcmp("ACTION:",&buff[used],4) == 0 && read-used >= (int)(4+sizeof(uint8_t)))
+		// TODO: invention card
+		// TODO: vp card
+		// TODO: trade
+		else if(std::memcmp("PLAY_KNIGHT:",&buff[used],12) == 0 && read-used >= (int)(12+3*sizeof(uint8_t)))
 		{
-			uint8_t msgLength = (uint8_t)buff[4];
-			if(read < (int)(4+sizeof(uint8_t)+msgLength))
+			
+			uint8_t id = buff[12];
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
 			{
-				log<<"bad message"<<std::endl;
-				return 1;
+				log<<players[playerId].getPlayerName()<<" played knight"<<std::endl;
+				uint8_t tileIndex = buff[13];
+				uint8_t targetPlayerId = buff[14];
+				
+				int ret = doKnight(players[playerId], tileIndex, targetPlayerId);
+				if(ret!=0)
+				{
+					//send fail message if the move doesn't work
+					log<<"Failed: PlayKight: "<<tileIndex<<", "<< targetPlayerId <<std::endl;
+					
+				}
+				//send sync
+				sync = true;
 			}
-			if(read-used >= (int)(4+sizeof(uint8_t)+msgLength))
-			{
-				//send states
-
-				std::string output = &buff[4+sizeof(uint8_t)];
-				log<< output.substr(0,msgLength)<<std::endl;
-				used += (int)(4+sizeof(uint8_t)+msgLength);
-			}
+			used += 12+3*sizeof(uint8_t);
 		}
-		*/
+		else if(std::memcmp("YEAR_OF_PLENTY:",&buff[used],15) == 0 && read-used >= (int)(15+3*sizeof(uint8_t)))
+		{
+			
+			uint8_t id = buff[15];
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			{
+				log<<players[playerId].getPlayerName()<<" year of plenty"<<std::endl;
+				uint8_t resource1 = buff[16];
+				uint8_t resource2 = buff[17];
+				
+				int ret = doYearOfPlenty(players[playerId], (Tile::Resource)resource1, (Tile::Resource)resource2);
+				if(ret!=0)
+				{
+					//send fail message if the move doesn't work
+					log<<"Failed: year of plenty: "<<resource1<<", "<< resource2 <<std::endl;
+					
+				}
+				//send sync
+				sync = true;
+			}
+			used += 15+3*sizeof(uint8_t);
+		}
+		else if(std::memcmp("MONOPOLY:",&buff[used],9) == 0 && read-used >= (int)(9+2*sizeof(uint8_t)))
+		{
+			
+			uint8_t id = buff[9];
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			{
+				log<<players[playerId].getPlayerName()<<" monopoly"<<std::endl;
+				uint8_t resource = buff[10];
+				
+				int ret = doMonopoly(players[playerId], (Tile::Resource)resource);
+				if(ret!=0)
+				{
+					//send fail message if the move doesn't work
+					log<<"Failed: monopoly: "<<resource <<std::endl;
+					
+				}
+				//send sync
+				sync = true;
+			}
+			used += 9+2*sizeof(uint8_t);
+		}
+		else if(std::memcmp("DO_BUILD_ROAD:",&buff[used],14) == 0 && read-used >= (int)(14+5*sizeof(uint8_t)))
+		{
+			
+			uint8_t id = buff[14];
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			{
+				log<<players[playerId].getPlayerName()<<" build road"<<std::endl;
+				uint8_t row1 = buff[15];
+				uint8_t col1 = buff[16];
+				uint8_t row2 = buff[17];
+				uint8_t col2 = buff[18];
+				
+				int ret = doRoadBuilding(players[playerId], *board.getEdge(row1,col1), *board.getEdge(row2,col2));
+				if(ret!=0)
+				{
+					//send fail message if the move doesn't work
+					log<<"Failed: do build road: "<<row1<<", "<< col1 <<", "<<row2<<", "<< col2 <<std::endl;
+				}
+				//send sync
+				sync = true;
+			}
+			used += 14+5*sizeof(uint8_t);
+		}
+		else if(std::memcmp("BUILD_ROAD:",&buff[used],11) == 0 && read-used >= (int)(11+3*sizeof(uint8_t)))
+		{
+			
+			uint8_t id = buff[11];
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			{
+				log<<players[playerId].getPlayerName()<<" build road"<<std::endl;
+				uint8_t row = buff[12];
+				uint8_t col = buff[13];
+				
+				int ret = buildRoad(*board.getEdge(row,col),players[playerId]);
+				if(ret!=0)
+				{
+					//send fail message if the move doesn't work
+					log<<"Failed: build road: "<<row<<", "<< col <<std::endl;
+				}
+				//send sync
+				sync = true;
+			}
+			used += 11+3*sizeof(uint8_t);
+		}
+		else if(std::memcmp("BUILD_CITY:",&buff[used],11) == 0 && read-used >= (int)(11+2*sizeof(uint8_t)))
+		{
+			
+			uint8_t id = buff[11];
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			{
+				log<<players[playerId].getPlayerName()<<" built city"<<std::endl;
+				uint8_t row = buff[12];
+				uint8_t col = buff[13];
+				
+				int ret = buildCity(*board.getVertex(row,col), players[playerId]);
+				if(ret!=0)
+				{
+					//send fail message if the move doesn't work
+					//playerSockets[playerId].send("FAIL:BUILD_SETTLEMENT");
+					log<<"Failed: BUILD_CITY: "<<row<<", "<<col<<std::endl;
+					
+				}
+				//send sync
+				sync = true;
+			}
+			used += 11+2*sizeof(uint8_t);
+		}
+		else if(std::memcmp("BUILD_SETTLEMENT:",&buff[used],17) == 0 && read-used >= (int)(17+2*sizeof(uint8_t)))
+		{
+			
+			uint8_t id = buff[17];
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			{
+				log<<players[playerId].getPlayerName()<<" built settlement"<<std::endl;
+				uint8_t row = buff[18];
+				uint8_t col = buff[18];
+				
+				int ret = buildSettlement(*board.getVertex(row,col), players[playerId]);
+				if(ret!=0)
+				{
+					//send fail message if the move doesn't work
+					//playerSockets[playerId].send("FAIL:BUILD_SETTLEMENT");
+					log<<"Failed: BUILD_SETTLEMENT: "<<row<<", "<<col<<std::endl;
+					
+				}
+				//send sync
+				sync = true;
+			}
+			used += 17+2*sizeof(uint8_t);
+		}
 		else if(std::memcmp("TURN_DONE:",&buff[used],10) == 0 && read-used >= (int)(10+sizeof(uint8_t)))
 		{
 			uint8_t id = buff[10];
@@ -241,6 +381,19 @@ int Server::HandleMessage(int playerId)
 			std::cout<<"Nonsense recieved from "<<players[playerId].getPlayerName()<<" disconnecting"<<std::endl;
 			playerSockets[playerId].close();
 			return 1;
+		}
+
+		if(sync)
+		{
+			// send to all
+			for(int i = 0; i<4;i++)
+			{
+				if(playerSockets[i].Connected())
+				{
+					int num = stateToMessage(i, buff);
+					playerSockets[i].send(buff,num);
+				}
+			}
 		}
 	}
 	return 0;
@@ -344,8 +497,14 @@ int Server::MainLoop()
 			{
 				//do production
 				currentTurn = 0;
+				std::string msg = "TURN: ";
+				msg[5] = (uint8_t)currentTurn;
+				for(int j = 0; j < MAX_PLAYERS; j++)
+				{
+					playerSockets[j].send(msg);
+				}
 			}
-			//add timer condition
+			//TODO: add timer condition
 			if(playerStatus[currentTurn] != PLAYER_TURN)
 			{
 				//move on
@@ -372,6 +531,15 @@ int Server::MainLoop()
 						playerSockets[j].send(msg);
 					}
 					currentTurn=-1;
+				}
+				else
+				{
+					std::string msg = "TURN: ";
+					msg[5] = (uint8_t)currentTurn;
+					for(int j = 0; j < MAX_PLAYERS; j++)
+					{
+						playerSockets[j].send(msg);
+					}
 				}
 			}
 		}
@@ -466,6 +634,10 @@ bool Server::doMonopoly(PlayerState& player, Tile::Resource resource) {
 	return true;
 }
 
+
+//TODO: invention card
+//TODO: vp card
+
 int doTrade();
 
 bool Server::buildRoad(Edge& edge, PlayerState& player) {
@@ -548,6 +720,7 @@ bool Server::buildDevelopmentCard(PlayerState& player) {
 	player.removeResource(Tile::Resource::GRAIN, 1	);
 	player.removeResource(Tile::Resource::WOOL, 1	);
 
+	//TODO: draw development card still has to be done
 
 	return true;
 }

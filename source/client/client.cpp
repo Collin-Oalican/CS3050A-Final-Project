@@ -12,84 +12,84 @@ Client::Client()
 	server = Socket();
 	localServer = false;
 	localSocket = nullptr;
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS))
-    {
-        SDL_Log("Error in init %s\n", SDL_GetError());
-    }
+	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS))
+	{
+		SDL_Log("Error in init %s\n", SDL_GetError());
+	}
 
-    // these need to be before window creation
-    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+	// these need to be before window creation
+	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
+	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 
-    window = SDL_CreateWindow("catan-client", 640, 480, SDL_WINDOW_OPENGL);
+	window = SDL_CreateWindow("catan-client", 640, 480, SDL_WINDOW_OPENGL);
 
-    renderer = std::make_unique<Renderer>(window);
+	renderer = std::make_unique<Renderer>(window);
 
-    Widget::CreateInfo rootPaneInfo{
-        .name = "root",
-        .anchor = Widget::LayoutOrigin::TOP_LEFT,
-        .pivot = Widget::LayoutOrigin::TOP_LEFT,
-        .position{ 0, 0 },
-        .size{ 640, 480 },
-        .bgColor{ 1.0, 0.0, 0.0 },
-        .cornerRounding = 0.0f
-    };
-    auto rootPane = Pane::Create(rootPaneInfo);
-    gui = std::make_unique<Gui>(*renderer, rootPane);
+	Widget::CreateInfo rootPaneInfo{
+		.name = "root",
+		.anchor = Widget::LayoutOrigin::TOP_LEFT,
+		.pivot = Widget::LayoutOrigin::TOP_LEFT,
+		.position{ 0, 0 },
+		.size{ 640, 480 },
+		.bgColor{ 1.0, 0.0, 0.0 },
+		.cornerRounding = 0.0f
+	};
+	auto rootPane = Pane::Create(rootPaneInfo);
+	gui = std::make_unique<Gui>(*renderer, rootPane);
 
-    auto testPress = [](Button& b) {
-        std::cout << "pressed the left button\n";
-        b.SetColor({ 0.0, 0.0, 0.0 });
-    };
+	auto testPress = [](Button& b) {
+		std::cout << "pressed the left button\n";
+		b.SetColor({ 0.0, 0.0, 0.0 });
+	};
 
-    Widget::CreateInfo leftButtonInfo {
-        .name = "left",
-        .anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
-        .pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
-        .position{ 50, 0 },
-        .size{ 200, 150 },
-        .bgColor{ 1.0, 1.0, 1.0 },
-        .cornerRounding = 0.2f
-    };
-    auto leftButton = Button::Create(leftButtonInfo, testPress);
-    rootPane->AddChild(leftButton);
+	Widget::CreateInfo leftButtonInfo {
+		.name = "left",
+		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.position{ 50, 0 },
+		.size{ 200, 150 },
+		.bgColor{ 1.0, 1.0, 1.0 },
+		.cornerRounding = 0.2f
+	};
+	auto leftButton = Button::Create(leftButtonInfo, testPress);
+	rootPane->AddChild(leftButton);
 
-    Widget::CreateInfo rightPaneInfo {
-        .name = "right",
-        .anchor = Widget::LayoutOrigin::MIDDLE_RIGHT,
-        .pivot = Widget::LayoutOrigin::MIDDLE_RIGHT,
-        .position{ -50, 0 },
-        .size{ 200, 150 },
-        .bgColor{ 0.0, 0.0, 1.0 },
-        .cornerRounding = 0.2f
-    };
-    auto rightPane = Pane::Create(rightPaneInfo);
-    rootPane->AddChild(rightPane);
+	Widget::CreateInfo rightPaneInfo {
+		.name = "right",
+		.anchor = Widget::LayoutOrigin::MIDDLE_RIGHT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_RIGHT,
+		.position{ -50, 0 },
+		.size{ 200, 150 },
+		.bgColor{ 0.0, 0.0, 1.0 },
+		.cornerRounding = 0.2f
+	};
+	auto rightPane = Pane::Create(rightPaneInfo);
+	rootPane->AddChild(rightPane);
 
-    Widget::CreateInfo nestedButtonInfo {
-        .name = "nested button",
-        .anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
-        .pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
-        .position{ 0, 0 },
-        .size{ 50, 50 },
-        .bgColor{ 0.0, 1.0, 0.0 },
-        .cornerRounding = 0.2f
-    };
+	Widget::CreateInfo nestedButtonInfo {
+		.name = "nested button",
+		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.position{ 0, 0 },
+		.size{ 50, 50 },
+		.bgColor{ 0.0, 1.0, 0.0 },
+		.cornerRounding = 0.2f
+	};
 
-    struct StatefulAction
-    {
-        bool enabled = false;
-        void operator()(Button& button)
-        {
-            button.SetColor(enabled ? glm::vec3{ 1.0, 1.0, 1.0 } : glm::vec3{} );
-            enabled = !enabled;
-        }
-    };
+	struct StatefulAction
+	{
+		bool enabled = false;
+		void operator()(Button& button)
+		{
+			button.SetColor(enabled ? glm::vec3{ 1.0, 1.0, 1.0 } : glm::vec3{} );
+			enabled = !enabled;
+		}
+	};
 
-    auto nestedButton = Button::Create(nestedButtonInfo, StatefulAction{});
-    rightPane->AddChild(nestedButton);
+	auto nestedButton = Button::Create(nestedButtonInfo, StatefulAction{});
+	rightPane->AddChild(nestedButton);
 }
 
 Client::~Client()
@@ -215,7 +215,7 @@ int asyncReadCin(std::mutex* mut, std::string* output)
 		output->erase(i);
 	}
 
-    // cast to get it to compile double check this maybe - Collin O
+	// cast to get it to compile double check this maybe - Collin O
 	return static_cast<int>(output->size());
 }
 
@@ -294,6 +294,117 @@ int Client::handleInput()
 	return 0;
 }
 
+int Client::buildRoad(Edge& edge)
+{
+	//send playerId and edge
+	// edge has col and row
+	char buff[14];
+	std::memcpy(buff,"BUILD_ROAD:   ",14);
+	buff[11] = playerState.getPlayerId();
+	buff[12] = edge.getRow();
+	buff[13] = edge.getColumn();
+	int ret = server.send(buff,sizeof(buff));
+	return ret;
+}
+int Client::buildSettlement(Vertex& vertex)
+{
+	//send playerId vertex i,j
+	//each edge is two indexes for the position in the vertex array
+	char buff[19];
+	std::memcpy(buff,"BUILD_SETTLEMENT:   ",19);
+	buff[17] = (uint8_t)playerState.getPlayerId();
+	buff[18] = (uint8_t)vertex.getRow();
+	buff[19] = (uint8_t)vertex.getColumn();
+	int ret = server.send(buff,sizeof(buff));
+	//we could stall for server response?
+	//seems too complicated
+	return ret;
+}
+int Client::buildCity(Vertex& vertex)
+{
+	//send playerId vertex i,j
+	//each edge is two indexes for the position in the vertex array
+	char buff[14];
+	std::memcpy(buff,"BUILD_CITY:   ",14);
+	buff[11] = (uint8_t)playerState.getPlayerId();
+	buff[12] = (uint8_t)vertex.getRow();
+	buff[13] = (uint8_t)vertex.getColumn();
+
+	int ret = server.send(buff,sizeof(buff));
+	return ret;
+}
+int Client::buildDevelopmentCard()
+{
+	char buff[17];
+	std::memcpy(buff,"BUILD_DEVEL_CARD: ",17);
+	buff[16] = (uint8_t)playerState.getPlayerId();
+	int ret = server.send(buff,sizeof(buff));
+	return ret;
+}
+int Client::passTurn()
+{
+	char buff[10];
+	std::memcpy(buff,"TURN_DONE: ",10);
+	buff[10] = (uint8_t)playerState.getPlayerId();
+	int ret = server.send(buff,sizeof(buff));
+	return ret;
+}
+
+int Client::doKnight(int tileIndex, int targetPlayerId)
+{
+	char buff[15];
+	std::memcpy(buff,"PLAY_KNIGHT:   ",15);
+	buff[12] = (uint8_t)playerState.getPlayerId();
+	buff[13] = (uint8_t)tileIndex;
+	buff[14] = (uint8_t)targetPlayerId;
+	int ret = server.send(buff,sizeof(buff));
+	return ret;
+}
+
+int Client::doYearOfPlenty(Tile::Resource resource1, Tile::Resource resource2)
+{
+	char buff[18];
+	std::memcpy(buff,"YEAR_OF_PLENTY:   ",18);
+	buff[15] = (uint8_t)playerState.getPlayerId();
+	buff[16] = (uint8_t)resource1;
+	buff[17] = (uint8_t)resource2;
+	int ret = server.send(buff,sizeof(buff));
+	return ret;
+}
+
+int Client::doMonopoly(Tile::Resource resource)
+{
+	char buff[11];
+	std::memcpy(buff,"MONOPOLY:  ",11);
+	buff[9] = (uint8_t)playerState.getPlayerId();
+	buff[10] = (uint8_t)resource;
+	int ret = server.send(buff,sizeof(buff));
+	return ret;
+}
+
+
+int Client::doRoadBuilding(Edge& edge1, Edge& edge2)
+{
+	//send playerId and edge
+	// edge has col and row
+	char buff[19];
+	std::memcpy(buff,"DO_BUILD_ROAD:     ",19);
+	buff[14] = playerState.getPlayerId();
+	buff[15] = edge1.getRow();
+	buff[16] = edge1.getColumn();
+	buff[17] = edge2.getRow();
+	buff[18] = edge2.getColumn();
+	int ret = server.send(buff,sizeof(buff));
+	return ret;
+}
+/*
+
+
+		//invention??
+
+		//vp card
+
+*/
 int Client::HandleMessage()
 {
 	//do server parsing
@@ -403,10 +514,10 @@ int Client::MainLoop()
 	
 	inputThread = std::thread(asyncReadCin,&inputMut,&input);
 
-    uint64_t t0 = SDL_GetPerformanceCounter();
-    uint64_t perfFreq = SDL_GetPerformanceFrequency();
+	uint64_t t0 = SDL_GetPerformanceCounter();
+	uint64_t perfFreq = SDL_GetPerformanceFrequency();
 	while(isRunning)
-    {
+	{
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		handleInput();
 
@@ -451,8 +562,8 @@ int Client::Stop()
 	//inputThread.join();
 	
 	isRunning = false;
-    SDL_DestroyWindow(window);
-    SDL_Quit();
+	SDL_DestroyWindow(window);
+	SDL_Quit();
 	return isRunning;
 }
 
@@ -464,7 +575,7 @@ void Client::Render(uint64_t& t0, uint64_t& perfFreq)
 	float deltaTime = static_cast<float>(t1 - t0) / static_cast<float>(perfFreq);
 	t0 = t1;
 
-    renderer->BeginFrame();
+	renderer->BeginFrame();
 
 	SDL_Event event;
 	while (SDL_PollEvent(&event))
@@ -478,9 +589,9 @@ void Client::Render(uint64_t& t0, uint64_t& perfFreq)
 	}
 
 	gui->Update(deltaTime);
-    gui->Render();
+	gui->Render();
 
-    renderer->EndFrame();
+	renderer->EndFrame();
 
 	SDL_GL_SwapWindow(window);
 }

@@ -14,6 +14,8 @@ class Edge
         // represents the two vertices that the edge connects
         Vertex* vertex1;
         Vertex* vertex2;
+		int column = -1;
+		int row = -1;
         int ownerId = -1;
     public:
         // constructs edge with the two vertices it connects and no owner
@@ -21,6 +23,8 @@ class Edge
         // getters
         Vertex* getVertex1() const;
         Vertex* getVertex2() const;
+        int getRow() const;
+        int getColumn() const;
         int getOwnerId() const;
         // checks if a player has a road
         bool isOccupied() const;
