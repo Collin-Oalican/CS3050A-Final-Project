@@ -1,9 +1,12 @@
 #include "gui.h"
+
 #include "renderer.h"
+#include "textBox.h"
 
 #include <SDL3/SDL_events.h>
 
 #include <memory>
+#include <ranges>
 
 Gui::Gui(Renderer& renderer, std::shared_ptr<Widget> root)
     : renderer(renderer), root(root)
@@ -100,26 +103,38 @@ void Gui::HandleEvent(const SDL_Event& event)
 void Gui::Render()
 {
     std::vector<Widget::RenderInstanceParams> renderParams;
+    // these need to be rendered in a second pass due to requiring a different draw call type
+    std::vector<TextBox*> textWidgets; 
 
     TraverseTopDown([&](Widget* widget) {
-        renderParams.emplace_back(widget->RenderParams());
+        if (auto params = widget->RenderParams(); params.widgetType == Widget::Type::TEXT)
+            textWidgets.emplace_back(static_cast<TextBox*>(widget)); // static cast is fine because we checked if it's text already
+        else
+            renderParams.emplace_back(params);
         return false;
     });
 
+    widgetInstanceBuffer.WaitFence();
     widgetInstanceBuffer.Upload(renderParams.data(), sizeof(Widget::RenderInstanceParams) * renderParams.size(), 0);
 
-    RenderPipeline pipeline;
-    pipeline.SetColorBlending(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    pipeline.SetProgram("Widget");
+    auto pipeline = RenderPipeline()
+        .SetColorBlending(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
+        .SetProgram("Widget");
 
-    RenderPass pass;
-    pass.BindPipeline(&pipeline);
-    pass.PushConstant(0, renderer.Projection());
-    pass.BindStorageBuffer(1, &widgetInstanceBuffer);
-    pass.BindVertexBuffer(&renderer.UnitQuad());
-    pass.Draw(6, renderParams.size(), 0, 0);
+    auto pass = RenderPass()
+        .BindPipeline(&pipeline)
+        .PushConstant(0, renderer.Projection())
+        .BindStorageBuffer(1, &widgetInstanceBuffer)
+        .BindVertexBuffer(&renderer.UnitQuad())
+        .Draw(6, renderParams.size(), 0, 0);
 
     renderer.Submit(pass);
+    widgetInstanceBuffer.SetFence();
+
+    for (auto* widget : textWidgets)
+    {
+        widget->Render(&pipeline, widgetInstanceBuffer);
+    }
 }
 
 void Gui::Update([[maybe_unused]] float dt)

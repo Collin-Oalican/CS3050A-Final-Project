@@ -7,6 +7,7 @@
 #include <concepts>
 #include <iostream>
 #include <memory>
+#include <ranges>
 #include <stack>
 
 class Gui
@@ -75,7 +76,7 @@ private:
 
             processingStack.push(curr);
 
-            for (const auto& child : curr->children)
+            for (const auto& child : curr->children | std::views::reverse)
             {
                 traversalStack.push(child.get());
             }

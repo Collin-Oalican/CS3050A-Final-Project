@@ -1,7 +1,10 @@
 #version 460 core
 
+#extension GL_ARB_bindless_texture : require
+
 #define WIDGET_TYPE_QUAD 0
 #define WIDGET_TYPE_HEX 1
+#define WIDGET_TYPE_TEXT 2
 
 struct Instance
 {
@@ -9,7 +12,8 @@ struct Instance
     ivec2 size;
     vec4 color;
     float cornerRounding;
-    const uint widgetType;
+    uint widgetType;
+    sampler2D textureHandle;
 };
 
 layout (std430, binding = 1) readonly buffer InstanceData
@@ -37,11 +41,16 @@ vec4 drawQuad(vec2 uv, Instance instance)
 
     // anti aliasing for sdf edges
     float w = fwidth(d);
-    float a = 1.0 - smoothstep(-w, w, d);
+    float a = smoothstep(-w, w, d);
 
-    // don't forget to mix in the alpha if the instance requires it,
-    // unused right now
-    return vec4(instance.color.rgb, a);
+    return vec4(instance.color.rgb, instance.color.a - a);
+}
+
+vec4 drawText(vec2 uv, Instance instance)
+{
+    vec4 texColor = texture2D(instance.textureHandle, uv);
+    vec4 textColor = vec4(1.0);
+    return texColor;
 }
 
 void main()
@@ -57,6 +66,11 @@ void main()
         }
         case WIDGET_TYPE_HEX:
         {
+            break;
+        }
+        case WIDGET_TYPE_TEXT:
+        {
+            fragColor = drawText(uv, curInstance);
             break;
         }
         default:

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 4.0)
 
 # TODO: add cool name
-project(final LANGUAGES CXX)
+project(final LANGUAGES C CXX)
 
 # shared compiler settings for client and server applications
 add_library(compiler-options INTERFACE)
@@ -47,6 +47,5 @@ find_package(SDL3 CONFIG REQUIRED)
 
 set(SDLTTF_VENDORED ON)
 add_subdirectory(external/SDL_ttf EXCLUDE_FROM_ALL)
-# find_package(SDL3_ttf CONFIG REQUIRED)
 
 add_subdirectory(source)

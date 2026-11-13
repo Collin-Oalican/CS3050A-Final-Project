@@ -1,0 +1,81 @@
+#include "textBox.h"
+
+#include "SDL3_ttf/SDL_ttf.h"
+#include "renderer.h"
+
+#include <glad/glad.h>
+
+#include <unordered_set>
+
+TextBox::~TextBox()
+{
+    TTF_DestroyText(text);
+}
+
+Widget::RenderInstanceParams TextBox::RenderParams()
+{
+    RenderInstanceParams params {
+        .position = GetAbsolutePosition(),
+        .size = this->size,
+        .color = bgColor,
+        .cornerRounding = this->cornerRounding,
+        .widgetType = Type::TEXT
+    };
+    return params;
+}
+
+void TextBox::Render(const RenderPipeline* pipeline, RenderBuffer& instanceBuffer)
+{
+    TTF_GLAtlasDrawSequence* sequence = TTF_GetGLTextDrawData(text);
+
+    for (auto* seq = sequence; seq; seq = seq->next)
+    {
+        auto params = RenderParams();
+
+        if (seq->atlas_texture)
+        {
+            GLuint64 handle = glGetTextureHandleARB(seq->atlas_texture);
+            static std::unordered_set<unsigned int> texs;
+            if (!texs.contains(seq->atlas_texture))
+            {
+				glMakeTextureHandleResidentARB(handle);
+				texs.emplace(seq->atlas_texture);
+            }
+            params.textureHandle = handle;
+        }
+
+        // TODO: Fix the synchronization LOL
+        instanceBuffer.WaitFence();
+        vbo.WaitFence();
+        ebo.WaitFence();
+        instanceBuffer.Upload(&params, sizeof(params), 0);
+        vbo.Upload(seq->vertices, seq->num_vertices * sizeof(TTF_GLAtlasDrawVertex), 0);
+        ebo.Upload(seq->indices, seq->num_indices * sizeof(uint16_t), 0);
+        
+        GLuint vao = renderer->vao;
+        glVertexArrayElementBuffer(vao, ebo.handle);
+
+        auto pass = RenderPass()
+            .BindPipeline(pipeline)
+            .PushConstant(0, renderer->Projection())
+            .BindStorageBuffer(1, &instanceBuffer)
+            .BindStorageBuffer(2, &vbo)
+            .DrawIndexed(seq->num_indices, 1, 0, 0, 0);
+
+        renderer->Submit(pass);
+        instanceBuffer.SetFence();
+        vbo.SetFence();
+        ebo.SetFence();
+    }
+}
+
+void TextBox::SetText(const std::string& newText)
+{
+    TTF_SetTextString(text, newText.c_str(), newText.length());
+}
+
+TextBox::TextBox(const CreateInfo& info)
+    : Pane(info)
+{
+    text = TTF_CreateText(renderer->textEngine, renderer->font, textString.c_str(), textString.length());
+}

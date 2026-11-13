@@ -4,6 +4,7 @@
 #include "gui.h"
 #include "pane.h"
 #include "renderer.h"
+#include "textBox.h"
 #include <SDL3/SDL_timer.h>
 
 Client::Client()
@@ -33,7 +34,7 @@ Client::Client()
 		.pivot = Widget::LayoutOrigin::TOP_LEFT,
 		.position{ 0, 0 },
 		.size{ 640, 480 },
-		.bgColor{ 1.0, 0.0, 0.0 },
+		.bgColor{ 1.0, 0.0, 0.0, 1.0 },
 		.cornerRounding = 0.0f
 	};
 	auto rootPane = Pane::Create(rootPaneInfo);
@@ -41,7 +42,7 @@ Client::Client()
 
 	auto testPress = [](Button& b) {
 		std::cout << "pressed the left button\n";
-		b.SetColor({ 0.0, 0.0, 0.0 });
+		b.SetColor({ 0.0, 0.0, 0.0, 1.0 });
 	};
 
 	Widget::CreateInfo leftButtonInfo {
@@ -49,8 +50,8 @@ Client::Client()
 		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
 		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
 		.position{ 50, 0 },
-		.size{ 200, 150 },
-		.bgColor{ 1.0, 1.0, 1.0 },
+		.size{ 150, 150 },
+		.bgColor{ 1.0, 1.0, 1.0, 1.0 },
 		.cornerRounding = 0.2f
 	};
 	auto leftButton = Button::Create(leftButtonInfo, testPress);
@@ -61,12 +62,40 @@ Client::Client()
 		.anchor = Widget::LayoutOrigin::MIDDLE_RIGHT,
 		.pivot = Widget::LayoutOrigin::MIDDLE_RIGHT,
 		.position{ -50, 0 },
-		.size{ 200, 150 },
-		.bgColor{ 0.0, 0.0, 1.0 },
+		.size{ 150, 150 },
+		.bgColor{ 0.0, 0.0, 1.0, 1.0 },
 		.cornerRounding = 0.2f
 	};
 	auto rightPane = Pane::Create(rightPaneInfo);
 	rootPane->AddChild(rightPane);
+
+	Widget::CreateInfo textInfo {
+		.name = "text",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ 0, 0 },
+		.size{ 150, 150 },
+		.bgColor{ 0.0, 0.0, 0.0, 1.0 },
+		.cornerRounding = 0.0f
+	};
+	auto textPane = Pane::Create(textInfo);
+	rootPane->AddChild(textPane);
+
+	Widget::CreateInfo textInfo2 {
+		.name = "text",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ 0, 0 },
+		.size{ 150, 150 },
+		.bgColor{ 0.0, 0.0, 0.0, 1.0 },
+		.cornerRounding = 0.0f
+	};
+	auto textPane2 = TextBox::Create(textInfo2);
+	textPane->AddChild(textPane2);
+
+    textPane2->SetText("Hello SDL");
+
+    Widget::
 
 	Widget::CreateInfo nestedButtonInfo {
 		.name = "nested button",
@@ -74,7 +103,7 @@ Client::Client()
 		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
 		.position{ 0, 0 },
 		.size{ 50, 50 },
-		.bgColor{ 0.0, 1.0, 0.0 },
+		.bgColor{ 0.0, 1.0, 0.0, 1.0 },
 		.cornerRounding = 0.2f
 	};
 
@@ -83,7 +112,7 @@ Client::Client()
 		bool enabled = false;
 		void operator()(Button& button)
 		{
-			button.SetColor(enabled ? glm::vec3{ 1.0, 1.0, 1.0 } : glm::vec3{} );
+			button.SetColor(enabled ? glm::vec4{ 1.0, 1.0, 1.0, 1.0 } : glm::vec4{ 0.0, 0.0, 0.0, 1.0 } );
 			enabled = !enabled;
 		}
 	};
@@ -300,9 +329,9 @@ int Client::buildRoad(Edge& edge)
 	// edge has col and row
 	char buff[14];
 	std::memcpy(buff,"BUILD_ROAD:   ",14);
-	buff[11] = playerState.getPlayerId();
-	buff[12] = edge.getRow();
-	buff[13] = edge.getColumn();
+	buff[11] = (char)playerState.getPlayerId();
+	buff[12] = (char)edge.getRow();
+	buff[13] = (char)edge.getColumn();
 	int ret = server.send(buff,sizeof(buff));
 	return ret;
 }
@@ -310,7 +339,7 @@ int Client::buildSettlement(Vertex& vertex)
 {
 	//send playerId vertex i,j
 	//each edge is two indexes for the position in the vertex array
-	char buff[19];
+	char buff[20];
 	std::memcpy(buff,"BUILD_SETTLEMENT:   ",19);
 	buff[17] = (uint8_t)playerState.getPlayerId();
 	buff[18] = (uint8_t)vertex.getRow();
@@ -343,7 +372,7 @@ int Client::buildDevelopmentCard()
 }
 int Client::passTurn()
 {
-	char buff[10];
+	char buff[11];
 	std::memcpy(buff,"TURN_DONE: ",10);
 	buff[10] = (uint8_t)playerState.getPlayerId();
 	int ret = server.send(buff,sizeof(buff));
@@ -389,11 +418,11 @@ int Client::doRoadBuilding(Edge& edge1, Edge& edge2)
 	// edge has col and row
 	char buff[19];
 	std::memcpy(buff,"DO_BUILD_ROAD:     ",19);
-	buff[14] = playerState.getPlayerId();
-	buff[15] = edge1.getRow();
-	buff[16] = edge1.getColumn();
-	buff[17] = edge2.getRow();
-	buff[18] = edge2.getColumn();
+	buff[14] = (char)playerState.getPlayerId();
+	buff[15] = (char)edge1.getRow();
+	buff[16] = (char)edge1.getColumn();
+	buff[17] = (char)edge2.getRow();
+	buff[18] = (char)edge2.getColumn();
 	int ret = server.send(buff,sizeof(buff));
 	return ret;
 }
@@ -518,7 +547,8 @@ int Client::MainLoop()
 	uint64_t perfFreq = SDL_GetPerformanceFrequency();
 	while(isRunning)
 	{
-		std::this_thread::sleep_for(std::chrono::milliseconds(100));
+		// TODO: maybe don't sleep for so long lol
+		std::this_thread::sleep_for(std::chrono::milliseconds(10));
 		handleInput();
 
 		if(server.Connected())

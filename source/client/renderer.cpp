@@ -1,10 +1,14 @@
 #include "renderer.h"
 
-#include <cstdint>
+#include "textBox.h"
+
+#include "SDL3_ttf/SDL_ttf.h"
+
 #include <glad/glad.h>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -32,6 +36,24 @@ void RenderBuffer::Upload(const void* data, size_t size, uint32_t offset)
     std::memcpy(dest, data, size);
 }
 
+void RenderBuffer::SetFence()
+{
+    if (fence)
+        glDeleteSync(fence);
+
+    fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+}
+
+void RenderBuffer::WaitFence()
+{
+    if (!fence)
+        return;
+
+    glClientWaitSync(fence, GL_SYNC_FLUSH_COMMANDS_BIT, GL_TIMEOUT_IGNORED);
+    glDeleteSync(fence);
+    fence = nullptr;
+}
+
 RenderPipeline& RenderPipeline::SetColorBlending(bool enabled, GLenum srcFactor, GLenum dstFactor)
 {
     blending = { enabled, srcFactor, dstFactor };
@@ -44,7 +66,10 @@ RenderPipeline& RenderPipeline::SetProgram(std::string_view name)
     programName = nameStr;
 
     if (programMap.contains(nameStr))
+    {
         programHandle = programMap.at(nameStr);
+        return *this;
+    }
 
     [[maybe_unused]] auto checkShaderStatus = [](GLuint handle)
     {
@@ -93,6 +118,8 @@ RenderPipeline& RenderPipeline::SetProgram(std::string_view name)
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);
 
+    programMap.emplace(nameStr, programHandle);
+
     return *this;
 }
 
@@ -131,6 +158,12 @@ RenderPass& RenderPass::Draw(uint32_t count, size_t instanceCount, uint32_t firs
     return *this;
 }
 
+RenderPass& RenderPass::DrawIndexed(uint32_t indexCount, uint32_t instanceCount, uint32_t firstIndex, int32_t vertexOffset, uint32_t firstInstance)
+{
+    commandList.emplace_back(Cmd::DrawIndexed{ indexCount, instanceCount, firstIndex, vertexOffset, firstInstance });
+    return *this;
+}
+
 RenderPass& RenderPass::PushConstant(uint32_t location, ProgramConstantType constant)
 {
     commandList.emplace_back(Cmd::PushConstant{ location, constant });
@@ -156,18 +189,22 @@ Renderer::Renderer(SDL_Window* window)
     SDL_GetWindowSizeInPixels(window, &windowWidth, &windowHeight);
     projection = glm::ortho(0.0f, static_cast<float>(windowWidth), static_cast<float>(windowHeight), 0.0f, -1.0f, 1.0f);
 
-    // this is necessary to make OpenGL behave even though we're not going to use it
-    GLuint emptyVao;
-    glCreateVertexArrays(1, &emptyVao);
-    glBindVertexArray(emptyVao);
+    glCreateVertexArrays(1, &vao);
+    glBindVertexArray(vao);
 
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
+    TTF_Init();
     textEngine = TTF_CreateGLTextEngine();
+    font = TTF_OpenFont((std::filesystem::path(ASSET_DIR) / "fonts" / "Roboto-Regular.ttf").string().c_str(), 24);
+
+    // this is not good
+    TextBox::renderer = this;
 }
 
 Renderer::~Renderer()
 {
+    TTF_DestroyGLTextEngine(textEngine);
     SDL_GL_DestroyContext(glContext);
 }
 
@@ -245,6 +282,12 @@ void Renderer::Submit(const RenderPass& pass)
             [](const Cmd::Draw& draw)
             {
                 glDrawArraysInstancedBaseInstance(GL_TRIANGLES, draw.firstVertex, draw.count, static_cast<GLsizei>(draw.instanceCount), draw.firstInstance);
+            },
+            [](const Cmd::DrawIndexed& draw)
+            {
+                glDrawElementsInstancedBaseVertexBaseInstance(GL_TRIANGLES, draw.indexCount, GL_UNSIGNED_SHORT, 
+                        (void*)(draw.firstIndex * sizeof(uint16_t)), draw.instanceCount, draw.vertexOffset, draw.firstInstance);
+
             },
             [](const Cmd::SetClearColor& color)
             {

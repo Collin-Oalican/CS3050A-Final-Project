@@ -2,7 +2,8 @@
   "dependencies": [
     {
       "name": "glad",
-      "version>=": "0.1.36"
+      "version>=": "0.1.36",
+      "features": [ "gl-api-46", "extensions" ]
     },
     "glm",
     {

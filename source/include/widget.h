@@ -1,6 +1,7 @@
 #ifndef WIDGET_H
 #define WIDGET_H
 
+#include <glm/fwd.hpp>
 #include <glm/glm.hpp>
 #include <SDL3/SDL.h>
 
@@ -41,14 +42,15 @@ public:
         LayoutOrigin pivot;                  // attachment point on this widget to the anchor
         glm::ivec2 position;                 // position relative to anchor
         glm::ivec2 size;                     // bounding box size in pixels
-        glm::vec3 bgColor{};                 // 
+        glm::vec4 bgColor{};                 // 
         float cornerRounding = 0.0f;         // 
     };
 
     enum class Type : uint32_t // this must be 4 bytes
     {
         QUAD,
-        HEX
+        HEX,
+        TEXT // text requires special handling
     };
 
     // MAKE SURE THIS FOLLOWS STD430 ALIGNMENT!!!!
@@ -61,6 +63,7 @@ public:
         glm::vec4 color;
         float cornerRounding;
         Type widgetType;
+        uint64_t textureHandle = 0;
         // ...
     };
 

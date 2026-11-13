@@ -17,10 +17,14 @@ struct RenderBuffer
     ~RenderBuffer();
 
     void Upload(const void* data, size_t size, uint32_t offset);
+
+    void SetFence();
+    void WaitFence();
     
     GLuint handle;
     uint32_t mappedSize;
     void* mappedRegion;
+    GLsync fence;
 };
 
 struct RenderPipeline
@@ -80,6 +84,15 @@ namespace Cmd
         uint32_t firstInstance; 
     };
 
+    struct DrawIndexed
+    {
+        uint32_t indexCount;
+        uint32_t instanceCount;
+        uint32_t firstIndex;
+        int32_t vertexOffset;
+        uint32_t firstInstance;
+    };
+
     struct PushConstant
     {
         uint32_t location;
@@ -99,6 +112,7 @@ using RenderCmd = std::variant<
     Cmd::Clear,
     Cmd::PushConstant,
     Cmd::Draw,
+    Cmd::DrawIndexed,
     Cmd::SetClearColor
 >;
 
@@ -111,13 +125,15 @@ struct RenderPass
     RenderPass& BindVertexBuffer(const RenderBuffer* buffer);
     RenderPass& Clear();
     RenderPass& Draw(uint32_t count, size_t instanceCount, uint32_t firstVertex, uint32_t firstInstance);
+    RenderPass& DrawIndexed(uint32_t indexCount, uint32_t instanceCount, uint32_t firstIndex, int32_t vertexOffset, uint32_t firstInstance);
     RenderPass& PushConstant(uint32_t location, ProgramConstantType constant);
     RenderPass& SetClearColor(const glm::vec4& color);
 
     std::vector<RenderCmd> commandList;
 };
 
-class Renderer {
+class Renderer
+{
 public:
     Renderer(SDL_Window* window);
     ~Renderer();
@@ -136,8 +152,11 @@ public:
 
     SDL_Window* window;
 private:
+    friend class TextBox;
     SDL_GLContext glContext;
     TTF_TextEngine* textEngine;
+    TTF_Font* font;
+    GLuint vao;
 
     // The vertex buffer will always be in this location in shaders
     static constexpr int VERTEX_BUFFER_LOCATION = 0;

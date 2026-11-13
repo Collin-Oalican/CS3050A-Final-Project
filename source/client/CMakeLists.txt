@@ -13,6 +13,7 @@ target_sources(catan-client PRIVATE
     main.cpp
     pane.cpp
     renderer.cpp
+    textBox.cpp
     widget.cpp
 )
 

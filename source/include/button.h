@@ -20,10 +20,10 @@ public:
 
     virtual void Press();
 
-    void SetColor(const glm::vec3& color);
+    void SetColor(const glm::vec4& color);
 
 protected:
-    glm::vec3 bgColor;
+    glm::vec4 bgColor;
     float cornerRounding;
 
     Button(const CreateInfo& info, const PressFunction& fn);

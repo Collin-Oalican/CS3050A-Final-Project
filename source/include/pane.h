@@ -15,10 +15,10 @@ public:
 
     virtual bool IsInside(const glm::ivec2& pos) const override;
 
-    void SetColor(const glm::vec3& color);
+    virtual void SetColor(const glm::vec4& color);
 
 protected:
-    glm::vec3 bgColor;
+    glm::vec4 bgColor;
     float cornerRounding;
 
     Pane(const CreateInfo& info);

@@ -26,7 +26,7 @@ Widget::RenderInstanceParams Button::RenderParams()
     RenderInstanceParams params {
         .position = GetAbsolutePosition(),
         .size = this->size,
-        .color = glm::vec4(this->bgColor, 1.0f),
+        .color = bgColor,
         .cornerRounding = this->cornerRounding,
         .widgetType = Type::QUAD
     };
@@ -50,7 +50,7 @@ void Button::Press()
     pressFunction(*this);
 }
 
-void Button::SetColor(const glm::vec3& color)
+void Button::SetColor(const glm::vec4& color)
 {
     bgColor = color;
 }
