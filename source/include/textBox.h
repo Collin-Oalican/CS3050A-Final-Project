@@ -25,6 +25,7 @@ public:
     // virtual void SetColor(const glm::vec3& color) override;
     
     virtual void SetText(const std::string& newText);
+    virtual void SetFontSize(float newSize);
 
 protected:
     friend class Renderer;
@@ -36,6 +37,7 @@ protected:
 
     TTF_Text* text;
     std::string textString;
+    float fontSize = 24;
 
     TextBox(const CreateInfo& info);
 };

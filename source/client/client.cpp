@@ -28,96 +28,85 @@ Client::Client()
 
 	renderer = std::make_unique<Renderer>(window);
 
-	Widget::CreateInfo rootPaneInfo{
-		.name = "root",
+    PrepareScenes();
+
+	gui = std::make_unique<Gui>(*renderer, sceneMainMenu);
+}
+
+void Client::PrepareScenes()
+{
+    // todo: put this somewhere
+    const glm::vec4 mainMenuBgColor = { 170.0 / 255.0, 32.0 / 255.0, 35.0 / 255.0, 1.0 };
+    const glm::vec4 mainMenuButtonColor = { 107.0 / 255.0, 109.0 / 255.0, 118.0 / 255.0, 1.0 };
+    const glm::vec4 mainMenuBannerColor = { 253.0 / 255.0, 226.0 / 255.0, 108.0 / 255.0, 1.0 };
+
+	Widget::CreateInfo rootPaneInfo {
+		.name = "main-menu-root",
 		.anchor = Widget::LayoutOrigin::TOP_LEFT,
 		.pivot = Widget::LayoutOrigin::TOP_LEFT,
 		.position{ 0, 0 },
 		.size{ 640, 480 },
-		.bgColor{ 1.0, 0.0, 0.0, 1.0 },
+		.bgColor = mainMenuBgColor,
 		.cornerRounding = 0.0f
 	};
-	auto rootPane = Pane::Create(rootPaneInfo);
-	gui = std::make_unique<Gui>(*renderer, rootPane);
+	sceneMainMenu = Pane::Create(rootPaneInfo);
 
-	auto testPress = [](Button& b) {
-		std::cout << "pressed the left button\n";
-		b.SetColor({ 0.0, 0.0, 0.0, 1.0 });
+	Widget::CreateInfo titleBannerLayoutTestInfo {
+		.name = "main-menu-title-layout-test",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 50 },
+		.size{ 150, 72 },
+		.bgColor{ 1.0, 1.0, 1.0, 0.1 },
+		.cornerRounding = 0.0f
 	};
+    auto titleBannerLayoutTest = Pane::Create(titleBannerLayoutTestInfo);
+    sceneMainMenu->AddChild(titleBannerLayoutTest);
 
-	Widget::CreateInfo leftButtonInfo {
-		.name = "left",
-		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
-		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
-		.position{ 50, 0 },
-		.size{ 150, 150 },
-		.bgColor{ 1.0, 1.0, 1.0, 1.0 },
-		.cornerRounding = 0.2f
+	Widget::CreateInfo titleBannerInfo {
+		.name = "main-menu-title-banner",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 50 },
+		.size{ 150, 72 },
+		.bgColor = mainMenuBannerColor,
+		.cornerRounding = 0.0f
 	};
-	auto leftButton = Button::Create(leftButtonInfo, testPress);
-	rootPane->AddChild(leftButton);
+    auto titleBanner = TextBox::Create(titleBannerInfo);
+    sceneMainMenu->AddChild(titleBanner);
+    titleBanner->SetText("Catan");
+    titleBanner->SetFontSize(72);
 
-	struct StatefulAction
-	{
-		bool enabled = false;
-		void operator()(Button& button)
-		{
-			button.SetColor(enabled ? glm::vec4{ 1.0, 1.0, 1.0, 1.0 } : glm::vec4{ 0.0, 0.0, 0.0, 1.0 } );
-			enabled = !enabled;
-		}
+
+	Widget::CreateInfo exitButtonInfo {
+		.name = "main-menu-exit-button",
+		.anchor = Widget::LayoutOrigin::BOTTOM_CENTER,
+		.pivot = Widget::LayoutOrigin::BOTTOM_CENTER,
+		.position{ 0, -50 },
+		.size{ 150, 75 },
+		.bgColor = mainMenuButtonColor,
+		.cornerRounding = 0.1f
 	};
+    auto exitButton = Button::Create(exitButtonInfo, [this](Button&) {
+        std::cout << "exit\n";
+        Stop();
+    });
+    sceneMainMenu->AddChild(exitButton);
 
-
-	Widget::CreateInfo rightPaneInfo {
-		.name = "right",
-		.anchor = Widget::LayoutOrigin::MIDDLE_RIGHT,
-		.pivot = Widget::LayoutOrigin::MIDDLE_RIGHT,
-		.position{ -50, 0 },
-		.size{ 150, 150 },
-		.bgColor{ 0.0, 0.0, 1.0, 1.0 },
-		.cornerRounding = 0.2f
-	};
-	auto rightPane = Button::Create(rightPaneInfo, StatefulAction{});
-	rootPane->AddChild(rightPane);
-
-	Widget::CreateInfo textInfo {
-		.name = "text",
+	Widget::CreateInfo exitButtonTextInfo {
+		.name = "main-menu-exit-button-text",
 		.anchor = Widget::LayoutOrigin::CENTER,
 		.pivot = Widget::LayoutOrigin::CENTER,
 		.position{ 0, 0 },
-		.size{ 150, 150 },
-		.bgColor{ 0.0, 0.0, 0.0, 1.0 },
+		.size{ 150, 75 },
+		.bgColor{1.0},
 		.cornerRounding = 0.0f
 	};
-	auto textPane = Button::Create(textInfo, StatefulAction{});
-	rootPane->AddChild(textPane);
+    auto exitButtonText = TextBox::Create(exitButtonTextInfo);
+    exitButton->AddChild(exitButtonText);
+    exitButtonText->SetText("Exit");
+    exitButtonText->SetFontSize(48);
 
-	Widget::CreateInfo textInfo2 {
-		.name = "text",
-		.anchor = Widget::LayoutOrigin::CENTER,
-		.pivot = Widget::LayoutOrigin::CENTER,
-		.position{ 0, 0 },
-		.size{ 150, 150 },
-		.bgColor{ 0.0, 1.0, 0.0, 1.0 },
-		.cornerRounding = 0.0f
-	};
-	auto textPane2 = TextBox::Create(textInfo2);
-	textPane->AddChild(textPane2);
-
-    textPane2->SetText("Hello SDL");
-
-	Widget::CreateInfo nestedButtonInfo {
-		.name = "nested button",
-		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
-		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
-		.position{ 0, 0 },
-		.size{ 50, 50 },
-		.bgColor{ 0.0, 1.0, 0.0, 1.0 },
-		.cornerRounding = 0.2f
-	};
-
-	auto nestedButton = Pane::Create(nestedButtonInfo);
-	rightPane->AddChild(nestedButton);
 }
 
 Client::~Client()
@@ -538,7 +527,6 @@ int Client::MainLoop()
 {
 	std::cout << "Client Main" << std::endl;
 	isRunning = true;
-	int i=0;
 	
 	inputThread = std::thread(asyncReadCin,&inputMut,&input);
 
@@ -556,9 +544,9 @@ int Client::MainLoop()
 		}
 		Render(t0, perfFreq);
 
-		if(++i>=10000){
-			Stop();
-		}
+		// if(++i>=10000){
+		// 	Stop();
+		// }
 	}
 	return 0;
 }
@@ -635,3 +623,4 @@ std::ostream & operator<<(std::ostream & _stream, const Client &client)
 	_stream << client.ToString();
 	return _stream;
 }
+

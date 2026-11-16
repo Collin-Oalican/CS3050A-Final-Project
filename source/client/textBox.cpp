@@ -26,6 +26,9 @@ Widget::RenderInstanceParams TextBox::RenderParams()
 
 void TextBox::Render(const RenderPipeline* pipeline, RenderBuffer& instanceBuffer)
 {
+    // Can't have global font this needs to be fixed lol
+    TTF_SetFontSize(renderer->font, fontSize);
+
     TTF_GLAtlasDrawSequence* sequence = TTF_GetGLTextDrawData(text);
 
     for (auto* seq = sequence; seq; seq = seq->next)
@@ -72,6 +75,11 @@ void TextBox::Render(const RenderPipeline* pipeline, RenderBuffer& instanceBuffe
 void TextBox::SetText(const std::string& newText)
 {
     TTF_SetTextString(text, newText.c_str(), newText.length());
+}
+
+void TextBox::SetFontSize(float newSize)
+{
+    fontSize = newSize;
 }
 
 TextBox::TextBox(const CreateInfo& info)

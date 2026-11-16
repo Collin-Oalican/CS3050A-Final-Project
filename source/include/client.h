@@ -8,6 +8,8 @@
 #include "../include/server.h"
 #include "../include/socket.h"
 
+#include "widget.h"
+
 #include <SDL3/SDL.h>
 
 #include <iostream>
@@ -55,9 +57,21 @@ class Client
 		Socket* localSocket;
 		Socket* clientSocket;
 		//Server* serverObj; 
+
         SDL_Window* window = nullptr;
 		std::unique_ptr<Gui> gui;
         std::unique_ptr<Renderer> renderer;
+
+        enum class CurrentScene
+        {
+            MAIN_MENU,
+            IN_GAME
+        };
+
+        std::shared_ptr<Widget> sceneMainMenu;
+        std::shared_ptr<Widget> sceneInGame;
+
+        void PrepareScenes();
 
 		int doKnight(int tileIndex, int targetPlayerId);
 		int doYearOfPlenty(Tile::Resource resource1, Tile::Resource resource2);
