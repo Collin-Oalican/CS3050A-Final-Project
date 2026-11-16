@@ -2,7 +2,9 @@
 
 bool Pane::HandleEvent(const SDL_Event &event)
 {
-    (void)event;
+    if (auto p = parent.lock())
+        return p->HandleEvent(event);
+
     return false;
 }
 

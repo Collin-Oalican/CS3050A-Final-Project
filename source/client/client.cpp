@@ -57,6 +57,17 @@ Client::Client()
 	auto leftButton = Button::Create(leftButtonInfo, testPress);
 	rootPane->AddChild(leftButton);
 
+	struct StatefulAction
+	{
+		bool enabled = false;
+		void operator()(Button& button)
+		{
+			button.SetColor(enabled ? glm::vec4{ 1.0, 1.0, 1.0, 1.0 } : glm::vec4{ 0.0, 0.0, 0.0, 1.0 } );
+			enabled = !enabled;
+		}
+	};
+
+
 	Widget::CreateInfo rightPaneInfo {
 		.name = "right",
 		.anchor = Widget::LayoutOrigin::MIDDLE_RIGHT,
@@ -66,7 +77,7 @@ Client::Client()
 		.bgColor{ 0.0, 0.0, 1.0, 1.0 },
 		.cornerRounding = 0.2f
 	};
-	auto rightPane = Pane::Create(rightPaneInfo);
+	auto rightPane = Button::Create(rightPaneInfo, StatefulAction{});
 	rootPane->AddChild(rightPane);
 
 	Widget::CreateInfo textInfo {
@@ -78,7 +89,7 @@ Client::Client()
 		.bgColor{ 0.0, 0.0, 0.0, 1.0 },
 		.cornerRounding = 0.0f
 	};
-	auto textPane = Pane::Create(textInfo);
+	auto textPane = Button::Create(textInfo, StatefulAction{});
 	rootPane->AddChild(textPane);
 
 	Widget::CreateInfo textInfo2 {
@@ -87,15 +98,13 @@ Client::Client()
 		.pivot = Widget::LayoutOrigin::CENTER,
 		.position{ 0, 0 },
 		.size{ 150, 150 },
-		.bgColor{ 0.0, 0.0, 0.0, 1.0 },
+		.bgColor{ 0.0, 1.0, 0.0, 1.0 },
 		.cornerRounding = 0.0f
 	};
 	auto textPane2 = TextBox::Create(textInfo2);
 	textPane->AddChild(textPane2);
 
     textPane2->SetText("Hello SDL");
-
-    Widget::
 
 	Widget::CreateInfo nestedButtonInfo {
 		.name = "nested button",
@@ -107,17 +116,7 @@ Client::Client()
 		.cornerRounding = 0.2f
 	};
 
-	struct StatefulAction
-	{
-		bool enabled = false;
-		void operator()(Button& button)
-		{
-			button.SetColor(enabled ? glm::vec4{ 1.0, 1.0, 1.0, 1.0 } : glm::vec4{ 0.0, 0.0, 0.0, 1.0 } );
-			enabled = !enabled;
-		}
-	};
-
-	auto nestedButton = Button::Create(nestedButtonInfo, StatefulAction{});
+	auto nestedButton = Pane::Create(nestedButtonInfo);
 	rightPane->AddChild(nestedButton);
 }
 

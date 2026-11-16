@@ -49,7 +49,6 @@ vec4 drawQuad(vec2 uv, Instance instance)
 vec4 drawText(vec2 uv, Instance instance)
 {
     vec4 texColor = texture(instance.textureHandle, uv);
-    vec4 textColor = vec4(1.0);
     return texColor;
 }
 

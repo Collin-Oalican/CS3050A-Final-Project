@@ -18,7 +18,13 @@ bool Button::HandleEvent(const SDL_Event& event)
         }
     }
 
-    return handled;
+    if (handled)
+        return true;
+
+    if (auto p = parent.lock())
+        return p->HandleEvent(event);
+
+    return false;
 }
 
 Widget::RenderInstanceParams Button::RenderParams()
