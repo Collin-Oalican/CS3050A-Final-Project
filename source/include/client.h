@@ -59,17 +59,21 @@ class Client
 		//Server* serverObj; 
 
         SDL_Window* window = nullptr;
-		std::unique_ptr<Gui> gui;
-        std::unique_ptr<Renderer> renderer;
+
+		std::unique_ptr<Renderer> renderer;
+
+		// Ok this is not good, right now all the widget and gui stuff needs to be declared AFTER renderer
+		// due to them needing the text engine and stuff to be valid for their destructors, probably need
+		// a better solution later
 
         enum class CurrentScene
         {
             MAIN_MENU,
             IN_GAME
         };
-
         std::shared_ptr<Widget> sceneMainMenu;
         std::shared_ptr<Widget> sceneInGame;
+		std::unique_ptr<Gui> gui;
 
         void PrepareScenes();
 

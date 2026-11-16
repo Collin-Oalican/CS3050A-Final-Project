@@ -7,6 +7,7 @@ bool Button::HandleEvent(const SDL_Event& event)
     bool handled = false;
     switch (event.type)
     {
+        // TODO: pass down which mouse button was pressed
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
         {
             auto button = event.button;
