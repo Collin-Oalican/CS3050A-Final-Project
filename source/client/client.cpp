@@ -548,6 +548,8 @@ int Client::MainLoop()
 		// 	Stop();
 		// }
 	}
+	// TODO: signal this to stop, std::jthread probably
+	inputThread.join();
 	return 0;
 }
 
