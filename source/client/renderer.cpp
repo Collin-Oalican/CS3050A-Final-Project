@@ -213,7 +213,9 @@ Renderer::Renderer(SDL_Window* window)
 
     TTF_Init();
     textEngine = TTF_CreateGLTextEngine();
-    font = TTF_OpenFont((std::filesystem::path(ASSET_DIR) / "fonts" / "Roboto-Regular.ttf").string().c_str(), 24);
+
+    auto* defaultFont = TTF_OpenFont((std::filesystem::path(ASSET_DIR) / "fonts" / "Roboto-Regular.ttf").string().c_str(), 24);
+    fontCache.emplace(24, defaultFont);
 
     // this is not good
     TextBox::renderer = this;
@@ -344,7 +346,18 @@ glm::mat4 Renderer::Projection() const
     return projection;
 }
 
+TTF_Font* Renderer::GetFont(int size)
+{
+    if (fontCache.contains(size))
+        return fontCache.at(size);
+
+    auto* font = TTF_OpenFont((std::filesystem::path(ASSET_DIR) / "fonts" / "Roboto-Regular.ttf").string().c_str(), static_cast<float>(size));
+    fontCache.emplace(size, font);
+
+    return font;
+}
+
 std::string Renderer::ToString() const
 {
     return "Renderer";
-}
+} 

@@ -25,7 +25,7 @@ public:
     // virtual void SetColor(const glm::vec3& color) override;
     
     virtual void SetText(const std::string& newText);
-    virtual void SetFontSize(float newSize);
+    virtual void SetFontSize(int newSize);
 
     // Text boxes can optionally have a press function
     virtual void SetPressFunction(PressFunction fn);

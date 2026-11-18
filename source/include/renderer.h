@@ -148,6 +148,8 @@ public:
     RenderBuffer& UnitQuad() const;
     glm::mat4 Projection() const;
 
+    TTF_Font* GetFont(int size);
+
     std::string ToString() const;
 
     SDL_Window* window;
@@ -155,7 +157,7 @@ private:
     friend class TextBox;
     SDL_GLContext glContext;
     TTF_TextEngine* textEngine;
-    TTF_Font* font;
+    std::unordered_map<int, TTF_Font*> fontCache;
     GLuint vao;
 
     // The vertex buffer will always be in this location in shaders

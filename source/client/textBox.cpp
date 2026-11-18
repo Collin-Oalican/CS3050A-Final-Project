@@ -36,9 +36,6 @@ Widget::RenderInstanceParams TextBox::RenderParams()
 
 void TextBox::Render(const RenderPipeline* pipeline, RenderBuffer& instanceBuffer)
 {
-    // Can't have global font this needs to be fixed lol
-    TTF_SetFontSize(renderer->font, fontSize);
-
     TTF_GLAtlasDrawSequence* sequence = TTF_GetGLTextDrawData(text);
 
     for (auto* seq = sequence; seq; seq = seq->next)
@@ -87,9 +84,9 @@ void TextBox::SetText(const std::string& newText)
     TTF_SetTextString(text, newText.c_str(), newText.length());
 }
 
-void TextBox::SetFontSize(float newSize)
+void TextBox::SetFontSize(int newSize)
 {
-    fontSize = newSize;
+    TTF_SetTextFont(text, renderer->GetFont(newSize));
 }
 
 void TextBox::SetPressFunction(PressFunction fn)
@@ -100,5 +97,5 @@ void TextBox::SetPressFunction(PressFunction fn)
 TextBox::TextBox(const CreateInfo& info)
     : Button(info, nullptr)
 {
-    text = TTF_CreateText(renderer->textEngine, renderer->font, textString.c_str(), textString.length());
+    text = TTF_CreateText(renderer->textEngine, renderer->GetFont(24), textString.c_str(), textString.length());
 }
