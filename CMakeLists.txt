@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 4.0)
 
+if(WIN32)
+    set(VCPKG_TARGET_TRIPLET "x64-windows" CACHE STRING "")
+elseif(UNIX)
+    set(VCPKG_TARGET_TRIPLET "x64-linux-dynamic" CACHE STRING "")
+endif()
+
 # TODO: add cool name
 project(final LANGUAGES C CXX)
 
