@@ -23,9 +23,10 @@ public:
     std::string ToString() const;
     friend std::ostream & operator<<(std::ostream & _stream, const Gui &gui);
 
+    std::shared_ptr<Widget> root;
+
 private:
     Renderer& renderer;
-    std::shared_ptr<Widget> root;
 
     std::weak_ptr<Widget> hoveredWidget;
     std::weak_ptr<Widget> focusedWidget;

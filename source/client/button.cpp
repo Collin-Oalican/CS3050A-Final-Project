@@ -7,11 +7,10 @@ bool Button::HandleEvent(const SDL_Event& event)
     bool handled = false;
     switch (event.type)
     {
-        // TODO: pass down which mouse button was pressed
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
         {
-            auto button = event.button;
-            if (IsInside({ button.x, button.y }))
+            auto button = event.button; // TODO: maybe we want other mouse buttons?
+            if (button.button == SDL_BUTTON_LEFT && IsInside({ button.x, button.y }))
             {
                 Press();
                 handled = true;

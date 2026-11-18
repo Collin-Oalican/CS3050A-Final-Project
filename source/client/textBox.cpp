@@ -87,6 +87,8 @@ void TextBox::SetText(const std::string& newText)
 void TextBox::SetFontSize(int newSize)
 {
     TTF_SetTextFont(text, renderer->GetFont(newSize));
+    const int screenSizeX = 640; // TODO: ui scaling and stuff
+    TTF_SetTextWrapWidth(text, screenSizeX);
 }
 
 void TextBox::SetPressFunction(PressFunction fn)
@@ -94,8 +96,8 @@ void TextBox::SetPressFunction(PressFunction fn)
     pressFunction = fn;
 }
 
-TextBox::TextBox(const CreateInfo& info)
-    : Button(info, nullptr)
+TextBox::TextBox(const CreateInfo& info, const std::string& startingText)
+    : Button(info, nullptr), textString(startingText)
 {
     text = TTF_CreateText(renderer->textEngine, renderer->GetFont(24), textString.c_str(), textString.length());
 }

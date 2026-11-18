@@ -43,7 +43,7 @@ protected:
     float fontSize = 24;
 
     // size is not required for text boxes since it's determined automatically
-    TextBox(const CreateInfo& info);
+    TextBox(const CreateInfo& info, const std::string& startingText = "");
 };
 
 #endif // TEXT_BOX_H

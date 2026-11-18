@@ -6,6 +6,7 @@
 #include "renderer.h"
 #include "textBox.h"
 #include <SDL3/SDL_timer.h>
+#include <winsock2.h>
 
 Client::Client()
 {
@@ -87,6 +88,7 @@ void Client::PrepareScenes()
     sceneMainMenu->AddChild(connectButton);
     connectButton->SetText("Connect");
     connectButton->SetFontSize(36);
+    connectButton->SetPressFunction([this](Button&) { gui->root = sceneInGame; return true; } );
 
 	Widget::CreateInfo hostButtonInfo {
 		.name = "main-menu-host-button",
@@ -125,6 +127,30 @@ void Client::PrepareScenes()
     exitButton->SetText("Exit");
     exitButton->SetFontSize(36);
 	exitButton->SetPressFunction(exitFn);
+
+	Widget::CreateInfo inGameRootInfo {
+		.name = "in-game-root",
+		.anchor = Widget::LayoutOrigin::TOP_LEFT,
+		.pivot = Widget::LayoutOrigin::TOP_LEFT,
+		.position{ 0, 0 },
+		.size{ 640, 480 },
+		.bgColor = inGameBgColor,
+		.cornerRounding = 0.0f
+	};
+	sceneInGame = Pane::Create(inGameRootInfo);
+
+	Widget::CreateInfo todoInfo {
+		.name = "todo",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ 0, 0 },
+		.size{},
+		.bgColor = mainMenuButtonColor,
+		.cornerRounding = 0.0f
+	};
+    auto test = TextBox::Create(todoInfo, "Add cool game board here");
+    test->SetFontSize(72);
+    sceneInGame->AddChild(test);
 }
 
 Client::~Client()
