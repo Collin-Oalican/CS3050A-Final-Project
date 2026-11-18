@@ -55,6 +55,7 @@ class Server
 		bool doYearOfPlenty(PlayerState& player, Tile::Resource resource1, Tile::Resource resource2);
 		bool doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2);
 		bool doMonopoly(PlayerState& player, Tile::Resource resource);
+		bool doVictoryCard(PlayerState& player);
 
 		int doTrade();
 

@@ -63,6 +63,7 @@ class Client
 		int doYearOfPlenty(Tile::Resource resource1, Tile::Resource resource2);
 		int doRoadBuilding(Edge& edge1, Edge& edge2);
 		int doMonopoly(Tile::Resource resource);
+		int doVictoryCard();
 
 		int buildRoad(Edge& edge);
 		int buildSettlement( Vertex& vertex);

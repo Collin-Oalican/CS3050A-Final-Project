@@ -211,7 +211,7 @@ int Server::HandleMessage(int playerId)
 				if(ret!=0)
 				{
 					//send fail message if the move doesn't work
-					log<<"Failed: Victory card: "<<tileIndex<<", "<< targetPlayerId <<std::endl;
+					log<<"Failed: Victory card: "<<std::endl;
 					
 				}
 				//send sync
