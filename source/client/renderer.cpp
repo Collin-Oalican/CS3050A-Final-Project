@@ -14,6 +14,15 @@
 #include <iterator>
 #include <stdexcept>
 
+// Hint to use dedicated GPU on windows
+#ifdef _WIN32
+extern "C"
+{
+    _declspec(dllexport) DWORD NvOptimusEnablement = 0x00000001;
+    _declspec(dllexport) DWORD AmdPowerXpressRequestHighPerformance = 0x00000001;
+}
+#endif
+
 RenderBuffer::RenderBuffer(uint32_t size)
     : mappedSize(size)
 {
