@@ -5,8 +5,6 @@
 
 #include <glad/glad.h>
 
-#include <unordered_set>
-
 TextBox::~TextBox()
 {
     TTF_DestroyText(text);
@@ -42,17 +40,9 @@ void TextBox::Render(const RenderPipeline* pipeline, RenderBuffer& instanceBuffe
     {
         auto params = RenderParams();
 
+        uint32_t texHandle = 0;
         if (seq->atlas_texture)
-        {
-            GLuint64 handle = glGetTextureHandleARB(seq->atlas_texture);
-            static std::unordered_set<unsigned int> texs;
-            if (!texs.contains(seq->atlas_texture))
-            {
-				glMakeTextureHandleResidentARB(handle);
-				texs.emplace(seq->atlas_texture);
-            }
-            params.textureHandle = handle;
-        }
+            texHandle = seq->atlas_texture;
 
         // TODO: Fix the synchronization LOL
         instanceBuffer.WaitFence();
@@ -67,6 +57,7 @@ void TextBox::Render(const RenderPipeline* pipeline, RenderBuffer& instanceBuffe
 
         auto pass = RenderPass()
             .BindPipeline(pipeline)
+            .BindTexture(0, texHandle)
             .PushConstant(0, renderer->Projection())
             .BindStorageBuffer(1, &instanceBuffer)
             .BindStorageBuffer(2, &vbo)

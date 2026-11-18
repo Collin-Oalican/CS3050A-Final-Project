@@ -5,6 +5,7 @@
       "version>=": "0.1.36",
       "features": [ "gl-api-46", "extensions" ]
     },
+    "sdl3",
     "glm"
   ]
 }

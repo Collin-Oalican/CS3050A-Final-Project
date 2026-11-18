@@ -1,7 +1,5 @@
 #version 460 core
 
-#extension GL_ARB_bindless_texture : require
-
 #define WIDGET_TYPE_QUAD 0
 #define WIDGET_TYPE_HEX 1
 #define WIDGET_TYPE_TEXT 2
@@ -13,13 +11,14 @@ struct Instance
     vec4 color;
     float cornerRounding;
     uint widgetType;
-    sampler2D textureHandle;
 };
 
 layout (std430, binding = 1) readonly buffer InstanceData
 {
     Instance[] instanceData;
 };
+
+layout (binding = 0) uniform sampler2D tex;
 
 layout (location = 0) in vec2 uv;
 layout (location = 1) flat in uint instanceId;
@@ -48,7 +47,7 @@ vec4 drawQuad(vec2 uv, Instance instance)
 
 vec4 drawText(vec2 uv, Instance instance)
 {
-    vec4 texColor = texture(instance.textureHandle, uv);
+    vec4 texColor = texture(tex, uv);
     return vec4(instance.color.rgb, texColor.a);
 }
 

@@ -146,9 +146,15 @@ RenderPass& RenderPass::BindPipeline(const RenderPipeline* pipeline)
 
 RenderPass& RenderPass::BindStorageBuffer(uint32_t location, const RenderBuffer* buffer)
 {
-    commandList.emplace_back(Cmd::BindStorageBuffer { location, buffer });
+    commandList.emplace_back(Cmd::BindStorageBuffer{ location, buffer });
     return *this;
-};
+}
+
+RenderPass& RenderPass::BindTexture(uint32_t location, uint32_t handle)
+{
+    commandList.emplace_back(Cmd::BindTexture{ location, handle });
+    return *this;
+}
 
 RenderPass& RenderPass::BindVertexBuffer(const RenderBuffer* buffer)
 { 
@@ -270,6 +276,10 @@ void Renderer::Submit(const RenderPass& pass)
                 if (buffer.location == VERTEX_BUFFER_LOCATION)
                     throw std::runtime_error("Location 0 is reserved for the vertex buffer");
                 glBindBufferBase(GL_SHADER_STORAGE_BUFFER, buffer.location, buffer.buffer->handle);
+            },
+            [&](const Cmd::BindTexture& tex)
+            {
+                glBindTextureUnit(tex.location, tex.handle);
             },
             [](const Cmd::BindVertexBuffer& buffer)
             {

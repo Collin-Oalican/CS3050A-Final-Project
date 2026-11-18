@@ -69,6 +69,12 @@ namespace Cmd
         const RenderBuffer* buffer;
     };
 
+    struct BindTexture
+    {
+        uint32_t location;
+        uint32_t handle;
+    };
+
     struct BindVertexBuffer
     { 
         const RenderBuffer* buffer;
@@ -108,6 +114,7 @@ namespace Cmd
 using RenderCmd = std::variant<
     Cmd::BindPipeline,
     Cmd::BindStorageBuffer,
+    Cmd::BindTexture,
     Cmd::BindVertexBuffer,
     Cmd::Clear,
     Cmd::PushConstant,
@@ -122,6 +129,7 @@ struct RenderPass
     ~RenderPass() = default;
     RenderPass& BindPipeline(const RenderPipeline* pipeline);
     RenderPass& BindStorageBuffer(uint32_t location, const RenderBuffer* buffer);
+    RenderPass& BindTexture(uint32_t location, uint32_t handle);
     RenderPass& BindVertexBuffer(const RenderBuffer* buffer);
     RenderPass& Clear();
     RenderPass& Draw(uint32_t count, size_t instanceCount, uint32_t firstVertex, uint32_t firstInstance);

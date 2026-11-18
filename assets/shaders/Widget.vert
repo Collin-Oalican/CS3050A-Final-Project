@@ -1,7 +1,5 @@
 #version 460 core
 
-#extension GL_ARB_bindless_texture : require
-
 #define WIDGET_TYPE_QUAD 0
 #define WIDGET_TYPE_HEX 1
 #define WIDGET_TYPE_TEXT 2
@@ -25,7 +23,6 @@ struct Instance
     vec4 color;
     float cornerRounding;
     uint widgetType;
-    sampler2D textureHandle;
 };
 
 layout (std430, binding = 0) readonly buffer VertexAttributes
@@ -60,7 +57,6 @@ void main()
 
         uv = vec2(vertex.uv[0], vertex.uv[1]);
 
-        // TODO: fix the positioning?! it's not centered
         vec2 pixelPos = vec2(pos.x, -pos.y) + vec2(curInstance.position);
         gl_Position = projection * vec4(pixelPos, 0.0, 1.0);
     }

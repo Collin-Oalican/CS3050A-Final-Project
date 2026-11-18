@@ -70,7 +70,6 @@ public:
         glm::vec4 color;
         float cornerRounding;
         Type widgetType;
-        uint64_t textureHandle = 0;
         // ...
     };
 
