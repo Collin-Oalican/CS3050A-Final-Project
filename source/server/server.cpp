@@ -720,7 +720,9 @@ bool Server::buildDevelopmentCard(PlayerState& player) {
 	player.removeResource(Tile::Resource::GRAIN, 1	);
 	player.removeResource(Tile::Resource::WOOL, 1	);
 
-	//TODO: draw development card still has to be done
+	Card drawnCard = deck.drawCard();
+	player.addDevCard(drawnCard);
+
 
 	return true;
 }
