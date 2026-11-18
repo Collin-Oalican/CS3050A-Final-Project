@@ -5,6 +5,7 @@
 #include <glm/glm.hpp>
 #include <SDL3/SDL.h>
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -34,6 +35,8 @@ public:
         BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT
     };
 
+    using Callback = std::function<void(Widget&)>;
+
     // Not all widgets will implement every parameter, the first four are required
     struct CreateInfo
     {
@@ -44,6 +47,10 @@ public:
         glm::ivec2 size;                     // bounding box size in pixels
         glm::vec4 bgColor{};                 // 
         float cornerRounding = 0.0f;         // 
+        Callback hoverEnteredCb = nullptr;
+        Callback hoverExitedCb = nullptr;
+        Callback focusGainedCb = nullptr;
+        Callback focusLostCb = nullptr;
     };
 
     enum class Type : uint32_t // this must be 4 bytes
@@ -85,6 +92,12 @@ public:
     // is a point inside this widget, should be implemented depending on it's shape
     virtual bool IsInside(const glm::ivec2& pos) const = 0;
 
+    virtual void HoverEntered() final;
+    virtual void HoverExited() final;
+
+    virtual void FocusedGained() final;
+    virtual void FocusLost() final;
+
     std::weak_ptr<Widget> parent;
     std::vector<std::shared_ptr<Widget>> children;
 
@@ -98,6 +111,11 @@ protected:
     LayoutOrigin pivot;
     glm::ivec2 position;
     glm::ivec2 size;
+
+    Callback hoverEnteredCb = nullptr;
+    Callback hoverExitedCb = nullptr;
+    Callback focusGainedCb = nullptr;
+    Callback focusLostCb = nullptr;
 
     Widget(const CreateInfo& info);
 };

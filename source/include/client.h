@@ -22,6 +22,15 @@
 #endif
 #include <memory>
 
+namespace UiColors 
+{
+    inline const glm::vec4 mainMenuBgColor = { 170.0 / 255.0, 32.0 / 255.0, 35.0 / 255.0, 1.0 };
+    inline const glm::vec4 mainMenuButtonColor = { 107.0 / 255.0, 109.0 / 255.0, 118.0 / 255.0, 1.0 };
+    inline const glm::vec4 mainMenuBannerColor = { 253.0 / 255.0, 226.0 / 255.0, 108.0 / 255.0, 1.0 };
+
+    inline const glm::vec4 inGameBgColor = { 29.0 / 255.0, 112.0 / 255.0, 162.0 / 255.0, 1.0 };
+}
+
 class Client
 {
 	public:

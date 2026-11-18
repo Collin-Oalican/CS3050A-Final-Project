@@ -12,8 +12,18 @@ TextBox::~TextBox()
     TTF_DestroyText(text);
 }
 
+bool TextBox::HandleEvent(const SDL_Event& event)
+{ 
+    if (!pressFunction)
+        if (auto p = parent.lock())
+            return p->HandleEvent(event);
+
+    return Button::HandleEvent(event);
+}
+
 Widget::RenderInstanceParams TextBox::RenderParams()
 {
+    TTF_GetTextSize(text, &size.x, &size.y);
     RenderInstanceParams params {
         .position = GetAbsolutePosition(),
         .size = this->size,
@@ -82,8 +92,13 @@ void TextBox::SetFontSize(float newSize)
     fontSize = newSize;
 }
 
+void TextBox::SetPressFunction(PressFunction fn)
+{
+    pressFunction = fn;
+}
+
 TextBox::TextBox(const CreateInfo& info)
-    : Pane(info)
+    : Button(info, nullptr)
 {
     text = TTF_CreateText(renderer->textEngine, renderer->font, textString.c_str(), textString.length());
 }

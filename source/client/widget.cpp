@@ -1,7 +1,8 @@
 #include "widget.h"
 
 Widget::Widget(const CreateInfo& info)
-    : name(info.name), anchor(info.anchor), pivot(info.pivot), position(info.position), size(info.size)
+    : name(info.name), anchor(info.anchor), pivot(info.pivot), position(info.position), size(info.size),
+    hoverEnteredCb(info.hoverEnteredCb), hoverExitedCb(info.hoverExitedCb), focusGainedCb(info.focusGainedCb), focusLostCb(info.focusLostCb)
 {
 }
 
@@ -56,4 +57,28 @@ glm::ivec2 Widget::GetAbsolutePosition() const
     }
 
     return absolutePos;
+}
+
+void Widget::HoverEntered()
+{
+    if (hoverEnteredCb)
+        hoverEnteredCb(*this);
+}
+
+void Widget::HoverExited()
+{
+    if (hoverExitedCb)
+        hoverExitedCb(*this);
+}
+
+void Widget::FocusedGained()
+{
+    if (focusGainedCb)
+        focusGainedCb(*this);
+}
+
+void Widget::FocusLost()
+{
+    if (focusLostCb)
+        focusLostCb(*this);
 }

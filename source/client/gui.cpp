@@ -30,6 +30,7 @@ void Gui::HandleEvent(const SDL_Event& event)
                 if (widget->IsInside(screenCoordinates))
                 {
                     foundAnything = true;
+                    widget->HoverEntered();
                     widget->hovered = true;
                     hoveredWidget = widget->weak_from_this();
                     return true;
@@ -44,6 +45,7 @@ void Gui::HandleEvent(const SDL_Event& event)
             if (lastHovered && lastHovered != hoveredWidget.lock().get())
             {
                 lastHovered->hovered = false;
+                lastHovered->HoverExited();
             }
 
             break;
@@ -59,6 +61,7 @@ void Gui::HandleEvent(const SDL_Event& event)
                 if (widget->IsInside(screenCoordinates))
                 {
                     foundAnything = true;
+                    widget->FocusedGained();
                     widget->focused = true;
                     focusedWidget = widget->weak_from_this();
                     return true;
@@ -72,6 +75,7 @@ void Gui::HandleEvent(const SDL_Event& event)
 			if (lastFocused && lastFocused != focusedWidget.lock().get())
 			{
 				lastFocused->focused = false;
+                lastFocused->FocusLost();
 			}
 
             break;
@@ -90,6 +94,7 @@ void Gui::HandleEvent(const SDL_Event& event)
 
     // handle focused events here (clicking, keyboard input, etc)
     if (auto fw = focusedWidget.lock())
+    {
         switch (event.type)
         {
 			case SDL_EVENT_MOUSE_BUTTON_DOWN:
@@ -98,6 +103,7 @@ void Gui::HandleEvent(const SDL_Event& event)
                 break;
             }
         }
+    }
 }
 
 void Gui::Render()

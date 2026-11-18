@@ -35,10 +35,7 @@ Client::Client()
 
 void Client::PrepareScenes()
 {
-    // todo: put this somewhere
-    const glm::vec4 mainMenuBgColor = { 170.0 / 255.0, 32.0 / 255.0, 35.0 / 255.0, 1.0 };
-    const glm::vec4 mainMenuButtonColor = { 107.0 / 255.0, 109.0 / 255.0, 118.0 / 255.0, 1.0 };
-    const glm::vec4 mainMenuBannerColor = { 253.0 / 255.0, 226.0 / 255.0, 108.0 / 255.0, 1.0 };
+    using namespace UiColors;
 
 	Widget::CreateInfo rootPaneInfo {
 		.name = "main-menu-root",
@@ -51,24 +48,12 @@ void Client::PrepareScenes()
 	};
 	sceneMainMenu = Pane::Create(rootPaneInfo);
 
-	Widget::CreateInfo titleBannerLayoutTestInfo {
-		.name = "main-menu-title-layout-test",
-		.anchor = Widget::LayoutOrigin::TOP_CENTER,
-		.pivot = Widget::LayoutOrigin::TOP_CENTER,
-		.position{ 0, 50 },
-		.size{ 150, 72 },
-		.bgColor{ 1.0, 1.0, 1.0, 0.1 },
-		.cornerRounding = 0.0f
-	};
-    auto titleBannerLayoutTest = Pane::Create(titleBannerLayoutTestInfo);
-    sceneMainMenu->AddChild(titleBannerLayoutTest);
-
 	Widget::CreateInfo titleBannerInfo {
 		.name = "main-menu-title-banner",
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
 		.position{ 0, 50 },
-		.size{ 150, 72 },
+		.size{},
 		.bgColor = mainMenuBannerColor,
 		.cornerRounding = 0.0f
 	};
@@ -77,36 +62,69 @@ void Client::PrepareScenes()
     titleBanner->SetText("Catan");
     titleBanner->SetFontSize(72);
 
+    auto flashOnHover = [](Widget& w) {
+        Pane& self = static_cast<Pane&>(w);
+        self.SetColor(glm::vec4{1.0});
+    };
 
-	Widget::CreateInfo exitButtonInfo {
-		.name = "main-menu-exit-button",
-		.anchor = Widget::LayoutOrigin::BOTTOM_CENTER,
-		.pivot = Widget::LayoutOrigin::BOTTOM_CENTER,
-		.position{ 0, -50 },
-		.size{ 150, 75 },
+    auto disableFlash = [=](Widget& w) {
+        Pane& self = static_cast<Pane&>(w);
+        self.SetColor(mainMenuButtonColor);
+    };
+
+	Widget::CreateInfo connectButtonInfo {
+		.name = "main-menu-connect-button",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 200 },
+		.size{},
 		.bgColor = mainMenuButtonColor,
-		.cornerRounding = 0.1f
+		.cornerRounding = 0.0f,
+        .hoverEnteredCb = flashOnHover,
+        .hoverExitedCb = disableFlash
 	};
-    auto exitButton = Button::Create(exitButtonInfo, [this](Button&) {
+    auto connectButton = TextBox::Create(connectButtonInfo);
+    sceneMainMenu->AddChild(connectButton);
+    connectButton->SetText("Connect");
+    connectButton->SetFontSize(36);
+
+	Widget::CreateInfo hostButtonInfo {
+		.name = "main-menu-host-button",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 250 },
+		.size{},
+		.bgColor = mainMenuButtonColor,
+		.cornerRounding = 0.0f,
+        .hoverEnteredCb = flashOnHover,
+        .hoverExitedCb = disableFlash
+	};
+    auto hostButton = TextBox::Create(hostButtonInfo);
+    sceneMainMenu->AddChild(hostButton);
+    hostButton->SetText("Host");
+    hostButton->SetFontSize(36);
+
+	auto exitFn = [this](Button&) {
         std::cout << "exit\n";
         Stop();
-    });
-    sceneMainMenu->AddChild(exitButton);
+    };
 
-	Widget::CreateInfo exitButtonTextInfo {
-		.name = "main-menu-exit-button-text",
-		.anchor = Widget::LayoutOrigin::CENTER,
-		.pivot = Widget::LayoutOrigin::CENTER,
-		.position{ 0, 0 },
-		.size{ 150, 75 },
-		.bgColor{1.0},
-		.cornerRounding = 0.0f
+	Widget::CreateInfo exitButtonTextInfo{
+		.name = "main-menu-exit-button",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 350 },
+		.size{},
+		.bgColor = mainMenuButtonColor,
+		.cornerRounding = 0.0f,
+        .hoverEnteredCb = flashOnHover,
+        .hoverExitedCb = disableFlash
 	};
-    auto exitButtonText = TextBox::Create(exitButtonTextInfo);
-    exitButton->AddChild(exitButtonText);
-    exitButtonText->SetText("Exit");
-    exitButtonText->SetFontSize(48);
-
+    auto exitButton= TextBox::Create(exitButtonTextInfo);
+    sceneMainMenu->AddChild(exitButton);
+    exitButton->SetText("Exit");
+    exitButton->SetFontSize(36);
+	exitButton->SetPressFunction(exitFn);
 }
 
 Client::~Client()
@@ -549,7 +567,7 @@ int Client::MainLoop()
 		// }
 	}
 	// TODO: signal this to stop, std::jthread probably
-	inputThread.join();
+	// inputThread.join();
 	return 0;
 }
 
@@ -611,8 +629,6 @@ void Client::Render(uint64_t& t0, uint64_t& perfFreq)
 	gui->Render();
 
 	renderer->EndFrame();
-
-	SDL_GL_SwapWindow(window);
 }
 
 std::string Client::ToString() const

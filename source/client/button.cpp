@@ -45,24 +45,12 @@ void Button::Update(float dt)
     (void)dt;
 }
 
-bool Button::IsInside(const glm::ivec2& pos) const
-{
-    auto absPos = GetAbsolutePosition();
-    return (pos.x >= absPos.x && pos.x <= absPos.x + size.x) &&
-           (pos.y >= absPos.y && pos.y <= absPos.y + size.y);
-}
-
 void Button::Press()
 {
     pressFunction(*this);
 }
 
-void Button::SetColor(const glm::vec4& color)
-{
-    bgColor = color;
-}
-
 Button::Button(const CreateInfo& info, const PressFunction& fn)
-    : Widget(info), bgColor(info.bgColor), cornerRounding(info.cornerRounding), pressFunction(fn)
+    : Pane(info), pressFunction(fn)
 {
 }

@@ -19,8 +19,8 @@
 #include <Windows.h>
 extern "C"
 {
-    _declspec(dllexport) DWORD NvOptimusEnablement = 0x00000001;
-    _declspec(dllexport) DWORD AmdPowerXpressRequestHighPerformance = 0x00000001;
+    __declspec(dllexport) DWORD NvOptimusEnablement = 0x00000001;
+    __declspec(dllexport) DWORD AmdPowerXpressRequestHighPerformance = 0x00000001;
 }
 #endif
 
@@ -235,6 +235,7 @@ void Renderer::BeginFrame()
 
 void Renderer::EndFrame()
 {
+	SDL_GL_SwapWindow(window);
 }
 
 // maybe this can go somewhere else if we use std::variant elsewhere
