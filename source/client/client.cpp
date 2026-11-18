@@ -323,7 +323,7 @@ int Client::handleInput()
 		inputThread.join();
 		if(isRunning)
 		{
-			inputThread = std::thread(asyncReadCin,&inputMut,&input);
+			inputThread = std::jthread(asyncReadCin,&inputMut,&input);
 		}
 	}
 	return 0;
@@ -546,7 +546,8 @@ int Client::MainLoop()
 	std::cout << "Client Main" << std::endl;
 	isRunning = true;
 	
-	inputThread = std::thread(asyncReadCin,&inputMut,&input);
+	inputThread = std::jthread(asyncReadCin,&inputMut,&input);
+    inputThread.detach(); // make it stop at program exit automatically
 
 	uint64_t t0 = SDL_GetPerformanceCounter();
 	uint64_t perfFreq = SDL_GetPerformanceFrequency();

@@ -60,7 +60,7 @@ class Client
 		bool localServer;
 		int hostPort;
 		std::thread* serverThread;
-		std::thread inputThread;
+		std::jthread inputThread;
 		std::mutex inputMut;
 		std::string input;
 		Socket* localSocket;
