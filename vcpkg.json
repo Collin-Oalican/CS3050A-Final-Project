@@ -5,19 +5,6 @@
       "version>=": "0.1.36",
       "features": [ "gl-api-46", "extensions" ]
     },
-    "glm",
-    {
-      "name": "sdl3",
-      "features": [
-        "alsa",
-        "wayland",
-        "x11"
-      ],
-      "platform": "linux"
-    },
-    {
-      "name": "sdl3",
-      "platform": "!linux"
-    }
+    "glm"
   ]
 }

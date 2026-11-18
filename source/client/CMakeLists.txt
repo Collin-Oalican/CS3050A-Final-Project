@@ -26,7 +26,4 @@ ENDIF()
 target_link_libraries(catan-client PRIVATE glad::glad)
 target_link_libraries(catan-client PRIVATE glm::glm)
 target_link_libraries(catan-client PRIVATE SDL3::SDL3)
-#target_link_libraries(catan-client PRIVATE SDL3_ttf::SDL3_ttf)
-
-#manually link since cmake keeps trying to use something else
-target_link_libraries(catan-client PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../external/SDL_ttf/libSDL3_ttf.so)
+target_link_libraries(catan-client PRIVATE SDL3_ttf::SDL3_ttf)

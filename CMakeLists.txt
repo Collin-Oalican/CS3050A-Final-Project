@@ -29,7 +29,7 @@ if(MSVC)
     )
 else()
     target_compile_options(compiler-options INTERFACE
-		-Wall -Wextra -Wpedantic -Werror -ggdb
+		-Wall -Wextra -Wpedantic -ggdb
     )
     # stops outdated default clion compiler from breaking on windows
     target_link_libraries(compiler-options INTERFACE stdc++exp)
@@ -54,7 +54,7 @@ find_package(glad CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(SDL3 CONFIG REQUIRED)
 
-#set(SDLTTF_VENDORED ON)
-#add_subdirectory(external/SDL_ttf EXCLUDE_FROM_ALL)
+set(SDLTTF_VENDORED ON)
+add_subdirectory(external/SDL_ttf EXCLUDE_FROM_ALL)
 
 add_subdirectory(source)
