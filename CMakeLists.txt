@@ -1,13 +1,22 @@
 cmake_minimum_required(VERSION 4.0)
 
+if(WIN32)
+    set(VCPKG_TARGET_TRIPLET "x64-windows" CACHE STRING "")
+elseif(UNIX)
+    set(VCPKG_TARGET_TRIPLET "x64-linux-dynamic" CACHE STRING "")
+endif()
+
 # TODO: add cool name
-project(final LANGUAGES CXX)
+project(final LANGUAGES C CXX)
 
 # shared compiler settings for client and server applications
 add_library(compiler-options INTERFACE)
 
 target_include_directories(compiler-options INTERFACE 
     ${CMAKE_CURRENT_SOURCE_DIR}/shared
+    ${CMAKE_CURRENT_SOURCE_DIR}/source/include
+	${CMAKE_CURRENT_SOURCE_DIR}/external/SDL_ttf/include
+
 )
 
 target_compile_features(compiler-options INTERFACE cxx_std_23)
@@ -20,7 +29,7 @@ if(MSVC)
     )
 else()
     target_compile_options(compiler-options INTERFACE
-        -Wall -Wextra -Wpedantic -Werror -ggdb
+		-Wall -Wextra -Wpedantic -Werror -ggdb
     )
     # stops outdated default clion compiler from breaking on windows
     target_link_libraries(compiler-options INTERFACE stdc++exp)
@@ -44,6 +53,8 @@ target_compile_definitions(compiler-options INTERFACE ASSET_DIR="${CMAKE_SOURCE_
 find_package(glad CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(SDL3 CONFIG REQUIRED)
-find_package(SDL3_ttf CONFIG REQUIRED)
+
+#set(SDLTTF_VENDORED ON)
+#add_subdirectory(external/SDL_ttf EXCLUDE_FROM_ALL)
 
 add_subdirectory(source)
