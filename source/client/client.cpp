@@ -6,7 +6,6 @@
 #include "renderer.h"
 #include "textBox.h"
 #include <SDL3/SDL_timer.h>
-#include <winsock2.h>
 
 Client::Client()
 {
