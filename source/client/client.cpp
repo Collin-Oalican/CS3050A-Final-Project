@@ -310,8 +310,8 @@ int Client::buildSettlement(Vertex& vertex)
 {
 	//send playerId vertex i,j
 	//each edge is two indexes for the position in the vertex array
-	char buff[19];
-	std::memcpy(buff,"BUILD_SETTLEMENT:   ",19);
+	char buff[20];
+	std::memcpy(buff,"BUILD_SETTLEMENT:   ",20);
 	buff[17] = (uint8_t)playerState.getPlayerId();
 	buff[18] = (uint8_t)vertex.getRow();
 	buff[19] = (uint8_t)vertex.getColumn();
@@ -343,8 +343,8 @@ int Client::buildDevelopmentCard()
 }
 int Client::passTurn()
 {
-	char buff[10];
-	std::memcpy(buff,"TURN_DONE: ",10);
+	char buff[11];
+	std::memcpy(buff,"TURN_DONE: ",11);
 	buff[10] = (uint8_t)playerState.getPlayerId();
 	int ret = server.send(buff,sizeof(buff));
 	return ret;
@@ -397,14 +397,17 @@ int Client::doRoadBuilding(Edge& edge1, Edge& edge2)
 	int ret = server.send(buff,sizeof(buff));
 	return ret;
 }
-/*
 
+int Client::doVictoryCard()
+{
+	//send playerId
+	char buff[14];
+	std::memcpy(buff,"VICTORY_CARD: ",14);
+	buff[13] = (uint8_t)playerState.getPlayerId();
+	int ret = server.send(buff,sizeof(buff));
+	return ret;
+}
 
-		//invention??
-
-		//vp card
-
-*/
 int Client::HandleMessage()
 {
 	//do server parsing
