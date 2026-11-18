@@ -185,6 +185,13 @@ Renderer::Renderer(SDL_Window* window)
     gladLoadGLLoader(reinterpret_cast<GLADloadproc>(SDL_GL_GetProcAddress));
     SDL_Log("Running OpenGL %d.%d\n", GLVersion.major, GLVersion.minor);
 
+    const unsigned char* videoDevice = glGetString(GL_RENDERER);
+
+    SDL_Log("SDL Video Driver: %s", SDL_GetCurrentVideoDriver());
+    if (videoDevice) {
+        SDL_Log("SDL Video Device: %s", videoDevice);
+    }
+
     int windowWidth, windowHeight;
     SDL_GetWindowSizeInPixels(window, &windowWidth, &windowHeight);
     projection = glm::ortho(0.0f, static_cast<float>(windowWidth), static_cast<float>(windowHeight), 0.0f, -1.0f, 1.0f);
