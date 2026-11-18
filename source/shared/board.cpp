@@ -61,7 +61,7 @@ void Board::InitializeEdges()
         const int length = static_cast<int>(vertices[vertexRow].size());
 
         for (int col = 0; col < length - 1; ++col) {
-            edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow, col + 1));
+            edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow, col + 1),edgeRow,edges[edgeRow].size());
         }
     }
     //fixed edge initialization 
@@ -72,20 +72,20 @@ void Board::InitializeEdges()
         if (vertexRow < 2) {
             for (int col = 0; col < upperLength; col += 2)
             {
-                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col + 1));
+                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col + 1),edgeRow,edges[edgeRow].size());
             }
         }
         // connect matching even columns in the middle 
         else if (vertexRow == 2) {
             for (int col = 0; col < upperLength; col += 2)
             {
-                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col));
+                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col),edgeRow,edges[edgeRow].size());
             }
         }
         //when it narrows, upper columns 1,3,5 connect to lower 0,2,4
         else {
             for (int col = 1; col < upperLength; col +=2) {
-                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col - 1));
+                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col - 1),edgeRow,edges[edgeRow].size());
             }
         }
     }
