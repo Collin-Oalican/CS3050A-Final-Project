@@ -2,6 +2,7 @@
 
 #include "button.h"
 #include "gui.h"
+#include "hexWidget.h"
 #include "pane.h"
 #include "renderer.h"
 #include "textBox.h"
@@ -143,12 +144,11 @@ void Client::PrepareScenes()
 		.anchor = Widget::LayoutOrigin::CENTER,
 		.pivot = Widget::LayoutOrigin::CENTER,
 		.position{ 0, 0 },
-		.size{},
-		.bgColor = mainMenuButtonColor,
+		.size{ 100, 100 },
+		.bgColor = {1.0, 1.0, 1.0, 1.0},
 		.cornerRounding = 0.0f
 	};
-    auto test = TextBox::Create(todoInfo, "Add cool game board here");
-    test->SetFontSize(72);
+    auto test = HexWidget::Create(todoInfo);
     sceneInGame->AddChild(test);
 }
 

@@ -46,7 +46,8 @@ void Button::Update(float dt)
 
 void Button::Press()
 {
-    pressFunction(*this);
+    if (pressFunction)
+        pressFunction(*this);
 }
 
 Button::Button(const CreateInfo& info, const PressFunction& fn)

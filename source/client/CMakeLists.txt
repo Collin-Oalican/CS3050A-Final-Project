@@ -8,6 +8,7 @@ target_sources(catan-client PRIVATE
     button.cpp
     client.cpp
     gui.cpp
+    hexWidget.cpp
     main.cpp
     pane.cpp
     renderer.cpp
@@ -20,7 +21,7 @@ target_link_libraries(catan-client PRIVATE catan-shared-lib)
 target_link_libraries(catan-client PRIVATE catan-server-lib) # integrated server
 IF (WIN32)
 	add_definitions(-DWIN32_LEAN_AND_MEAN)
-	target_link_libraries(catan-client PRIVATE wsock32 ws2_32 )
+	target_link_libraries(catan-client PRIVATE wsock32 ws2_32)
 ENDIF()
 
 target_link_libraries(catan-client PRIVATE glad::glad)

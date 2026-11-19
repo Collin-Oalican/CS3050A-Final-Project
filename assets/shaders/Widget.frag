@@ -25,6 +25,9 @@ layout (location = 1) flat in uint instanceId;
 
 layout (location = 0) out vec4 fragColor;
 
+// SDF Functions:
+// https://iquilezles.org/articles/distfunctions2d/
+
 // https://www.shadertoy.com/view/4llXD7
 float sdRoundedBox( in vec2 p, in vec2 b, in vec4 r )
 {
@@ -34,15 +37,44 @@ float sdRoundedBox( in vec2 p, in vec2 b, in vec4 r )
     return min(max(q.x,q.y),0.0) + length(max(q,0.0)) - r.x;
 }
 
+float sdHexagon( in vec2 p, in float r )
+{
+    const vec3 k = vec3(-0.866025404,0.5,0.577350269);
+    p = abs(p.yx); // p.xy swapped around to make a pointy top hexagon instead of flat top
+    p -= 2.0*min(dot(k.xy,p),0.0)*k.xy;
+    p -= vec2(clamp(p.x, -k.z*r, k.z*r), r);
+    return length(p)*sign(p.y);
+}
+
 vec4 drawQuad(vec2 uv, Instance instance)
 {
     float d = sdRoundedBox(vec2(uv - 0.5), vec2(0.5), vec4(instance.cornerRounding));
 
     // anti aliasing for sdf edges
-    float w = fwidth(d);
+    float w = 0.5 * fwidth(d);
     float a = smoothstep(-w, w, d);
 
     return vec4(instance.color.rgb, instance.color.a - a);
+}
+
+vec4 drawHex(vec2 uv, Instance instance)
+{
+    float outerRadius = 0.5; // just half of the unit quad
+    float innerRadius = sqrt(3.0) * outerRadius / 2.0; // maps hex to a quad
+    float d = sdHexagon(vec2(uv - 0.5), innerRadius);
+
+    // TODO: make these instance data or something
+    vec4 borderColor = vec4(vec3(0.0), 1.0);
+    float borderWidth = 0.04;
+
+    float w = 0.5 * fwidth(d);
+    float fillMask = 1.0 - smoothstep(-w, w, d);
+    float borderMask = 1.0 - smoothstep(-w, w, d + borderWidth);
+
+    vec4 col = mix(borderColor, instance.color, borderMask);
+    col.a *= fillMask;
+
+    return col;
 }
 
 vec4 drawText(vec2 uv, Instance instance)
@@ -64,6 +96,7 @@ void main()
         }
         case WIDGET_TYPE_HEX:
         {
+            fragColor = drawHex(uv, curInstance);
             break;
         }
         case WIDGET_TYPE_TEXT:
