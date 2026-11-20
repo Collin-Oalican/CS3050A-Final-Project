@@ -199,6 +199,26 @@ int Server::HandleMessage(int playerId)
 		// actions will go here
 		// TODO: invention card
 		// TODO: vp card
+		else if(std::memcmp("VICTORY_CARD:",&buff[used],13) == 0 && read-used >= (int)(13+sizeof(uint8_t)))
+		{
+			
+			uint8_t id = buff[13];
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			{
+				log<<players[playerId].getPlayerName()<<" played vp card"<<std::endl;
+				
+				int ret = doVictoryCard(players[playerId]);
+				if(ret!=0)
+				{
+					//send fail message if the move doesn't work
+					log<<"Failed: Victory card: "<<std::endl;
+					
+				}
+				//send sync
+				sync = true;
+			}
+			used += 13+sizeof(uint8_t);
+		}
 		// TODO: trade
 		else if(std::memcmp("PLAY_KNIGHT:",&buff[used],12) == 0 && read-used >= (int)(12+3*sizeof(uint8_t)))
 		{
@@ -635,8 +655,10 @@ bool Server::doMonopoly(PlayerState& player, Tile::Resource resource) {
 }
 
 
-//TODO: invention card
-//TODO: vp card
+bool Server::doVictoryCard(PlayerState& player){
+	player.addVictoryPoints(1);
+	return true;
+}
 
 int doTrade();
 
@@ -720,7 +742,9 @@ bool Server::buildDevelopmentCard(PlayerState& player) {
 	player.removeResource(Tile::Resource::GRAIN, 1	);
 	player.removeResource(Tile::Resource::WOOL, 1	);
 
-	//TODO: draw development card still has to be done
+	Card drawnCard = deck.drawCard();
+	player.addDevCard(drawnCard);
+
 
 	return true;
 }
