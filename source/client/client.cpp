@@ -105,6 +105,7 @@ void Client::PrepareScenes()
     sceneMainMenu->AddChild(hostButton);
     hostButton->SetText("Host");
     hostButton->SetFontSize(36);
+    hostButton->SetPressFunction([this](Button&) { SpawnServer(12874); std::this_thread::sleep_for(std::chrono::milliseconds(100)); ConnectToServer("127.0.0.1", std::to_string(hostPort).c_str()); gui->root = sceneInGame; return true; } );
 
 	auto exitFn = [this](Button&) {
         std::cout << "exit\n";
@@ -191,9 +192,10 @@ int StartServer(SOCKET adminSock, int port)
 	return 0;
 }
 
-int Client::SpawnServer()
+int Client::SpawnServer(int _hostPort)
 {
 	localServer = true;
+	hostPort = _hostPort;
 	std::cout << "Spawning Server" << std::endl;
 
 	localSocket = new Socket();
@@ -287,8 +289,7 @@ int Client::init()
 }
 int Client::init(int _hostPort)
 {
-	hostPort = _hostPort;
-	SpawnServer();
+	SpawnServer(_hostPort);
 	return init();
 }
 

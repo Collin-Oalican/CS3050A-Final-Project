@@ -51,7 +51,7 @@ class Client
 		friend std::ostream & operator<<(std::ostream & _stream, const Client &client);
 
 	private:
-		int SpawnServer();
+		int SpawnServer(int port);
 		PlayerState playerState = PlayerState(0);
 		Board board; // local copy
 		Socket server;
