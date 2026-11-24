@@ -59,6 +59,7 @@ class Client
 		bool isRunning;
 		bool localServer;
 		int hostPort;
+		std::string ip;
 		std::thread* serverThread;
 		std::jthread inputThread;
 		std::mutex inputMut;

@@ -37,6 +37,8 @@ public:
     virtual void SetUpInput(SDL_Window* window, std::string defaultText);
     virtual void SetOnReturn(std::function<void(std::string)> fn);
 
+	std::string getContent();
+
 protected:
     friend class Renderer;
     static inline Renderer* renderer = nullptr; // renderer should exist at this point lol

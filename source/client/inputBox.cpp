@@ -152,6 +152,11 @@ void InputBox::FocusLost()
 	}
 }
 
+std::string InputBox::getContent()
+{
+	return inputString;
+}
+
 void InputBox::SetUpInput(SDL_Window* _window, std::string defaultText)
 {
 	textString = defaultText;

@@ -13,6 +13,7 @@ Client::Client()
 {
 	playerState = PlayerState(0);
 	server = Socket();
+	ip = "";
 	localServer = false;
 	localSocket = nullptr;
 	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS))
@@ -74,11 +75,23 @@ void Client::PrepareScenes()
         self.SetColor(mainMenuButtonColor);
     };
 
-	Widget::CreateInfo connectButtonInfo {
-		.name = "main-menu-connect-button",
+	Widget::CreateInfo connectWidgetInfo {
+		.name = "main-menu-connect-widget",
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
 		.position{ 0, 200 },
+		.size{400,50},
+		.bgColor = glm::vec4(0,0,0,0),
+		.cornerRounding = 0.0f,
+	};
+    auto connectWidget = Pane::Create(connectWidgetInfo);
+    sceneMainMenu->AddChild(connectWidget);
+
+	Widget::CreateInfo connectButtonInfo {
+		.name = "main-menu-connect-button",
+		.anchor = Widget::LayoutOrigin::MIDDLE_RIGHT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_RIGHT,
+		.position{ 0, 0 },
 		.size{},
 		.bgColor = mainMenuButtonColor,
 		.cornerRounding = 0.0f,
@@ -86,16 +99,88 @@ void Client::PrepareScenes()
         .hoverExitedCb = disableFlash
 	};
     auto connectButton = TextBox::Create(connectButtonInfo);
-    sceneMainMenu->AddChild(connectButton);
+    connectWidget->AddChild(connectButton);
     connectButton->SetText("Connect");
-    connectButton->SetFontSize(36);
-    connectButton->SetPressFunction([this](Button&) { gui->root = sceneInGame; return true; } );
+    connectButton->SetFontSize(24);
+    connectButton->SetPressFunction([this](Button&) { 
+			std::cout<<"connect:"<<ip<<":"<<hostPort<<std::endl;
+			int ret = ConnectToServer(ip.c_str(), std::to_string(hostPort).c_str());
+			if(ret != 0)
+				return false;
+			gui->root = sceneInGame; return true; } );
+	//this should take an int input
+	Widget::CreateInfo connectPortInfo {
+		.name = "main-menu-connect-Port-input",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{0, 0 },
+		.size{100,50},
+		.bgColor = mainMenuButtonColor,
+		.cornerRounding = 0.0f,
+        .hoverEnteredCb = flashOnHover,
+        .hoverExitedCb = disableFlash,
+	};
+	Widget::CreateInfo connectIPInfo {
+		.name = "main-menu-connect-IP-input",
+		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.position{0, 0 },
+		.size{100,50},
+		.bgColor = mainMenuButtonColor,
+		.cornerRounding = 0.0f,
+        .hoverEnteredCb = flashOnHover,
+        .hoverExitedCb = disableFlash
+	};
+    auto connectPortInput = InputBox::Create(connectPortInfo);
+    connectWidget->AddChild(connectPortInput);
+    connectPortInput->SetUpInput(window,"PORT");
+    connectPortInput->SetFontSize(24);
+    connectPortInput->SetOnReturn([this](std::string input) { 
+			std::cout<<input<<std::endl; 
+			try
+			{
+				hostPort = std::stoi(input);
+			}
+			catch (std::invalid_argument const& ex)
+			{
+				std::cout <<"invalid argument:"<<ex.what()<<std::endl;
+				hostPort = -1;
+			}
+			catch (std::out_of_range const& ex)
+			{
+				std::cout <<"out of range:"<<ex.what()<<std::endl;
+				hostPort = -1;
+			}
+			return true; } );
 
-	Widget::CreateInfo hostButtonInfo {
-		.name = "main-menu-host-button",
+    auto connectIPInput = InputBox::Create(connectIPInfo);
+    connectWidget->AddChild(connectIPInput);
+    connectIPInput->SetUpInput(window,"IP");
+    connectIPInput->SetFontSize(24);
+    connectIPInput->SetOnReturn([this](std::string input) { 
+			std::cout<<input<<std::endl; 
+			ip = input;
+			return true; } );
+
+	//============================================
+	Widget::CreateInfo hostWidgetInfo {
+		.name = "main-menu-host-widget",
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
 		.position{ 0, 250 },
+		.size{200,50},
+		.bgColor = glm::vec4(0,0,0,0),
+		.cornerRounding = 0.0f,
+	};
+
+    auto hostWidget = Pane::Create(hostWidgetInfo);
+    sceneMainMenu->AddChild(hostWidget);
+
+	Widget::CreateInfo hostButtonInfo {
+		.name = "main-menu-host-button",
+		.anchor = Widget::LayoutOrigin::MIDDLE_RIGHT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_RIGHT,
+		.position{ 0, 0 },
 		.size{},
 		.bgColor = mainMenuButtonColor,
 		.cornerRounding = 0.0f,
@@ -103,7 +188,7 @@ void Client::PrepareScenes()
         .hoverExitedCb = disableFlash
 	};
     auto hostButton = TextBox::Create(hostButtonInfo);
-    sceneMainMenu->AddChild(hostButton);
+    hostWidget->AddChild(hostButton);
     hostButton->SetText("Host");
     hostButton->SetFontSize(36);
     hostButton->SetPressFunction([this](Button&) { 
@@ -123,17 +208,17 @@ void Client::PrepareScenes()
 	//this should take an int input
 	Widget::CreateInfo hostPortInfo {
 		.name = "main-menu-host-Port-input",
-		.anchor = Widget::LayoutOrigin::TOP_CENTER,
-		.pivot = Widget::LayoutOrigin::TOP_CENTER,
-		.position{ 100, 250 },
-		.size{},
+		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.position{0, 0 },
+		.size{100,50},
 		.bgColor = mainMenuButtonColor,
 		.cornerRounding = 0.0f,
         .hoverEnteredCb = flashOnHover,
         .hoverExitedCb = disableFlash,
 	};
     auto hostPortInput = InputBox::Create(hostPortInfo);
-    sceneMainMenu->AddChild(hostPortInput);
+    hostWidget->AddChild(hostPortInput);
     hostPortInput->SetUpInput(window,"PORT");
     hostPortInput->SetFontSize(36);
     hostPortInput->SetOnReturn([this](std::string input) { 
