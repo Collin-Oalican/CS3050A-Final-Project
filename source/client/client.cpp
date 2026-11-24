@@ -6,6 +6,7 @@
 #include "pane.h"
 #include "renderer.h"
 #include "textBox.h"
+#include "inputBox.h"
 #include <SDL3/SDL_timer.h>
 
 Client::Client()
@@ -105,7 +106,54 @@ void Client::PrepareScenes()
     sceneMainMenu->AddChild(hostButton);
     hostButton->SetText("Host");
     hostButton->SetFontSize(36);
-    hostButton->SetPressFunction([this](Button&) { SpawnServer(12874); std::this_thread::sleep_for(std::chrono::milliseconds(100)); ConnectToServer("127.0.0.1", std::to_string(hostPort).c_str()); gui->root = sceneInGame; return true; } );
+    hostButton->SetPressFunction([this](Button&) { 
+			int ret = 1;
+			if(hostPort <= 0)
+				return false;
+			ret = SpawnServer(hostPort); 
+			if(ret != 0)
+				return false;
+			std::this_thread::sleep_for(std::chrono::milliseconds(100));
+			ret = ConnectToServer("127.0.0.1", std::to_string(hostPort).c_str());
+			if(ret != 0)
+				return false;
+			gui->root = sceneInGame; return true; } );
+
+
+	//this should take an int input
+	Widget::CreateInfo hostPortInfo {
+		.name = "main-menu-host-Port-input",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 100, 250 },
+		.size{},
+		.bgColor = mainMenuButtonColor,
+		.cornerRounding = 0.0f,
+        .hoverEnteredCb = flashOnHover,
+        .hoverExitedCb = disableFlash,
+	};
+    auto hostPortInput = InputBox::Create(hostPortInfo);
+    sceneMainMenu->AddChild(hostPortInput);
+    hostPortInput->SetUpInput(window,"PORT");
+    hostPortInput->SetFontSize(36);
+    hostPortInput->SetOnReturn([this](std::string input) { 
+			std::cout<<input<<std::endl; 
+			try
+			{
+				hostPort = std::stoi(input);
+			}
+			catch (std::invalid_argument const& ex)
+			{
+				std::cout <<"invalid argument:"<<ex.what()<<std::endl;
+				hostPort = -1;
+			}
+			catch (std::out_of_range const& ex)
+			{
+				std::cout <<"out of range:"<<ex.what()<<std::endl;
+				hostPort = -1;
+			}
+			return true; } );
+
 
 	auto exitFn = [this](Button&) {
         std::cout << "exit\n";

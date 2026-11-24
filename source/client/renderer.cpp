@@ -1,6 +1,7 @@
 #include "renderer.h"
 
 #include "textBox.h"
+#include "inputBox.h"
 
 #include "SDL3_ttf/SDL_ttf.h"
 
@@ -225,6 +226,7 @@ Renderer::Renderer(SDL_Window* window)
 
     // this is not good
     TextBox::renderer = this;
+    InputBox::renderer = this;
 }
 
 Renderer::~Renderer()
