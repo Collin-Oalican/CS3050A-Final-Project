@@ -46,7 +46,7 @@ public:
         glm::ivec2 position;                 // position relative to anchor
         glm::ivec2 size;                     // bounding box size in pixels
         glm::vec4 bgColor{};                 // 
-        float cornerRounding = 0.0f;         // 
+        float cornerRounding = 0.0f;         //
         Callback hoverEnteredCb = nullptr;
         Callback hoverExitedCb = nullptr;
         Callback focusGainedCb = nullptr;

@@ -32,14 +32,23 @@ Widget::RenderInstanceParams TextBox::RenderParams()
     return params;
 }
 
+TTF_Text* TextBox::CreateTextObject(const std::string& value) const
+{
+    return TTF_CreateText(renderer->textEngine, renderer->GetFont(24), value.c_str(), value.size());
+}
+
 void TextBox::Render(const RenderPipeline* pipeline, RenderBuffer& instanceBuffer)
 {
-    TTF_GLAtlasDrawSequence* sequence = TTF_GetGLTextDrawData(text);
+    RenderText(text, pipeline, instanceBuffer, RenderParams());
+}
+
+void TextBox::RenderText(TTF_Text* textObject, const RenderPipeline* pipeline,
+                         RenderBuffer& instanceBuffer, const RenderInstanceParams& params)
+{
+    TTF_GLAtlasDrawSequence* sequence = TTF_GetGLTextDrawData(textObject);
 
     for (auto* seq = sequence; seq; seq = seq->next)
     {
-        auto params = RenderParams();
-
         uint32_t texHandle = 0;
         if (seq->atlas_texture)
             texHandle = seq->atlas_texture;
@@ -90,5 +99,5 @@ void TextBox::SetPressFunction(PressFunction fn)
 TextBox::TextBox(const CreateInfo& info, const std::string& startingText)
     : Button(info, nullptr), textString(startingText)
 {
-    text = TTF_CreateText(renderer->textEngine, renderer->GetFont(24), textString.c_str(), textString.length());
+    text = CreateTextObject(textString);
 }

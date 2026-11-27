@@ -8,6 +8,7 @@
 #include "../include/server.h"
 #include "../include/socket.h"
 
+#include "textInputField.h"
 #include "widget.h"
 
 #include <SDL3/SDL.h>
@@ -82,6 +83,7 @@ class Client
         };
         std::shared_ptr<Widget> sceneMainMenu;
         std::shared_ptr<Widget> sceneInGame;
+        std::shared_ptr<TextInputField> playerNameField;
 		std::unique_ptr<Gui> gui;
 
         void PrepareScenes();

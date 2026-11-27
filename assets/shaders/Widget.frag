@@ -48,7 +48,10 @@ float sdHexagon( in vec2 p, in float r )
 
 vec4 drawQuad(vec2 uv, Instance instance)
 {
-    float d = sdRoundedBox(vec2(uv - 0.5), vec2(0.5), vec4(instance.cornerRounding));
+    vec2 boxSize = vec2(instance.size);
+    vec2 p = (uv - 0.5) * boxSize;
+    float radius = min(instance.cornerRounding, 0.5) * min(boxSize.x, boxSize.y);
+    float d = sdRoundedBox(p, boxSize * 0.5, vec4(radius));
 
     // anti aliasing for sdf edges
     float w = 0.5 * fwidth(d);

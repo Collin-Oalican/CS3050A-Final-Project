@@ -98,12 +98,25 @@ void Gui::HandleEvent(const SDL_Event& event)
         switch (event.type)
         {
 			case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            case SDL_EVENT_KEY_DOWN:
+            case SDL_EVENT_TEXT_INPUT:
             {
 				fw->HandleEvent(event);
                 break;
             }
         }
     }
+}
+
+void Gui::ClearFocusedWidget()
+{
+    if (auto fw = focusedWidget.lock())
+    {
+        fw->focused = false;
+        fw->FocusLost();
+    }
+
+    focusedWidget.reset();
 }
 
 void Gui::Render()
@@ -143,8 +156,12 @@ void Gui::Render()
     }
 }
 
-void Gui::Update([[maybe_unused]] float dt)
+void Gui::Update(float dt)
 {
+    TraverseTopDown([dt](Widget* widget) {
+        widget->Update(dt);
+        return false;
+    });
 }
 
 std::string Gui::ToString() const

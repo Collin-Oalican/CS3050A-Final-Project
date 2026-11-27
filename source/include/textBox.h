@@ -17,7 +17,7 @@ public:
 
     virtual bool HandleEvent(const SDL_Event& event) override;
     virtual RenderInstanceParams RenderParams() override;
-    void Render(const RenderPipeline* pipeline, RenderBuffer& instanceBuffer);
+    virtual void Render(const RenderPipeline* pipeline, RenderBuffer& instanceBuffer);
     // virtual void Update(float dt) override;
 
     // virtual bool IsInside(const glm::ivec2& pos) const override;
@@ -41,6 +41,10 @@ protected:
     TTF_Text* text;
     std::string textString;
     float fontSize = 24;
+
+    TTF_Text* CreateTextObject(const std::string& value) const;
+    void RenderText(TTF_Text* textObject, const RenderPipeline* pipeline,
+                    RenderBuffer& instanceBuffer, const RenderInstanceParams& params);
 
     // size is not required for text boxes since it's determined automatically
     TextBox(const CreateInfo& info, const std::string& startingText = "");

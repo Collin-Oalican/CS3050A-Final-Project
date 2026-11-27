@@ -20,6 +20,8 @@ public:
     void Render();
     void Update(float dt);
 
+    void ClearFocusedWidget();
+
     std::string ToString() const;
     friend std::ostream & operator<<(std::ostream & _stream, const Gui &gui);
 

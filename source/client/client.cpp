@@ -63,6 +63,46 @@ void Client::PrepareScenes()
     titleBanner->SetText("Catan");
     titleBanner->SetFontSize(72);
 
+    Widget::CreateInfo nameBoxInfo {
+        .name = "main-menu-player-name-background",
+        .anchor = Widget::LayoutOrigin::TOP_CENTER,
+        .pivot = Widget::LayoutOrigin::TOP_CENTER,
+        .position{ 0, 180 },
+        .size{ 240, 40 },
+        .bgColor = { 0.2f, 0.2f, 0.2f, 1.0f },
+        .cornerRounding = 0.1f
+    };
+    auto nameBox = Pane::Create(nameBoxInfo);
+    sceneMainMenu->AddChild(nameBox);
+
+    auto submitName = [this](Widget& w) {
+        auto& f = static_cast<TextInputField&>(w);
+        playerState.setPlayerName(f.GetText());
+    };
+
+    Widget::CreateInfo playerNameInfo {
+        .name = "main-menu-player-name-field",
+        .anchor = Widget::LayoutOrigin::CENTER,
+        .pivot = Widget::LayoutOrigin::CENTER,
+        .position{ 0, 0 },
+        .size{ 220, 32 },
+        .bgColor = { 1.0f, 1.0f, 1.0f, 1.0f },
+        .cornerRounding = 0.0f,
+        .focusLostCb = submitName // just submit the name every time you are done typing or click off
+    };
+    playerNameField = TextInputField::Create(playerNameInfo);
+    playerNameField->SetFontSize(20);
+    playerNameField->SetMaxLength(64);
+    playerNameField->SetPlaceholder("Username");
+    playerNameField->SetOnSubmit([this](TextInputField&) {
+        gui->ClearFocusedWidget();
+    });
+    playerNameField->SetOnBlur([this]() {
+        if (gui)
+            gui->ClearFocusedWidget();
+    });
+    nameBox->AddChild(playerNameField);
+
     auto flashOnHover = [](Widget& w) {
         Pane& self = static_cast<Pane&>(w);
         self.SetColor(glm::vec4{1.0});
@@ -77,7 +117,7 @@ void Client::PrepareScenes()
 		.name = "main-menu-connect-button",
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
-		.position{ 0, 200 },
+		.position{ 0, 250 },
 		.size{},
 		.bgColor = mainMenuButtonColor,
 		.cornerRounding = 0.0f,
@@ -88,13 +128,16 @@ void Client::PrepareScenes()
     sceneMainMenu->AddChild(connectButton);
     connectButton->SetText("Connect");
     connectButton->SetFontSize(36);
-    connectButton->SetPressFunction([this](Button&) { gui->root = sceneInGame; return true; } );
+    connectButton->SetPressFunction([this](Button&) {
+        playerState.setPlayerName(playerNameField->GetText());
+        gui->root = sceneInGame;
+    });
 
 	Widget::CreateInfo hostButtonInfo {
 		.name = "main-menu-host-button",
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
-		.position{ 0, 250 },
+		.position{ 0, 300 },
 		.size{},
 		.bgColor = mainMenuButtonColor,
 		.cornerRounding = 0.0f,
@@ -115,7 +158,7 @@ void Client::PrepareScenes()
 		.name = "main-menu-exit-button",
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
-		.position{ 0, 350 },
+		.position{ 0, 400 },
 		.size{},
 		.bgColor = mainMenuButtonColor,
 		.cornerRounding = 0.0f,
@@ -281,7 +324,12 @@ int asyncReadCin(std::mutex* mut, std::string* output)
 
 int Client::init()
 {
-	playerState.setPlayerName("test Client");
+	// Keep stdin-driven connections working while letting the GUI field
+	// override the name as soon as the user edits/submits it.
+	if (playerNameField)
+		playerState.setPlayerName(playerNameField->GetText());
+	else
+		playerState.setPlayerName("test Client");
 
 	return 0;
 }
