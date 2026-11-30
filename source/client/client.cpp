@@ -2,7 +2,7 @@
 
 #include "button.h"
 #include "gui.h"
-#include "hexWidget.h"
+#include "hexBoard.h"
 #include "pane.h"
 #include "renderer.h"
 #include "textBox.h"
@@ -235,17 +235,39 @@ void Client::PrepareScenes()
 	};
 	sceneInGame = Pane::Create(inGameRootInfo);
 
-	Widget::CreateInfo todoInfo {
-		.name = "todo",
+	Widget::CreateInfo boardInfo {
+		.name = "in-game-board",
 		.anchor = Widget::LayoutOrigin::CENTER,
 		.pivot = Widget::LayoutOrigin::CENTER,
 		.position{ 0, 0 },
-		.size{ 100, 100 },
-		.bgColor = {1.0, 1.0, 1.0, 1.0},
+		.size{},
+		.bgColor = inGameBgColor,
 		.cornerRounding = 0.0f
 	};
-    auto test = HexWidget::Create(todoInfo);
-    sceneInGame->AddChild(test);
+    boardWidget = HexBoard::Create(boardInfo, &board, 80, UiColors::boardTileColor);
+    sceneInGame->AddChild(boardWidget);
+
+    boardWidget->SetPressCallback([this](HexBoard&, const HexBoardHit& hit) {
+        switch (hit.kind)
+        {
+            case HexHitKind::Vertex:
+                if (hit.vertexObject)
+                    std::cout << "vertex pressed: " << hit.vertexObject->getRow() << ","
+                              << hit.vertexObject->getColumn() << '\n';
+                break;
+            case HexHitKind::Edge:
+                if (hit.edgeObject)
+                    std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
+                              << hit.edgeObject->getColumn() << '\n';
+                break;
+            case HexHitKind::Tile:
+                if (hit.tile)
+                    std::cout << "tile pressed: " << hit.tile->getIndex() << '\n';
+                break;
+            default:
+                break;
+        }
+    });
 }
 
 Client::~Client()

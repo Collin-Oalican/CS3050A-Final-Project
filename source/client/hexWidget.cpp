@@ -12,6 +12,12 @@ Widget::RenderInstanceParams HexWidget::RenderParams()
     return params;
 }
 
+bool HexWidget::IsInside(const glm::ivec2& pos) const
+{
+    (void)pos;
+    return false;
+}
+
 HexWidget::HexWidget(const CreateInfo& info)
     : Button(info, nullptr)
 {

@@ -14,6 +14,8 @@ public:
     
     virtual RenderInstanceParams RenderParams() override;
 
+    virtual bool IsInside(const glm::ivec2& pos) const override;
+
 protected:
     HexWidget(const CreateInfo& info);
 };

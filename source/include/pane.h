@@ -7,6 +7,8 @@ class Pane : public Widget, public WidgetCreate<Pane>
 {
     friend class WidgetCreate<Pane>;
 public:
+    using WidgetCreate<Pane>::Create;
+
     virtual ~Pane() = default;
 
     virtual bool HandleEvent(const SDL_Event& event) override;

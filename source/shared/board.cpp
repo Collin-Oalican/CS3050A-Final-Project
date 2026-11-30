@@ -39,13 +39,12 @@ void Board::InitializeTiles()
 
 void Board::InitializeVertices()
 {
-    const int rowLengths[] = {7, 9, 11, 11, 9, 7};
     // clear existing rows before vertices are created
     vertices.clear();
     vertices.resize(6);
 
     for (int row = 0; row < 6; ++row) {
-        for (int col = 0; col < rowLengths[row]; ++col) {
+        for (int col = 0; col < vertexRowLengths[row]; ++col) {
             vertices[row].emplace_back(std::make_unique<Vertex>(row, col));
         }
     }
@@ -61,7 +60,7 @@ void Board::InitializeEdges()
         const int length = static_cast<int>(vertices[vertexRow].size());
 
         for (int col = 0; col < length - 1; ++col) {
-            edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow, col + 1));
+            edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow, col + 1), edgeRow, col);
         }
     }
     //fixed edge initialization 
@@ -72,20 +71,20 @@ void Board::InitializeEdges()
         if (vertexRow < 2) {
             for (int col = 0; col < upperLength; col += 2)
             {
-                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col + 1));
+                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col + 1), edgeRow, col);
             }
         }
         // connect matching even columns in the middle 
         else if (vertexRow == 2) {
             for (int col = 0; col < upperLength; col += 2)
             {
-                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col));
+                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col), edgeRow, col);
             }
         }
         //when it narrows, upper columns 1,3,5 connect to lower 0,2,4
         else {
             for (int col = 1; col < upperLength; col +=2) {
-                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col - 1));
+                edges[edgeRow].emplace_back(getVertex(vertexRow, col), getVertex(vertexRow + 1, col - 1), edgeRow, col);
             }
         }
     }
@@ -110,6 +109,53 @@ Edge* Board::getEdge(int row, int col) {
         return nullptr;
     }
     return &edges[row][col];
+}
+
+Tile* Board::getTile(int index)
+{
+    if (index < 0 || index >= static_cast<int>(tiles.size())) {
+        return nullptr;
+    }
+    return &tiles[index];
+}
+
+Edge* Board::findEdge(const Vertex* vertex1, const Vertex* vertex2)
+{
+    if (vertex1 == nullptr || vertex2 == nullptr) {
+        return nullptr;
+    }
+
+    for (auto& row : edges) {
+        for (Edge& edge : row) {
+            const bool forward = edge.getVertex1() == vertex1 && edge.getVertex2() == vertex2;
+            const bool backward = edge.getVertex1() == vertex2 && edge.getVertex2() == vertex1;
+            if (forward || backward) {
+                return &edge;
+            }
+        }
+    }
+    return nullptr;
+}
+
+void Board::GetTileRowCol(int tileIndex, int& row, int& col)
+{
+    row = 0;
+    col = tileIndex;
+
+    while (row < 4 && col >= tileRowLengths[row]) {
+        col -= tileRowLengths[row];
+        ++row;
+    }
+}
+
+void Board::GetTileAxial(int tileIndex, int& q, int& r)
+{
+    int row = 0;
+    int col = 0;
+    GetTileRowCol(tileIndex, row, col);
+
+    q = tileRowStartQ[row] + col;
+    r = row - 2;
 }
 
 int Board::setData(struct BoardData data)
@@ -220,14 +266,9 @@ std::array<Vertex*, 6> Board::getTileVertices(int tileIndex) const {
         throw std::out_of_range("Invalid tile id");
     }
     //match initialize tiles func
-    const int tileRowLengths[] = {3, 4, 5, 4, 3};
     int tileRow = 0;
-    int tileColumn = tileIndex;
-    // convert tile index into tile row and col
-    while (tileColumn >= tileRowLengths[tileRow]) {
-        tileColumn -= tileRowLengths[tileRow];
-        ++tileRow;
-    }
+    int tileColumn = 0;
+    GetTileRowCol(tileIndex, tileRow, tileColumn);
     // each tile has thre vertices in upper and lower vertex row, 
     // offsets for top and bottom of the board
     const int upperStart = 2 * tileColumn + (tileRow > 2 ? 1 : 0);

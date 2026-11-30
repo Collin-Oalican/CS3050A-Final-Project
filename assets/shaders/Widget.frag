@@ -1,8 +1,11 @@
 #version 460 core
 
+// uber shader from hell
+
 #define WIDGET_TYPE_QUAD 0
 #define WIDGET_TYPE_HEX 1
 #define WIDGET_TYPE_TEXT 2
+#define WIDGET_TYPE_HEX_GRID 3
 
 struct Instance
 {
@@ -62,22 +65,85 @@ vec4 drawQuad(vec2 uv, Instance instance)
 
 vec4 drawHex(vec2 uv, Instance instance)
 {
-    float outerRadius = 0.5; // just half of the unit quad
-    float innerRadius = sqrt(3.0) * outerRadius / 2.0; // maps hex to a quad
+    float innerRadius = sqrt(3.0) * 0.25; // maps hex to a quad
     float d = sdHexagon(vec2(uv - 0.5), innerRadius);
-
-    // TODO: make these instance data or something
-    vec4 borderColor = vec4(vec3(0.0), 1.0);
-    float borderWidth = 0.04;
 
     float w = 0.5 * fwidth(d);
     float fillMask = 1.0 - smoothstep(-w, w, d);
-    float borderMask = 1.0 - smoothstep(-w, w, d + borderWidth);
 
-    vec4 col = mix(borderColor, instance.color, borderMask);
-    col.a *= fillMask;
+    return vec4(instance.color.rgb, instance.color.a * fillMask);
+}
 
-    return col;
+vec2 HexCorner(vec2 center, int corner, float width, float radius)
+{
+    const vec2 offsets[6] = vec2[6](
+        vec2(0.0, -2.0), vec2(1.0, -1.0), vec2(1.0, 1.0),
+        vec2(0.0, 2.0), vec2(-1.0, 1.0), vec2(-1.0, -1.0)
+    );
+    return center + vec2(offsets[corner].x * width * 0.5, offsets[corner].y * radius * 0.5);
+}
+
+vec4 drawHexGrid(vec2 uv, Instance instance)
+{
+    const float margin = 8.0;
+    const float borderHalfWidth = 1.5;
+    const float edgeTrim = 0.02;
+
+    vec2 quadSize = vec2(instance.size);
+    vec2 boardSize = quadSize - vec2(2.0 * margin);
+    float side = boardSize.y * 0.25;
+    float radius = side * 0.5;
+    float width = sqrt(3.0) * radius;
+
+    vec2 p = uv * quadSize - (vec2(margin) + boardSize * 0.5);
+
+    const int rowLengths[5] = int[5](3, 4, 5, 4, 3);
+    const int rowStartQ[5] = int[5](0, -1, -2, -2, -2);
+    const float apothem = width * 0.5;
+
+    float nearestBoundary = 1.0e9;
+    float nearestSigned = 1.0e9;
+    vec2 nearestCenter = vec2(0.0);
+    for (int row = 0; row < 5; ++row)
+    {
+        float axialR = float(row - 2);
+        for (int col = 0; col < rowLengths[row]; ++col)
+        {
+            float axialQ = float(rowStartQ[row] + col);
+            vec2 tileCenter = vec2(width * (axialQ + 0.5 * axialR), 1.5 * radius * axialR);
+            float tileDistance = sdHexagon(p - tileCenter, apothem);
+
+            if (abs(tileDistance) < nearestBoundary)
+            {
+                nearestBoundary = abs(tileDistance);
+                nearestSigned = tileDistance;
+                nearestCenter = tileCenter;
+            }
+        }
+    }
+
+    bool alongEdge = false;
+    if (nearestSigned > 0.0)
+    {
+        for (int corner = 0; corner < 6; ++corner)
+        {
+            vec2 a = HexCorner(nearestCenter, corner, width, radius);
+            vec2 ab = HexCorner(nearestCenter, (corner + 1) % 6, width, radius) - a;
+            float t = dot(p - a, ab) / max(dot(ab, ab), 0.0001);
+            if (t >= -edgeTrim && t <= 1.0 + edgeTrim)
+            {
+                alongEdge = true;
+                break;
+            }
+        }
+    }
+
+    float w = 0.5 * fwidth(nearestBoundary);
+    float borderMask = 0.0;
+    if (nearestSigned <= 0.0 || alongEdge)
+        borderMask = 1.0 - smoothstep(borderHalfWidth - w, borderHalfWidth + w, nearestBoundary);
+
+    return vec4(instance.color.rgb, instance.color.a * borderMask);
 }
 
 vec4 drawText(vec2 uv, Instance instance)
@@ -100,6 +166,11 @@ void main()
         case WIDGET_TYPE_HEX:
         {
             fragColor = drawHex(uv, curInstance);
+            break;
+        }
+        case WIDGET_TYPE_HEX_GRID:
+        {
+            fragColor = drawHexGrid(uv, curInstance);
             break;
         }
         case WIDGET_TYPE_TEXT:

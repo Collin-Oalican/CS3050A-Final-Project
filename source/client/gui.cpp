@@ -22,10 +22,10 @@ void Gui::HandleEvent(const SDL_Event& event)
         {
 			Widget* lastHovered = hoveredWidget.lock().get();
             bool foundAnything = false;
-            TraverseBottomUp([&](Widget* widget) {
-                const auto motion = event.motion;
-                auto screenCoordinates = ScreenToPixel(motion.x, motion.y);
+            const auto motion = event.motion;
+            const auto screenCoordinates = ScreenToPixel(motion.x, motion.y);
 
+            TraverseBottomUp([&](Widget* widget) {
                 if (widget->IsInside(screenCoordinates))
                 {
                     foundAnything = true;

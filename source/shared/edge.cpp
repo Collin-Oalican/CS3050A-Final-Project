@@ -1,11 +1,11 @@
 #include <edge.h>
 
-Edge::Edge(Vertex* vertex1, Vertex* vertex2)
+Edge::Edge(Vertex* vertex1, Vertex* vertex2, int row, int column)
 {
     this->vertex1 = vertex1;
     this->vertex2 = vertex2;
-	//TODO: assign edge row/columns
-
+	this->row = row;
+	this->column = column;
 }
 
 Vertex* Edge::getVertex1() const

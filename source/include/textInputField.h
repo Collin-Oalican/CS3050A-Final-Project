@@ -62,7 +62,6 @@ private:
     void MoveCursorRight();
     void ResetBlink();
     int CaretLocalX() const;
-    void UpdateTextInputArea();
     void DrawCaret(const RenderPipeline* pipeline, RenderBuffer& instanceBuffer);
 };
 

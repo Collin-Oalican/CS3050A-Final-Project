@@ -5,6 +5,8 @@
 #include <glm/glm.hpp>
 #include <SDL3/SDL.h>
 
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <string>
@@ -21,7 +23,9 @@ public:
     template <typename... Args>
     static auto Create(Args&&... args)
     {
-        return std::shared_ptr<Derived>(new Derived(std::forward<Args>(args)...));
+        auto widget = std::shared_ptr<Derived>(new Derived(std::forward<Args>(args)...));
+        widget->PostCreate();
+        return widget;
     }
 };
 
@@ -57,7 +61,8 @@ public:
     {
         QUAD,
         HEX,
-        TEXT // text requires special handling
+        TEXT, // text requires special handling
+        HEX_GRID
     };
 
     // MAKE SURE THIS FOLLOWS STD430 ALIGNMENT!!!!
@@ -74,6 +79,8 @@ public:
     };
 
     virtual ~Widget() = default;
+
+    virtual void PostCreate() {}
 
     void AddChild(const std::shared_ptr<Widget>& child);
 

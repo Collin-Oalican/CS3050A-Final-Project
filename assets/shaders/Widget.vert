@@ -3,6 +3,7 @@
 #define WIDGET_TYPE_QUAD 0
 #define WIDGET_TYPE_HEX 1
 #define WIDGET_TYPE_TEXT 2
+#define WIDGET_TYPE_HEX_GRID 3
 
 struct VertexAttribute
 {

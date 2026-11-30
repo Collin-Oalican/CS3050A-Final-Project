@@ -51,7 +51,6 @@ TextInputField::TextInputField(const CreateInfo& info, const std::string& starti
             baseFocusGained(widget);
 
         ResetBlink();
-        UpdateTextInputArea();
 
         if (renderer && renderer->window)
             SDL_StartTextInput(renderer->window);
@@ -308,22 +307,6 @@ int TextInputField::CaretLocalX() const
     return x + padding;
 }
 
-void TextInputField::UpdateTextInputArea()
-{
-    if (!renderer || !renderer->window)
-        return;
-
-    const glm::ivec2 absolutePosition = GetAbsolutePosition();
-    SDL_Rect rect {
-        absolutePosition.x,
-        absolutePosition.y,
-        size.x,
-        size.y
-    };
-
-    SDL_SetTextInputArea(renderer->window, &rect, CaretLocalX());
-}
-
 void TextInputField::Update(float dt)
 {
     if (!focused)
@@ -338,8 +321,6 @@ void TextInputField::Update(float dt)
         blinkTimer = 0.0f;
         caretVisible = !caretVisible;
     }
-
-    UpdateTextInputArea();
 }
 
 void TextInputField::SetText(const std::string& newText)

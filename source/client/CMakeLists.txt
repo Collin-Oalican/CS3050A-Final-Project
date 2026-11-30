@@ -8,6 +8,7 @@ target_sources(catan-client PRIVATE
     button.cpp
     client.cpp
     gui.cpp
+    hexBoard.cpp
     hexWidget.cpp
     main.cpp
     pane.cpp
