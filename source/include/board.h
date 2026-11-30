@@ -7,6 +7,8 @@
 #include <memory>
 #include <cstdint>
 #include <array>
+#include <algorithm>
+#include <random> 
 
 #include "tile.h"
 #include "vertex.h"
@@ -36,6 +38,10 @@ private:
 	void InitializeTiles();
 	void InitializeVertices();
 	void InitializeEdges();
+	
+	// use for resource distribution
+	bool areTilesAdjacent(int tile1, int tile2) const;
+	bool validNumberPlacement() const;
 
 public:
 	Board();
