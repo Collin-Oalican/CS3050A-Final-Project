@@ -273,17 +273,43 @@ void Client::PrepareScenes()
 	};
 	sceneInGame = Pane::Create(inGameRootInfo);
 
-	Widget::CreateInfo todoInfo {
-		.name = "todo",
-		.anchor = Widget::LayoutOrigin::CENTER,
-		.pivot = Widget::LayoutOrigin::CENTER,
-		.position{ 0, 0 },
-		.size{ 100, 100 },
-		.bgColor = {1.0, 1.0, 1.0, 1.0},
-		.cornerRounding = 0.0f
-	};
-    auto test = HexWidget::Create(todoInfo);
-    sceneInGame->AddChild(test);
+	std::vector<Tile> tiles = board.getTiles();
+	for( int i = 0; i < tiles.size(); i++){
+		float xpos[] = {-1,0,1,-1.5,-0.5,0.5,1.5,-2,-1,0,1,2,-1.5,-0.5,0.5,1.5,-1,0,1};
+		float ypos[] = {-2,-2,-2,-1,-1,-1,-1,0,0,0,0,0,1,1,1,1,2,2,2};
+		glm::vec3 biomeColors[6];
+		biomeColors[Tile::Biome::FOREST] = {0,0.2,0};
+		biomeColors[Tile::Biome::PASTURE] = {0.2,0.9,0.2};
+		biomeColors[Tile::Biome::FIELD] = {0.8,0.7,0};
+		biomeColors[Tile::Biome::HILL] = {0,0,0};
+		biomeColors[Tile::Biome::MOUNTAIN] = {0.5,0.5,0.5};
+		biomeColors[Tile::Biome::DESERT] = {0.7,0.5,0.2};
+		glm::vec4 color = {biomeColors[tiles[i].getBiome()],1};
+		Widget::CreateInfo tileInfo {
+			.name = "tile-"+std::to_string(i),
+			.anchor = Widget::LayoutOrigin::CENTER,
+			.pivot = Widget::LayoutOrigin::CENTER,
+			.position{ xpos[i]*80, ypos[i]*70 },
+			.size{ 100, 100 },
+			.bgColor = {color[0],color[1],color[2],1},
+			.cornerRounding = 0.0f
+		};
+		auto tile = HexWidget::Create(tileInfo);
+		sceneInGame->AddChild(tile);
+		Widget::CreateInfo BannerInfo {
+			.name = "tile-"+std::to_string(i)+"-number",
+			.anchor = Widget::LayoutOrigin::CENTER,
+			.pivot = Widget::LayoutOrigin::CENTER,
+			.position{ 0, 0 },
+			.size{},
+			.bgColor = mainMenuBannerColor,
+			.cornerRounding = 0.0f
+		};
+		auto titleBanner = TextBox::Create(titleBannerInfo);
+		tile->AddChild(titleBanner);
+		titleBanner->SetText(std::to_string(tiles[i].getNumber()));
+		titleBanner->SetFontSize(32);
+	}
 }
 
 Client::~Client()
