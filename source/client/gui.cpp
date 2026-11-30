@@ -6,10 +6,9 @@
 #include <SDL3/SDL_events.h>
 
 #include <memory>
-#include <ranges>
 
 Gui::Gui(Renderer& renderer, std::shared_ptr<Widget> root)
-    : renderer(renderer), root(root)
+    : root(root), renderer(renderer)
 {
 }
 
@@ -104,17 +103,7 @@ void Gui::HandleEvent(const SDL_Event& event)
 				fw->HandleEvent(event);
                 break;
             }
-			case SDL_EVENT_TEXT_INPUT:
-            {
-				fw->HandleEvent(event);
-                break;
-            }
 			case SDL_EVENT_TEXT_EDITING:
-            {
-				fw->HandleEvent(event);
-                break;
-            }
-			case SDL_EVENT_KEY_DOWN:
             {
 				fw->HandleEvent(event);
                 break;

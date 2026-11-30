@@ -6,7 +6,6 @@
 #include "pane.h"
 #include "renderer.h"
 #include "textBox.h"
-#include "inputBox.h"
 #include <SDL3/SDL_timer.h>
 
 Client::Client()
@@ -115,7 +114,7 @@ void Client::PrepareScenes()
         self.SetColor(mainMenuButtonColor);
     };
 
-	Widget::CreateInfo connectWidgetInfo {
+	Widget::CreateInfo connectButtonInfo {
 		.name = "main-menu-connect-widget",
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
@@ -127,7 +126,7 @@ void Client::PrepareScenes()
         .hoverExitedCb = disableFlash
 	};
     auto connectButton = TextBox::Create(connectButtonInfo);
-    connectWidget->AddChild(connectButton);
+    sceneMainMenu->AddChild(connectButton);
     connectButton->SetText("Connect");
     connectButton->SetFontSize(36);
     connectButton->SetPressFunction([this](Button&) {
@@ -137,11 +136,11 @@ void Client::PrepareScenes()
     });
 
 	//============================================
-	Widget::CreateInfo hostWidgetInfo {
+	Widget::CreateInfo hostButtonInfo {
 		.name = "main-menu-host-widget",
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
-		.position{ 0, 250 },
+		.position{ 0, 300 },
 		.size{},
 		.bgColor = mainMenuButtonColor,
 		.cornerRounding = 0.0f,
@@ -149,56 +148,58 @@ void Client::PrepareScenes()
         .hoverExitedCb = disableFlash
 	};
     auto hostButton = TextBox::Create(hostButtonInfo);
-    hostWidget->AddChild(hostButton);
+    sceneMainMenu->AddChild(hostButton);
     hostButton->SetText("Host");
     hostButton->SetFontSize(36);
     hostButton->SetPressFunction([this](Button&) { 
-			int ret = 1;
-			if(hostPort <= 0)
-				return false;
-			ret = SpawnServer(hostPort); 
-			if(ret != 0)
-				return false;
-			std::this_thread::sleep_for(std::chrono::milliseconds(100));
-			ret = ConnectToServer("127.0.0.1", std::to_string(hostPort).c_str());
-			if(ret != 0)
-				return false;
-			gui->root = sceneInGame; return true; } );
+        int ret = 1;
+        if(hostPort <= 0)
+            return false;
+        ret = SpawnServer(hostPort); 
+        if(ret != 0)
+            return false;
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        ret = ConnectToServer("127.0.0.1", std::to_string(hostPort).c_str());
+        if(ret != 0)
+            return false;
 
+        gui->root = sceneInGame;
+        return true;
+    });
 
 	//this should take an int input
-	Widget::CreateInfo hostPortInfo {
-		.name = "main-menu-host-Port-input",
-		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
-		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
-		.position{0, 0 },
-		.size{100,50},
-		.bgColor = mainMenuButtonColor,
-		.cornerRounding = 0.0f,
-        .hoverEnteredCb = flashOnHover,
-        .hoverExitedCb = disableFlash,
-	};
-    auto hostPortInput = InputBox::Create(hostPortInfo);
-    hostWidget->AddChild(hostPortInput);
-    hostPortInput->SetUpInput(window,"PORT");
-    hostPortInput->SetFontSize(36);
-    hostPortInput->SetOnReturn([this](std::string input) { 
-			std::cout<<input<<std::endl; 
-			try
-			{
-				hostPort = std::stoi(input);
-			}
-			catch (std::invalid_argument const& ex)
-			{
-				std::cout <<"invalid argument:"<<ex.what()<<std::endl;
-				hostPort = -1;
-			}
-			catch (std::out_of_range const& ex)
-			{
-				std::cout <<"out of range:"<<ex.what()<<std::endl;
-				hostPort = -1;
-			}
-			return true; } );
+	// Widget::CreateInfo hostPortInfo {
+	// 	.name = "main-menu-host-Port-input",
+	// 	.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+	// 	.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+	// 	.position{0, 0 },
+	// 	.size{100,50},
+	// 	.bgColor = mainMenuButtonColor,
+	// 	.cornerRounding = 0.0f,
+    //     .hoverEnteredCb = flashOnHover,
+    //     .hoverExitedCb = disableFlash,
+	// };
+    // auto hostPortInput = InputBox::Create(hostPortInfo);
+    // hostWidget->AddChild(hostPortInput);
+    // hostPortInput->SetUpInput(window,"PORT");
+    // hostPortInput->SetFontSize(36);
+    // hostPortInput->SetOnReturn([this](std::string input) { 
+	// 		std::cout<<input<<std::endl; 
+	// 		try
+	// 		{
+	// 			hostPort = std::stoi(input);
+	// 		}
+	// 		catch (std::invalid_argument const& ex)
+	// 		{
+	// 			std::cout <<"invalid argument:"<<ex.what()<<std::endl;
+	// 			hostPort = -1;
+	// 		}
+	// 		catch (std::out_of_range const& ex)
+	// 		{
+	// 			std::cout <<"out of range:"<<ex.what()<<std::endl;
+	// 			hostPort = -1;
+	// 		}
+	// 		return true; } );
 
 
 	auto exitFn = [this](Button&) {
@@ -303,7 +304,7 @@ int Client::SpawnServer(int _hostPort)
 	return 0;
 }
 
-int Client::ConnectToServer(const char* ip, const char* port)
+int Client::ConnectToServer(const char* ip_, const char* port)
 {
 	
 	if(server.Connected())
@@ -318,7 +319,7 @@ int Client::ConnectToServer(const char* ip, const char* port)
 		std::cout<<"ConnectToServer: socket creation failed"<<std::endl;
 		return 1;
 	}
-	ret = server.connect(ip, port);
+	ret = server.connect(ip_, port);
 	if(ret != 0)
 	{
 		server.close();
@@ -413,9 +414,9 @@ int Client::handleInput()
 		{
 			//127.0.0.1 12874
 			size_t addressEnd = input.find(" ",8);
-			std::string ip = input.substr(8,addressEnd-8);
+			std::string ip_ = input.substr(8,addressEnd-8);
 			std::string port = input.substr(addressEnd+1,input.size());
-			int ret = ConnectToServer(ip.c_str(), port.c_str());
+			int ret = ConnectToServer(ip_.c_str(), port.c_str());
 			if(ret==0)
 			{
 				std::cout<<"connected"<<std::endl;
