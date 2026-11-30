@@ -163,6 +163,7 @@ public:
     SDL_Window* window;
 private:
     friend class TextBox;
+    friend class InputBox;
     SDL_GLContext glContext;
     TTF_TextEngine* textEngine;
     std::unordered_map<int, TTF_Font*> fontCache;

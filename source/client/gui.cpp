@@ -104,6 +104,21 @@ void Gui::HandleEvent(const SDL_Event& event)
 				fw->HandleEvent(event);
                 break;
             }
+			case SDL_EVENT_TEXT_INPUT:
+            {
+				fw->HandleEvent(event);
+                break;
+            }
+			case SDL_EVENT_TEXT_EDITING:
+            {
+				fw->HandleEvent(event);
+                break;
+            }
+			case SDL_EVENT_KEY_DOWN:
+            {
+				fw->HandleEvent(event);
+                break;
+            }
         }
     }
 }

@@ -94,8 +94,8 @@ public:
     virtual void HoverEntered() final;
     virtual void HoverExited() final;
 
-    virtual void FocusedGained() final;
-    virtual void FocusLost() final;
+    virtual void FocusedGained();
+    virtual void FocusLost();
 
     std::weak_ptr<Widget> parent;
     std::vector<std::shared_ptr<Widget>> children;
