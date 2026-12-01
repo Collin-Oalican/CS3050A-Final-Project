@@ -405,7 +405,7 @@ int Server::checkSocket(int j)
 	if (playerSockets[j].Connected())
 	{
 		int revent = 0;
-		if (playerSockets[j].poll(POLLRDNORM | POLLRDHUP, &revent))
+		if (playerSockets[j].poll(POLLRDNORM, &revent))
 		{
 			if (revent == POLLRDNORM)
 			{

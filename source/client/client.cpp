@@ -428,6 +428,7 @@ int Client::SpawnServer(int _hostPort)
 {
 	localServer = true;
 	hostPort = _hostPort;
+    std::cout << hostPort << '\n';
 	std::cout << "Spawning Server" << std::endl;
 
 	localSocket = new Socket();
