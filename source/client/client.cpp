@@ -68,7 +68,7 @@ void Client::PrepareScenes()
         .name = "main-menu-player-name-background",
         .anchor = Widget::LayoutOrigin::TOP_CENTER,
         .pivot = Widget::LayoutOrigin::TOP_CENTER,
-        .position{ 0, 180 },
+        .position{ 0, 160 },
         .size{ 240, 40 },
         .bgColor = { 0.2f, 0.2f, 0.2f, 1.0f },
         .cornerRounding = 0.1f
@@ -114,6 +114,47 @@ void Client::PrepareScenes()
         self.SetColor(mainMenuButtonColor);
     };
 
+
+    Widget::CreateInfo connectIPBoxInfo {
+        .name = "main-menu-connection-ip-background",
+        .anchor = Widget::LayoutOrigin::CENTER,
+        .pivot = Widget::LayoutOrigin::CENTER,
+        .position{ 0, 0 }, 
+        .size{ 240, 40 },
+        .bgColor = { 0.2f, 0.2f, 0.2f, 1.0f },
+        .cornerRounding = 0.1f
+    };
+    auto ipBox = Pane::Create(connectIPBoxInfo);
+    sceneMainMenu->AddChild(ipBox);
+
+    auto submitIP = [this](Widget& w) {
+        auto& f = static_cast<TextInputField&>(w);
+        ip = f.GetText();
+    };
+
+    Widget::CreateInfo connectIPInfo {
+        .name = "main-menu-connection-ip-field",
+        .anchor = Widget::LayoutOrigin::CENTER,
+        .pivot = Widget::LayoutOrigin::CENTER,
+        .position{ 0, 0 },
+        .size{ 220, 32 },
+        .bgColor = { 1.0f, 1.0f, 1.0f, 1.0f },
+        .cornerRounding = 0.0f,
+        .focusLostCb = submitIP // just submit the name every time you are done typing or click off
+    };
+    connectionIPField = TextInputField::Create(connectIPInfo);
+    connectionIPField->SetFontSize(20);
+    connectionIPField->SetMaxLength(64);
+    connectionIPField->SetPlaceholder("IP");
+    connectionIPField->SetOnSubmit([this](TextInputField&) {
+        gui->ClearFocusedWidget();
+    });
+    connectionIPField->SetOnBlur([this]() {
+        if (gui)
+            gui->ClearFocusedWidget();
+    });
+    ipBox->AddChild(connectionIPField);
+
 	Widget::CreateInfo connectButtonInfo {
 		.name = "main-menu-connect-widget",
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
@@ -131,9 +172,74 @@ void Client::PrepareScenes()
     connectButton->SetFontSize(36);
     connectButton->SetPressFunction([this](Button&) {
         playerState.setPlayerName(playerNameField->GetText());
-		ip = "placeholder ip";
+        ip = connectionIPField->GetText();
+		//default port
+		hostPort = 12874;
+        int ret = 1;
+        if(hostPort <= 0)
+            return false;
+        ret = ConnectToServer(ip.c_str(), std::to_string(hostPort).c_str());
+        if(ret != 0)
+            return false;
+
         gui->root = sceneInGame;
+        return true;
     });
+
+	Widget::CreateInfo portBoxInfo {
+        .name = "main-menu-port-background",
+        .anchor = Widget::LayoutOrigin::CENTER,
+        .pivot = Widget::LayoutOrigin::CENTER,
+        .position{ 0, 100 }, 
+        .size{ 240, 40 },
+        .bgColor = { 0.2f, 0.2f, 0.2f, 1.0f },
+        .cornerRounding = 0.1f
+    };
+    auto portBox = Pane::Create(portBoxInfo);
+    sceneMainMenu->AddChild(portBox);
+
+    auto submitPort = [this](Widget& w) {
+        auto& f = static_cast<TextInputField&>(w);
+		std::string port = f.GetText();
+		try
+		{
+			hostPort = std::stoi(port);
+		}
+		catch (std::invalid_argument const& ex)
+		{
+			std::cout <<"invalid argument:"<<ex.what()<<std::endl;
+			hostPort = -1;
+		}
+		catch (std::out_of_range const& ex)
+		{
+			std::cout <<"out of range:"<<ex.what()<<std::endl;
+			hostPort = -1;
+		}
+		return true;
+    };
+
+    Widget::CreateInfo portInfo {
+        .name = "main-menu-port-field",
+        .anchor = Widget::LayoutOrigin::CENTER,
+        .pivot = Widget::LayoutOrigin::CENTER,
+        .position{ 0, 0 },
+        .size{ 220, 32 },
+        .bgColor = { 1.0f, 1.0f, 1.0f, 1.0f },
+        .cornerRounding = 0.0f,
+        .focusLostCb = submitPort // just submit the name every time you are done typing or click off
+    };
+    portField = TextInputField::Create(portInfo);
+    portField->SetFontSize(20);
+    portField->SetMaxLength(64);
+    portField->SetPlaceholder("PORT");
+    portField->SetOnSubmit([this](TextInputField&) {
+        gui->ClearFocusedWidget();
+    });
+    portField->SetOnBlur([this]() {
+        if (gui)
+            gui->ClearFocusedWidget();
+    });
+    portBox->AddChild(portField);
 
 	//============================================
 	Widget::CreateInfo hostButtonInfo {
@@ -152,6 +258,8 @@ void Client::PrepareScenes()
     hostButton->SetText("Host");
     hostButton->SetFontSize(36);
     hostButton->SetPressFunction([this](Button&) { 
+		//default port
+		hostPort = 12874;
         int ret = 1;
         if(hostPort <= 0)
             return false;
@@ -160,8 +268,17 @@ void Client::PrepareScenes()
             return false;
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
         ret = ConnectToServer("127.0.0.1", std::to_string(hostPort).c_str());
-        if(ret != 0)
+        if(ret != 0){
+			localSocket->send("QUIT\n");
+			// if the server is still running wait for it
+			if(serverThread->joinable())
+			{
+				std::cout<<"stopping server"<<std::endl;
+				serverThread->join();
+				serverThread = NULL;
+			}
             return false;
+		}
 
         gui->root = sceneInGame;
         return true;
@@ -471,7 +588,7 @@ int Client::handleInput()
 		inputThread.join();
 		if(isRunning)
 		{
-			inputThread = std::jthread(asyncReadCin,&inputMut,&input);
+			inputThread = std::thread(asyncReadCin,&inputMut,&input);
 		}
 	}
 	return 0;
@@ -694,15 +811,15 @@ int Client::MainLoop()
 	std::cout << "Client Main" << std::endl;
 	isRunning = true;
 	
-	inputThread = std::jthread(asyncReadCin,&inputMut,&input);
-    inputThread.detach(); // make it stop at program exit automatically
+	inputThread = std::thread(asyncReadCin,&inputMut,&input);
+    //inputThread.detach(); // make it stop at program exit automatically
 
 	uint64_t t0 = SDL_GetPerformanceCounter();
 	uint64_t perfFreq = SDL_GetPerformanceFrequency();
 	while(isRunning)
 	{
 		// TODO: maybe don't sleep for so long lol
-		std::this_thread::sleep_for(std::chrono::milliseconds(10));
+		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		handleInput();
 
 		if(server.Connected())

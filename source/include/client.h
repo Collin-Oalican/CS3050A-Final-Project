@@ -65,7 +65,7 @@ class Client
 		int hostPort;
 		std::string ip;
 		std::thread* serverThread;
-		std::jthread inputThread;
+		std::thread inputThread;
 		std::mutex inputMut;
 		std::string input;
 		Socket* localSocket;
@@ -89,6 +89,8 @@ class Client
         std::shared_ptr<Widget> sceneInGame;
         std::shared_ptr<HexBoard> boardWidget;
         std::shared_ptr<TextInputField> playerNameField;
+        std::shared_ptr<TextInputField> connectionIPField;
+        std::shared_ptr<TextInputField> portField;
 		std::unique_ptr<Gui> gui;
 
         void PrepareScenes();
