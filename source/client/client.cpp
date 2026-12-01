@@ -174,7 +174,6 @@ void Client::PrepareScenes()
         playerState.setPlayerName(playerNameField->GetText());
         ip = connectionIPField->GetText();
 		//default port
-		hostPort = 12874;
         int ret = 1;
         if(hostPort <= 0)
             return false;
@@ -259,7 +258,6 @@ void Client::PrepareScenes()
     hostButton->SetFontSize(36);
     hostButton->SetPressFunction([this](Button&) { 
 		//default port
-		hostPort = 12874;
         int ret = 1;
         if(hostPort <= 0)
             return false;
