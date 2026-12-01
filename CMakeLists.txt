@@ -24,7 +24,7 @@ target_compile_features(compiler-options INTERFACE cxx_std_23)
 # may need to adjust these if it's too strict
 if(MSVC)
     target_compile_options(compiler-options INTERFACE
-        /W4 /WX /permissive- /EHsc
+        /W3 /WX /permissive- /EHsc
         /wd4324 # ignore warning about explicitly padded struct
     )
 else()

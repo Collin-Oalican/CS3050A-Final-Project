@@ -259,7 +259,6 @@ void Client::PrepareScenes()
     hostButton->SetFontSize(36);
     hostButton->SetPressFunction([this](Button&) { 
 		//default port
-		hostPort = 12874;
         int ret = 1;
         if(hostPort <= 0)
             return false;
@@ -430,6 +429,7 @@ int Client::SpawnServer(int _hostPort)
 {
 	localServer = true;
 	hostPort = _hostPort;
+    std::cout << hostPort << '\n';
 	std::cout << "Spawning Server" << std::endl;
 
 	localSocket = new Socket();
