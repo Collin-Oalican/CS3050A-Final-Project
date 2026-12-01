@@ -359,7 +359,7 @@ void Client::PrepareScenes()
 		.bgColor = inGameBgColor,
 		.cornerRounding = 0.0f
 	};
-    boardWidget = HexBoard::Create(boardInfo, &board, 80, UiColors::boardTileColor);
+    boardWidget = HexBoard::Create(boardInfo, &board, 70, UiColors::boardTileColor);
     sceneInGame->AddChild(boardWidget);
 
     boardWidget->SetPressCallback([this](HexBoard&, const HexBoardHit& hit) {
