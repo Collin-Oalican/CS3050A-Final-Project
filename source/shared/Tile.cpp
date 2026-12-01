@@ -55,7 +55,11 @@ void Tile::setResource(Resource newResource) {
 }
 int Tile::fromStruct(struct TileData data)
 {
-	number = data.number;
+	if (data.number = 255) {
+        number = -1;
+    } else {
+        number = data.number;
+    }
 	hasRobber = (bool)data.hasRobber;
 	biome = Biome(data.biome);
 	resource = Resource(data.resource);

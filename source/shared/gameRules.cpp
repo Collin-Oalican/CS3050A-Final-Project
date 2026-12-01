@@ -56,18 +56,18 @@ namespace {
 
 // road costs a wood and a brick
 bool GameRules::canAffordRoad(const PlayerState& player) {
-    return player.getResource(ResourceType::WOOD) >= 1 && player.getResource(ResourceType::BRICK) >= 1;
+    return player.getResource(Tile::LUMBER) >= 1 && player.getResource(Tile::BRICK) >= 1;
 }
 
 // settlement costs a wood, a brick, a sheep, and a wheat
 bool GameRules::canAffordSettlement(const PlayerState& player) {
-    return player.getResource(ResourceType::WOOD) >= 1 && player.getResource(ResourceType::BRICK) >= 1 
-    && player.getResource(ResourceType::SHEEP) >= 1 && player.getResource(ResourceType::WHEAT) >= 1;
+    return player.getResource(Tile::LUMBER) >= 1 && player.getResource(Tile::BRICK) >= 1 
+    && player.getResource(Tile::WOOL) >= 1 && player.getResource(Tile::GRAIN) >= 1;
 }
 
 // city costs two wheat and three ore
 bool GameRules::canAffordCity(const PlayerState& player) {
-    return player.getResource(ResourceType::WHEAT) >= 2 && player.getResource(ResourceType::ORE) >= 3;
+    return player.getResource(Tile::GRAIN) >= 2 && player.getResource(Tile::ORE) >= 3;
 }
 
 // checks if player has available roads to build with
@@ -127,4 +127,50 @@ bool GameRules::canPlaceRoad(const Board& board, const PlayerState& player, int 
 
     return canConnectAt(board, player, edge.getVertex1(), player.getPlayerId()) || 
            canConnectAt(board, player, edge.getVertex2(), player.getPlayerId());
+}
+
+// checks if a starting settlement can be placed during set up
+bool GameRules::canPlaceStartingSettlement(const Board& board, const PlayerState& player, int row, int col) {
+    const Vertex* vertex = board.getVertex(row, col);
+    // checks vertex exists
+    if (vertex == nullptr) {
+        return false;
+    }
+    // checks its unoccupied and is two vertices away from anohter settlement
+    if (!settlementDistanceCheck(board, vertex)) {
+        return false;
+    }
+    return true;
+}
+// validation for placing a starting road during set up 
+bool GameRules::canPlaceStartingRoad(const Board& board, const PlayerState& player, int row, int col, const Vertex* lastPlacedSettlement) {
+    // checks last placed settlement exists
+    if (lastPlacedSettlement == nullptr) {
+        return false;
+    }
+    // checks player owns that settlement
+    if (lastPlacedSettlement->getOwnerId() != player.getPlayerId()) {
+        return false;
+    }
+    
+    // gets board edges
+    const std::vector<std::vector<Edge>>& edges = board.getEdges();
+    // validates row and column indices
+    if (row < 0 || row >= edges.size()) {
+        return false;
+    }
+    if (col < 0 || col >= edges[row].size()) {
+        return false;
+    }
+
+    const Edge& edge = edges[row][col];
+    // checks the edge doesnt have a road already there
+    if (edge.isOccupied()) {
+        return false;
+    }
+    // checks the edge touches the last placed settlement
+    if (!touches(edge, lastPlacedSettlement)) {
+        return false;
+    }
+    return true;
 }
