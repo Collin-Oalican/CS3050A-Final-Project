@@ -14,6 +14,7 @@ struct Instance
     vec4 color;
     float cornerRounding;
     uint widgetType;
+    mat4 rotation;
 };
 
 layout (std430, binding = 1) readonly buffer InstanceData

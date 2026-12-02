@@ -24,6 +24,7 @@ struct Instance
     vec4 color;
     float cornerRounding;
     uint widgetType;
+    mat4 rotation;
 };
 
 layout (std430, binding = 0) readonly buffer VertexAttributes
@@ -64,12 +65,14 @@ void main()
     else
     {
         VertexAttribute vertex = vertices[gl_VertexID];
-
-        vec3 pos = vec3(vertex.pos[0], vertex.pos[1], vertex.pos[2]);
-        pos = vec3(pos.xy + vec2(0.5), pos.z); // the unit quad is centered but we want [0,1]
         uv = vec2(vertex.uv[0], vertex.uv[1]);
 
-        vec2 pixelPos = (pos.xy * vec2(curInstance.size)) + vec2(curInstance.position);
+        vec3 pos = vec3(vertex.pos[0], vertex.pos[1], vertex.pos[2]);
+
+        vec2 scaledPos = pos.xy * 2.0 * vec2(curInstance.size);
+        vec2 rotatedPos = (curInstance.rotation * vec4(scaledPos, 0.0, 1.0)).xy;
+
+        vec2 pixelPos = (rotatedPos + vec2(curInstance.size)) * 0.5 + vec2(curInstance.position);
 
         gl_Position = projection * vec4(pixelPos, pos.z, 1.0);
     }

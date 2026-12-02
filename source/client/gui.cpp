@@ -3,6 +3,7 @@
 #include "renderer.h"
 #include "textBox.h"
 
+#include <glm/gtc/matrix_transform.hpp>
 #include <SDL3/SDL_events.h>
 
 #include <memory>
@@ -139,6 +140,8 @@ void Gui::Render()
 
     widgetInstanceBuffer.WaitFence();
     widgetInstanceBuffer.Upload(renderParams.data(), sizeof(Widget::RenderInstanceParams) * renderParams.size(), 0);
+
+    auto rotMat = glm::rotate(glm::mat4(1.0), glm::radians(45.0f), glm::vec3(0.0, 0.0, -1.0));
 
     auto pipeline = RenderPipeline()
         .SetColorBlending(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)

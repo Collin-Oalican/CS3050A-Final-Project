@@ -1,5 +1,7 @@
 #include "pane.h"
 
+#include <glm/gtc/matrix_transform.hpp>
+
 bool Pane::HandleEvent(const SDL_Event &event)
 {
     if (auto p = parent.lock())
@@ -15,7 +17,8 @@ Widget::RenderInstanceParams Pane::RenderParams()
         .size = this->size,
         .color = this->bgColor,
         .cornerRounding = this->cornerRounding,
-        .widgetType = Type::QUAD
+        .widgetType = Type::QUAD,
+        .rotation = glm::mat4(1.0)
     };
     return params;
 }

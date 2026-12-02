@@ -43,7 +43,8 @@ Widget::RenderInstanceParams HexGridWidget::RenderParams()
         .size = size,
         .color = bgColor,
         .cornerRounding = 0.0f,
-        .widgetType = Type::HEX_GRID
+        .widgetType = Type::HEX_GRID,
+        .rotation = glm::mat4(1.0)
     };
     return params;
 }

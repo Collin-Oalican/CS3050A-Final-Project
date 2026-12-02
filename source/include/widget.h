@@ -55,6 +55,7 @@ public:
         Callback hoverExitedCb = nullptr;
         Callback focusGainedCb = nullptr;
         Callback focusLostCb = nullptr;
+        float rotation = 0.0f; // radians
     };
 
     enum class Type : uint32_t // this must be 4 bytes
@@ -75,8 +76,11 @@ public:
         glm::vec4 color;
         float cornerRounding;
         Type widgetType;
+        alignas(16) glm::mat4 rotation;
         // ...
     };
+
+    static_assert(offsetof(RenderInstanceParams, rotation) % alignof(RenderInstanceParams) == 0);
 
     virtual ~Widget() = default;
 
