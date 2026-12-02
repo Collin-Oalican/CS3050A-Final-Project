@@ -285,41 +285,6 @@ void Client::PrepareScenes()
         return true;
     });
 
-	//this should take an int input
-	// Widget::CreateInfo hostPortInfo {
-	// 	.name = "main-menu-host-Port-input",
-	// 	.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
-	// 	.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
-	// 	.position{0, 0 },
-	// 	.size{100,50},
-	// 	.bgColor = mainMenuButtonColor,
-	// 	.cornerRounding = 0.0f,
-    //     .hoverEnteredCb = flashOnHover,
-    //     .hoverExitedCb = disableFlash,
-	// };
-    // auto hostPortInput = InputBox::Create(hostPortInfo);
-    // hostWidget->AddChild(hostPortInput);
-    // hostPortInput->SetUpInput(window,"PORT");
-    // hostPortInput->SetFontSize(36);
-    // hostPortInput->SetOnReturn([this](std::string input) { 
-	// 		std::cout<<input<<std::endl; 
-	// 		try
-	// 		{
-	// 			hostPort = std::stoi(input);
-	// 		}
-	// 		catch (std::invalid_argument const& ex)
-	// 		{
-	// 			std::cout <<"invalid argument:"<<ex.what()<<std::endl;
-	// 			hostPort = -1;
-	// 		}
-	// 		catch (std::out_of_range const& ex)
-	// 		{
-	// 			std::cout <<"out of range:"<<ex.what()<<std::endl;
-	// 			hostPort = -1;
-	// 		}
-	// 		return true; } );
-
-
 	auto exitFn = [this](Button&) {
         std::cout << "exit\n";
         Stop();
@@ -365,14 +330,18 @@ void Client::PrepareScenes()
     boardWidget = HexBoard::Create(boardInfo, &board, 70, UiColors::boardTileColor);
     sceneInGame->AddChild(boardWidget);
 
-    boardWidget->SetPressCallback([this](HexBoard&, const HexBoardHit& hit) {
+    boardWidget->SetPressCallback([this](HexBoard& board, const HexBoardHit& hit) {
         switch (hit.kind)
         {
             case HexHitKind::Vertex:
                 if (hit.vertexObject)
-                    std::cout << "vertex pressed: " << hit.vertexObject->getRow() << ","
-                              << hit.vertexObject->getColumn() << '\n';
+                {
+                    auto pos = board.AbsoluteVertexPosition(hit.vertex);
+                    std::cout << "vertex pressed: " << pos.x << ","
+                              << pos.y << '\n';
+                            
                 break;
+                }
             case HexHitKind::Edge:
                 if (hit.edgeObject)
                     std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","

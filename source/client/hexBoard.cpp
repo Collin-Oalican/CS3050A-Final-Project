@@ -143,6 +143,16 @@ glm::vec2 HexBoard::VertexPosition(const HexVertexId& id) const
     };
 }
 
+glm::vec2 HexBoard::BoardCenter() const
+{
+    return glm::vec2(GetAbsolutePosition()) + glm::vec2(size) * 0.5f;
+}
+
+glm::vec2 HexBoard::AbsoluteVertexPosition(const HexVertexId& id) const
+{
+    return BoardCenter() + VertexPosition(id);
+}
+
 HexVertexId HexBoard::ToHexVertexId(int row, int col)
 {
     if (row < 0 || row >= 6)
@@ -223,8 +233,7 @@ Edge* HexBoard::GetEdgeObject(const HexEdgeId& id) const
 
 HexBoardHit HexBoard::HitTest(const glm::ivec2& pixel) const
 {
-    const glm::vec2 boardCenter = glm::vec2(GetAbsolutePosition()) + glm::vec2(size) * 0.5f;
-    const glm::vec2 point = glm::vec2(pixel) - boardCenter;
+    const glm::vec2 point = glm::vec2(pixel) - BoardCenter();
 
     float bestVertexDistance = vertexTolerance;
     HexVertexId bestVertex{};

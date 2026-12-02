@@ -79,6 +79,9 @@ public:
     static bool FromHexVertexId(const HexVertexId& id, int& row, int& col);
     static HexEdgeId ToHexEdgeId(const Edge& edge);
     static bool FromHexEdgeId(const HexEdgeId& id, int& row1, int& col1, int& row2, int& col2);
+    glm::vec2 VertexPosition(const HexVertexId& id) const;
+    glm::vec2 BoardCenter() const;
+    glm::vec2 AbsoluteVertexPosition(const HexVertexId& id) const;
 
     void SetBoard(Board* newBoard);
     void SetPressCallback(const PressCallback& cb);
@@ -97,7 +100,6 @@ protected:
 private:
     void BuildTiles();
     HexVertexId TileCorner(int q, int r, int corner) const;
-    glm::vec2 VertexPosition(const HexVertexId& id) const;
     glm::vec2 TileCenter(int q, int r) const;
     Vertex* GetVertexObject(const HexVertexId& id) const;
     Edge* GetEdgeObject(const HexEdgeId& id) const;
