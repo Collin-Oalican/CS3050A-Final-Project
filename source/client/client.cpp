@@ -743,8 +743,12 @@ int Client::buildRoad(const Edge& edge)
 	int ret = server.send(buff,sizeof(buff));
 	return ret;
 }
+
 int Client::buildSettlement(const Vertex& vertex)
 {
+    // TODO:does the client side widget need to be regenerated if the server returns a failure?
+    // could get desynced - Collin O
+    
     auto id = boardWidget->ToHexVertexId(vertex.getRow(), vertex.getColumn());
     auto pos = boardWidget->VertexPosition(id); // relative position from the center of the board
 
