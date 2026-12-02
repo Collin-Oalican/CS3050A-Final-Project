@@ -225,6 +225,10 @@ Renderer::Renderer(SDL_Window* window)
 
     // this is not good
     TextBox::renderer = this;
+
+    // enable vsync to avoid cooking your gpu
+    if (!SDL_GL_SetSwapInterval(1))
+        SDL_Log("Unable to enable vsync: %s", SDL_GetError());
 }
 
 Renderer::~Renderer()

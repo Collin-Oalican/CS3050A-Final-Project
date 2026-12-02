@@ -6,7 +6,10 @@
 #include "pane.h"
 #include "renderer.h"
 #include "textBox.h"
+
 #include <SDL3/SDL_timer.h>
+
+#include <atomic>
 
 Client::Client()
 {
@@ -653,6 +656,8 @@ int Client::ConnectToServer(const char* ip_, const char* port)
 	return 0;
 }
 
+std::atomic<bool> inputReady = false;
+
 int asyncReadCin(std::mutex* mut, std::string* output)
 {
 	std::lock_guard<std::mutex> guard(*mut);
@@ -666,6 +671,8 @@ int asyncReadCin(std::mutex* mut, std::string* output)
 		i = output->find('\r');
 		output->erase(i);
 	}
+
+	inputReady.store(true, std::memory_order::release);
 
 	// cast to get it to compile double check this maybe - Collin O
 	return static_cast<int>(output->size());
@@ -690,8 +697,12 @@ int Client::init(int _hostPort)
 
 int Client::handleInput()
 {
+	if (!inputReady.load(std::memory_order::acquire))
+		return 0;
+
 	if(inputMut.try_lock())
 	{
+		inputReady.store(false, std::memory_order::relaxed);
 		std::cout<<input<<std::endl;
 		if(input.compare("q\r") == 0 || input.compare("q") == 0)
 		{
@@ -975,7 +986,8 @@ int Client::MainLoop()
 	while(isRunning)
 	{
 		// TODO: maybe don't sleep for so long lol
-		std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        // UPDATE: should be fixed with vsync now
+		// std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		handleInput();
 
 		if(server.Connected())
@@ -1046,6 +1058,8 @@ void Client::Render(uint64_t& t0, uint64_t& perfFreq)
 		}
 		gui->HandleEvent(event);
 	}
+
+
 
 	gui->Update(deltaTime);
 	gui->Render();
