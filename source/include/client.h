@@ -57,9 +57,11 @@ class Client
 	private:
 		int SpawnServer(int port);
 		PlayerState playerState = PlayerState(0);
+		glm::vec3 playerColors[4] = {{1,0,0},{0,1,0},{0,0,1},{1,0,1}};
 		Board board; // local copy
 		Socket server;
 		bool isMyTurn;
+		int turnNum;
 		bool isRunning;
 		bool localServer;
 		int hostPort;
@@ -71,6 +73,13 @@ class Client
 		Socket* localSocket;
 		Socket* clientSocket;
 		//Server* serverObj; 
+		enum UIModeEnum{
+			NORMAL,
+			PLACE_ROAD,
+			ROAD_CARD
+		};
+		UIModeEnum UIMode;
+		Edge* queuedRoad;
 
         SDL_Window* window = nullptr;
 

@@ -20,6 +20,8 @@ Client::Client()
 	ip = "";
 	localServer = false;
 	localSocket = nullptr;
+	queuedRoad = NULL;
+	UIMode = NORMAL; 
 	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS))
 	{
 		SDL_Log("Error in init %s\n", SDL_GetError());
@@ -344,9 +346,28 @@ void Client::PrepareScenes()
                 break;
                 }
             case HexHitKind::Edge:
-                if (hit.edgeObject)
+                if (hit.edgeObject){
                     std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
                               << hit.edgeObject->getColumn() << '\n';
+					if(hit.edgeObject->getOwnerId() == -1){
+						if(UIMode == PLACE_ROAD)
+						{
+							buildRoad(*hit.edgeObject);
+						}
+						else if(UIMode == ROAD_CARD)
+						{
+							if(queuedRoad == NULL)
+							{
+								queuedRoad = hit.edgeObject;
+							}
+							else
+							{
+								doRoadBuilding(*hit.edgeObject,*queuedRoad);
+								queuedRoad = NULL;
+							}
+						}
+					}
+				}
                 break;
             case HexHitKind::Tile:
                 if (hit.tile)
@@ -387,10 +408,38 @@ void Client::PreparePlayerMenu()
 		.position{ 0, 0 },
 		.size{ 400, 60},
 		.bgColor = {0,0,0,0.5},
-		.cornerRounding = 0.0f
+		.cornerRounding = 0.1f
 	};
     playerMenu = Pane::Create(playerMenuInfo);
     sceneInGame->AddChild(playerMenu);
+	for ( int i = 0; i < 4; i++)
+	{
+		Widget::CreateInfo playerInfo {
+		.name = "player-"+std::to_string(i)+"-background",
+		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.position{ i * 100 + 10, 0 },
+		.size{ 80, 40},
+		.bgColor = {1,1,1,0},
+		.cornerRounding = 0.1f
+		};
+		Widget::CreateInfo playerTextInfo {
+		.name = "player-"+std::to_string(i)+"-text",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ 0, 0 },
+		.size{},
+		.bgColor = {playerColors[i],1},
+		.cornerRounding = 0.1f
+		};
+    	auto playerDisplay = Pane::Create(playerInfo);
+    	auto playerText = TextBox::Create(playerTextInfo);
+		playerMenu->AddChild(playerDisplay);
+		playerDisplay->AddChild(playerText);
+    	playerText->SetText("P:"+std::to_string(i));
+    	playerText->SetFontSize(24);
+
+	}
 }
 void Client::PrepareCardMenu()
 {
@@ -513,6 +562,17 @@ void Client::PrepareMoveMenu()
     passButton->SetText("Pass");
     passButton->SetFontSize(28);
 	passButton->SetPressFunction([this](Button&) { passTurn();});
+}
+
+
+void refreshCardMenu()
+{
+	//TODO
+}
+
+void refreshBoardDisplay()
+{
+	//TODO
 }
 
 Client::~Client()
@@ -890,6 +950,11 @@ int Client::HandleMessage()
 					struct PlayerStateData data;
 					std::memcpy(&data,&buff[used+13],sizeof(struct PlayerStateData));
 					playerState.setData(data);
+					auto widget = playerMenu->children.at(playerState.getPlayerId())->children.at(0).get();
+					std::cout<<"player"<<playerState.getPlayerId()<<std::endl;
+					auto textBox =static_cast<TextBox*>(widget);
+					textBox->SetText("You");
+					refreshCardMenu();
 					used += 14+sizeof(struct PlayerStateData);
 				}
 				else if(std::memcmp("BOARD_STATE:",&buff[used],12) == 0 && read-used >= (int)(13+sizeof(struct BoardData)))
@@ -898,6 +963,7 @@ int Client::HandleMessage()
 					struct BoardData data;
 					std::memcpy(&data,&buff[used+12],sizeof(struct BoardData));
 					board.setData(data);
+					refreshBoardDisplay();
 					used += 13+sizeof(struct BoardData);
 				}
 				else if(std::memcmp("TURN:",&buff[used],5) == 0 && read-used >= (int)(6))
@@ -912,6 +978,20 @@ int Client::HandleMessage()
 					else
 					{
 						isMyTurn = false;
+					}
+					for(int i = 0; i<4; ++i)
+					{
+						auto widget = playerMenu->children.at(i).get();
+						auto pane =static_cast<Pane*>(widget);
+						std::cout<<"pane:"<<i<<std::endl;
+						if(i==id)
+						{
+							pane->SetColor({1,1,1,0.8});
+						}
+						else
+						{
+							pane->SetColor({1,1,1,0});
+						}
 					}
 					used += 6;
 				}
@@ -945,6 +1025,7 @@ int Client::HandleMessage()
 		else if((revent & (POLLRDHUP | POLLHUP)) !=0)
 		{
 			server.close();
+			gui->root = sceneMainMenu;
 			std::cout<<"disconnected"<<std::endl;
 		}
 		else if((revent & POLLNVAL) !=0)

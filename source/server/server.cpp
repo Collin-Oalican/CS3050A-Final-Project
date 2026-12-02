@@ -5,11 +5,12 @@ Server::Server()
 	adminSocket = NULL;
 	adminSocket = new Socket();
 	serverSocket = Socket();
+	log.open("server.log",std::ios::out | std::ios::trunc);
 	players = std::vector<PlayerState>();
 	for(int i = 0; i<4; i++){
 		players.push_back(PlayerState(i));
+		log << "player:"<<players.at(i).getPlayerId()<<std::endl;
 	}
-	log.open("server.log",std::ios::out | std::ios::trunc);
 
 
 }
@@ -104,7 +105,6 @@ int Server::PlayerStateToMessage(int playerId, char* packet)
 	struct PlayerStateData playDat = players[playerId].getPacket();
 	std::memcpy(&packet[13],&playDat,sizeof(playDat));
 	packet[13+sizeof(playDat)] = '\0';
-
 
 	return 14+sizeof(playDat);
 }
