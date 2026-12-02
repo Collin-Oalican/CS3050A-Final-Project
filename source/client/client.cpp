@@ -383,6 +383,53 @@ void Client::PrepareScenes()
                 break;
         }
     });
+	PrepareMoveMenu();
+}
+
+void Client::PrepareMoveMenu()
+{
+	auto exitFn = [this](Button&) {
+        std::cout << "exit\n";
+        Stop();
+    };
+    auto flashOnHover = [](Widget& w) {
+        Pane& self = static_cast<Pane&>(w);
+        self.SetColor(glm::vec4{1.0});
+    };
+
+    auto disableFlash = [=](Widget& w) {
+        Pane& self = static_cast<Pane&>(w);
+        self.SetColor(UiColors::mainMenuButtonColor);
+    };
+	Widget::CreateInfo exitButtonTextInfo{
+		.name = "game-exit-button",
+		.anchor = Widget::LayoutOrigin::TOP_LEFT,
+		.pivot = Widget::LayoutOrigin::TOP_LEFT,
+		.position{ 0, 0 },
+		.size{},
+		.bgColor = {1,1,1,1},
+		.cornerRounding = 0.0f,
+		.hoverEnteredCb = flashOnHover,
+        .hoverExitedCb = disableFlash
+	};
+    auto exitButton= TextBox::Create(exitButtonTextInfo);
+    sceneInGame->AddChild(exitButton);
+    exitButton->SetText("Exit");
+    exitButton->SetFontSize(36);
+	exitButton->SetPressFunction(exitFn);
+
+
+	Widget::CreateInfo moveMenuInfo {
+		.name = "move-menu-board",
+		.anchor = Widget::LayoutOrigin::MIDDLE_RIGHT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_RIGHT,
+		.position{ 0, 0 },
+		.size{ 150, 200},
+		.bgColor = {0,0,0,0.5},
+		.cornerRounding = 0.0f
+	};
+    moveMenu = Pane::Create(moveMenuInfo);
+    sceneInGame->AddChild(moveMenu);
 }
 
 Client::~Client()

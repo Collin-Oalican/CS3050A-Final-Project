@@ -88,12 +88,17 @@ class Client
         std::shared_ptr<Widget> sceneMainMenu;
         std::shared_ptr<Widget> sceneInGame;
         std::shared_ptr<HexBoard> boardWidget;
+        std::shared_ptr<Widget> moveMenu;
+        std::shared_ptr<Widget> cardMenu;
+        std::shared_ptr<Widget> chatMenu;
+        std::shared_ptr<Widget> playerMenu;
         std::shared_ptr<TextInputField> playerNameField;
         std::shared_ptr<TextInputField> connectionIPField;
         std::shared_ptr<TextInputField> portField;
 		std::unique_ptr<Gui> gui;
 
         void PrepareScenes();
+		void PrepareMoveMenu();
 
 		int doKnight(int tileIndex, int targetPlayerId);
 		int doYearOfPlenty(Tile::Resource resource1, Tile::Resource resource2);
