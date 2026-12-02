@@ -6,6 +6,8 @@
 #include "pane.h"
 #include "renderer.h"
 #include "textBox.h"
+#include "structureWidget.h"
+#include "vertex.h"
 
 #include <SDL3/SDL_timer.h>
 
@@ -337,9 +339,8 @@ void Client::PrepareScenes()
                 if (hit.vertexObject)
                 {
                     auto pos = board.AbsoluteVertexPosition(hit.vertex);
-                    std::cout << "vertex pressed: " << pos.x << ","
-                              << pos.y << '\n';
-                            
+                    auto ret = buildSettlement(*hit.vertexObject);
+                    std::cout << "vertex pressed: " << pos.x << "," << pos.y << ' ' << ret << '\n';
                 break;
                 }
             case HexHitKind::Edge:
@@ -730,7 +731,7 @@ int Client::handleInput()
 	return 0;
 }
 
-int Client::buildRoad(Edge& edge)
+int Client::buildRoad(const Edge& edge)
 {
 	//send playerId and edge
 	// edge has col and row
@@ -742,8 +743,24 @@ int Client::buildRoad(Edge& edge)
 	int ret = server.send(buff,sizeof(buff));
 	return ret;
 }
-int Client::buildSettlement(Vertex& vertex)
+int Client::buildSettlement(const Vertex& vertex)
 {
+    auto id = boardWidget->ToHexVertexId(vertex.getRow(), vertex.getColumn());
+    auto pos = boardWidget->VertexPosition(id); // relative position from the center of the board
+
+    const int myId = 1; // this probably exists somehwere idk - Collin O
+
+	Widget::CreateInfo settlementWidgetInfo {
+        .name = std::format("settlement-widget-{}-{}-team:{}", vertex.getRow(), vertex.getColumn(), myId),
+        .anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
+        .pivot = Widget::LayoutOrigin::CENTER,
+        .position = pos,
+        .size{ 10, 10 },
+        .cornerRounding = 0.0f
+    };
+    auto settlementWidget = StructureWidget::Create(settlementWidgetInfo, myId, BuildingType::SETTLEMENT);
+    boardWidget->AddChild(settlementWidget);
+
 	//send playerId vertex i,j
 	//each edge is two indexes for the position in the vertex array
 	char buff[20];
@@ -756,7 +773,7 @@ int Client::buildSettlement(Vertex& vertex)
 	//seems too complicated
 	return ret;
 }
-int Client::buildCity(Vertex& vertex)
+int Client::buildCity(const Vertex& vertex)
 {
 	//send playerId vertex i,j
 	//each edge is two indexes for the position in the vertex array
@@ -1027,8 +1044,6 @@ void Client::Render(uint64_t& t0, uint64_t& perfFreq)
 		}
 		gui->HandleEvent(event);
 	}
-
-
 
 	gui->Update(deltaTime);
 	gui->Render();

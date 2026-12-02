@@ -82,7 +82,7 @@ public:
 
     virtual void PostCreate() {}
 
-    void AddChild(const std::shared_ptr<Widget>& child);
+    virtual void AddChild(const std::shared_ptr<Widget>& child);
 
     // returns true if the event was handled, false if not
     virtual bool HandleEvent(const SDL_Event& event) = 0;

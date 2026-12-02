@@ -4,6 +4,7 @@
 #include "board.h"
 #include "hexWidget.h"
 #include "pane.h"
+#include "structureWidget.h"
 
 #include <glm/glm.hpp>
 
@@ -72,6 +73,8 @@ public:
 
     virtual ~HexBoard() = default;
 
+    virtual void AddChild(const std::shared_ptr<Widget>& child) override;
+
     static glm::ivec2 BoardSize(int hexSize);
 
     // board vertex row/column to axial
@@ -93,6 +96,8 @@ public:
     HexBoardHit HitTest(const glm::ivec2& pixel) const;
 
     std::vector<std::shared_ptr<HexWidget>> tiles;
+
+    std::vector<std::shared_ptr<StructureWidget>> structures;
 
 protected:
     HexBoard(const CreateInfo& info, Board* initialBoard, int hexSize, const glm::vec4& tileColor);

@@ -108,9 +108,9 @@ class Client
 		int doRoadBuilding(Edge& edge1, Edge& edge2);
 		int doMonopoly(Tile::Resource resource);
 
-		int buildRoad(Edge& edge);
-		int buildSettlement( Vertex& vertex);
-		int buildCity(Vertex& vertex);
+		int buildRoad(const Edge& edge);
+		int buildSettlement(const Vertex& vertex);
+		int buildCity(const Vertex& vertex);
 		int buildDevelopmentCard();
 		int doProductionPhase();
 		int passTurn();

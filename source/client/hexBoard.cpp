@@ -1,7 +1,9 @@
 #include "hexBoard.h"
+#include "structureWidget.h"
 
 #include <algorithm>
 #include <cmath>
+#include <memory>
 #include <string>
 
 namespace
@@ -55,6 +57,14 @@ bool HexGridWidget::IsInside(const glm::ivec2& pos) const
 HexGridWidget::HexGridWidget(const CreateInfo& info)
     : Pane(info)
 {
+}
+
+void HexBoard::AddChild(const std::shared_ptr<Widget>& child)
+{
+    Widget::AddChild(child);
+    // at this point lets just use rtti lol
+    if (auto structure = std::dynamic_pointer_cast<StructureWidget>(child))
+        structures.emplace_back(structure);
 }
 
 glm::ivec2 HexBoard::BoardSize(int hexSize)
