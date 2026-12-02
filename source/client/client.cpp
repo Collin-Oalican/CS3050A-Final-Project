@@ -37,14 +37,14 @@ Client::Client()
 
 	renderer = std::make_unique<Renderer>(window);
 
-    PrepareScenes();
+	PrepareScenes();
 
 	gui = std::make_unique<Gui>(*renderer, sceneMainMenu);
 }
 
 void Client::PrepareScenes()
 {
-    using namespace UiColors;
+	using namespace UiColors;
 
 	Widget::CreateInfo rootPaneInfo {
 		.name = "main-menu-root",
@@ -66,101 +66,101 @@ void Client::PrepareScenes()
 		.bgColor = mainMenuBannerColor,
 		.cornerRounding = 0.0f
 	};
-    auto titleBanner = TextBox::Create(titleBannerInfo);
-    sceneMainMenu->AddChild(titleBanner);
-    titleBanner->SetText("Catan");
-    titleBanner->SetFontSize(72);
+	auto titleBanner = TextBox::Create(titleBannerInfo);
+	sceneMainMenu->AddChild(titleBanner);
+	titleBanner->SetText("Catan");
+	titleBanner->SetFontSize(72);
 
-    Widget::CreateInfo nameBoxInfo {
-        .name = "main-menu-player-name-background",
-        .anchor = Widget::LayoutOrigin::TOP_CENTER,
-        .pivot = Widget::LayoutOrigin::TOP_CENTER,
-        .position{ 0, 160 },
-        .size{ 240, 40 },
-        .bgColor = { 0.2f, 0.2f, 0.2f, 1.0f },
-        .cornerRounding = 0.1f
-    };
-    auto nameBox = Pane::Create(nameBoxInfo);
-    sceneMainMenu->AddChild(nameBox);
+	Widget::CreateInfo nameBoxInfo {
+		.name = "main-menu-player-name-background",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 160 },
+		.size{ 240, 40 },
+		.bgColor = { 0.2f, 0.2f, 0.2f, 1.0f },
+		.cornerRounding = 0.1f
+	};
+	auto nameBox = Pane::Create(nameBoxInfo);
+	sceneMainMenu->AddChild(nameBox);
 
-    auto submitName = [this](Widget& w) {
-        auto& f = static_cast<TextInputField&>(w);
-        playerState.setPlayerName(f.GetText());
-    };
+	auto submitName = [this](Widget& w) {
+		auto& f = static_cast<TextInputField&>(w);
+		playerState.setPlayerName(f.GetText());
+	};
 
-    Widget::CreateInfo playerNameInfo {
-        .name = "main-menu-player-name-field",
-        .anchor = Widget::LayoutOrigin::CENTER,
-        .pivot = Widget::LayoutOrigin::CENTER,
-        .position{ 0, 0 },
-        .size{ 220, 32 },
-        .bgColor = { 1.0f, 1.0f, 1.0f, 1.0f },
-        .cornerRounding = 0.0f,
-        .focusLostCb = submitName // just submit the name every time you are done typing or click off
-    };
-    playerNameField = TextInputField::Create(playerNameInfo);
-    playerNameField->SetFontSize(20);
-    playerNameField->SetMaxLength(64);
-    playerNameField->SetPlaceholder("Username");
-    playerNameField->SetOnSubmit([this](TextInputField&) {
-        gui->ClearFocusedWidget();
-    });
-    playerNameField->SetOnBlur([this]() {
-        if (gui)
-            gui->ClearFocusedWidget();
-    });
-    nameBox->AddChild(playerNameField);
+	Widget::CreateInfo playerNameInfo {
+		.name = "main-menu-player-name-field",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ 0, 0 },
+		.size{ 220, 32 },
+		.bgColor = { 1.0f, 1.0f, 1.0f, 1.0f },
+		.cornerRounding = 0.0f,
+		.focusLostCb = submitName // just submit the name every time you are done typing or click off
+	};
+	playerNameField = TextInputField::Create(playerNameInfo);
+	playerNameField->SetFontSize(20);
+	playerNameField->SetMaxLength(64);
+	playerNameField->SetPlaceholder("Username");
+	playerNameField->SetOnSubmit([this](TextInputField&) {
+		gui->ClearFocusedWidget();
+	});
+	playerNameField->SetOnBlur([this]() {
+		if (gui)
+			gui->ClearFocusedWidget();
+	});
+	nameBox->AddChild(playerNameField);
 
-    auto flashOnHover = [](Widget& w) {
-        Pane& self = static_cast<Pane&>(w);
-        self.SetColor(glm::vec4{1.0});
-    };
+	auto flashOnHover = [](Widget& w) {
+		Pane& self = static_cast<Pane&>(w);
+		self.SetColor(glm::vec4{1.0});
+	};
 
-    auto disableFlash = [=](Widget& w) {
-        Pane& self = static_cast<Pane&>(w);
-        self.SetColor(mainMenuButtonColor);
-    };
+	auto disableFlash = [=](Widget& w) {
+		Pane& self = static_cast<Pane&>(w);
+		self.SetColor(mainMenuButtonColor);
+	};
 
 
-    Widget::CreateInfo connectIPBoxInfo {
-        .name = "main-menu-connection-ip-background",
-        .anchor = Widget::LayoutOrigin::CENTER,
-        .pivot = Widget::LayoutOrigin::CENTER,
-        .position{ 0, 0 }, 
-        .size{ 240, 40 },
-        .bgColor = { 0.2f, 0.2f, 0.2f, 1.0f },
-        .cornerRounding = 0.1f
-    };
-    auto ipBox = Pane::Create(connectIPBoxInfo);
-    sceneMainMenu->AddChild(ipBox);
+	Widget::CreateInfo connectIPBoxInfo {
+		.name = "main-menu-connection-ip-background",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ 0, 0 }, 
+		.size{ 240, 40 },
+		.bgColor = { 0.2f, 0.2f, 0.2f, 1.0f },
+		.cornerRounding = 0.1f
+	};
+	auto ipBox = Pane::Create(connectIPBoxInfo);
+	sceneMainMenu->AddChild(ipBox);
 
-    auto submitIP = [this](Widget& w) {
-        auto& f = static_cast<TextInputField&>(w);
-        ip = f.GetText();
-    };
+	auto submitIP = [this](Widget& w) {
+		auto& f = static_cast<TextInputField&>(w);
+		ip = f.GetText();
+	};
 
-    Widget::CreateInfo connectIPInfo {
-        .name = "main-menu-connection-ip-field",
-        .anchor = Widget::LayoutOrigin::CENTER,
-        .pivot = Widget::LayoutOrigin::CENTER,
-        .position{ 0, 0 },
-        .size{ 220, 32 },
-        .bgColor = { 1.0f, 1.0f, 1.0f, 1.0f },
-        .cornerRounding = 0.0f,
-        .focusLostCb = submitIP // just submit the name every time you are done typing or click off
-    };
-    connectionIPField = TextInputField::Create(connectIPInfo);
-    connectionIPField->SetFontSize(20);
-    connectionIPField->SetMaxLength(64);
-    connectionIPField->SetPlaceholder("IP");
-    connectionIPField->SetOnSubmit([this](TextInputField&) {
-        gui->ClearFocusedWidget();
-    });
-    connectionIPField->SetOnBlur([this]() {
-        if (gui)
-            gui->ClearFocusedWidget();
-    });
-    ipBox->AddChild(connectionIPField);
+	Widget::CreateInfo connectIPInfo {
+		.name = "main-menu-connection-ip-field",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ 0, 0 },
+		.size{ 220, 32 },
+		.bgColor = { 1.0f, 1.0f, 1.0f, 1.0f },
+		.cornerRounding = 0.0f,
+		.focusLostCb = submitIP // just submit the name every time you are done typing or click off
+	};
+	connectionIPField = TextInputField::Create(connectIPInfo);
+	connectionIPField->SetFontSize(20);
+	connectionIPField->SetMaxLength(64);
+	connectionIPField->SetPlaceholder("IP");
+	connectionIPField->SetOnSubmit([this](TextInputField&) {
+		gui->ClearFocusedWidget();
+	});
+	connectionIPField->SetOnBlur([this]() {
+		if (gui)
+			gui->ClearFocusedWidget();
+	});
+	ipBox->AddChild(connectionIPField);
 
 	Widget::CreateInfo connectButtonInfo {
 		.name = "main-menu-connect-widget",
@@ -170,42 +170,42 @@ void Client::PrepareScenes()
 		.size{},
 		.bgColor = mainMenuButtonColor,
 		.cornerRounding = 0.0f,
-        .hoverEnteredCb = flashOnHover,
-        .hoverExitedCb = disableFlash
+		.hoverEnteredCb = flashOnHover,
+		.hoverExitedCb = disableFlash
 	};
-    auto connectButton = TextBox::Create(connectButtonInfo);
-    sceneMainMenu->AddChild(connectButton);
-    connectButton->SetText("Connect");
-    connectButton->SetFontSize(36);
-    connectButton->SetPressFunction([this](Button&) {
-        playerState.setPlayerName(playerNameField->GetText());
-        ip = connectionIPField->GetText();
+	auto connectButton = TextBox::Create(connectButtonInfo);
+	sceneMainMenu->AddChild(connectButton);
+	connectButton->SetText("Connect");
+	connectButton->SetFontSize(36);
+	connectButton->SetPressFunction([this](Button&) {
+		playerState.setPlayerName(playerNameField->GetText());
+		ip = connectionIPField->GetText();
 		//default port
-        int ret = 1;
-        if(hostPort <= 0)
-            return false;
-        ret = ConnectToServer(ip.c_str(), std::to_string(hostPort).c_str());
-        if(ret != 0)
-            return false;
+		int ret = 1;
+		if(hostPort <= 0)
+			return false;
+		ret = ConnectToServer(ip.c_str(), std::to_string(hostPort).c_str());
+		if(ret != 0)
+			return false;
 
-        gui->root = sceneInGame;
-        return true;
-    });
+		gui->root = sceneInGame;
+		return true;
+	});
 
 	Widget::CreateInfo portBoxInfo {
-        .name = "main-menu-port-background",
-        .anchor = Widget::LayoutOrigin::CENTER,
-        .pivot = Widget::LayoutOrigin::CENTER,
-        .position{ 0, 100 }, 
-        .size{ 240, 40 },
-        .bgColor = { 0.2f, 0.2f, 0.2f, 1.0f },
-        .cornerRounding = 0.1f
-    };
-    auto portBox = Pane::Create(portBoxInfo);
-    sceneMainMenu->AddChild(portBox);
+		.name = "main-menu-port-background",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ 0, 100 }, 
+		.size{ 240, 40 },
+		.bgColor = { 0.2f, 0.2f, 0.2f, 1.0f },
+		.cornerRounding = 0.1f
+	};
+	auto portBox = Pane::Create(portBoxInfo);
+	sceneMainMenu->AddChild(portBox);
 
-    auto submitPort = [this](Widget& w) {
-        auto& f = static_cast<TextInputField&>(w);
+	auto submitPort = [this](Widget& w) {
+		auto& f = static_cast<TextInputField&>(w);
 		std::string port = f.GetText();
 		try
 		{
@@ -222,30 +222,30 @@ void Client::PrepareScenes()
 			hostPort = -1;
 		}
 		return true;
-    };
+	};
 
-    Widget::CreateInfo portInfo {
-        .name = "main-menu-port-field",
-        .anchor = Widget::LayoutOrigin::CENTER,
-        .pivot = Widget::LayoutOrigin::CENTER,
-        .position{ 0, 0 },
-        .size{ 220, 32 },
-        .bgColor = { 1.0f, 1.0f, 1.0f, 1.0f },
-        .cornerRounding = 0.0f,
-        .focusLostCb = submitPort // just submit the name every time you are done typing or click off
-    };
-    portField = TextInputField::Create(portInfo);
-    portField->SetFontSize(20);
-    portField->SetMaxLength(64);
-    portField->SetPlaceholder("PORT");
-    portField->SetOnSubmit([this](TextInputField&) {
-        gui->ClearFocusedWidget();
-    });
-    portField->SetOnBlur([this]() {
-        if (gui)
-            gui->ClearFocusedWidget();
-    });
-    portBox->AddChild(portField);
+	Widget::CreateInfo portInfo {
+		.name = "main-menu-port-field",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ 0, 0 },
+		.size{ 220, 32 },
+		.bgColor = { 1.0f, 1.0f, 1.0f, 1.0f },
+		.cornerRounding = 0.0f,
+		.focusLostCb = submitPort // just submit the name every time you are done typing or click off
+	};
+	portField = TextInputField::Create(portInfo);
+	portField->SetFontSize(20);
+	portField->SetMaxLength(64);
+	portField->SetPlaceholder("PORT");
+	portField->SetOnSubmit([this](TextInputField&) {
+		gui->ClearFocusedWidget();
+	});
+	portField->SetOnBlur([this]() {
+		if (gui)
+			gui->ClearFocusedWidget();
+	});
+	portBox->AddChild(portField);
 
 	//============================================
 	Widget::CreateInfo hostButtonInfo {
@@ -256,24 +256,24 @@ void Client::PrepareScenes()
 		.size{},
 		.bgColor = mainMenuButtonColor,
 		.cornerRounding = 0.0f,
-        .hoverEnteredCb = flashOnHover,
-        .hoverExitedCb = disableFlash
+		.hoverEnteredCb = flashOnHover,
+		.hoverExitedCb = disableFlash
 	};
-    auto hostButton = TextBox::Create(hostButtonInfo);
-    sceneMainMenu->AddChild(hostButton);
-    hostButton->SetText("Host");
-    hostButton->SetFontSize(36);
-    hostButton->SetPressFunction([this](Button&) { 
+	auto hostButton = TextBox::Create(hostButtonInfo);
+	sceneMainMenu->AddChild(hostButton);
+	hostButton->SetText("Host");
+	hostButton->SetFontSize(36);
+	hostButton->SetPressFunction([this](Button&) { 
 		//default port
-        int ret = 1;
-        if(hostPort <= 0)
-            return false;
-        ret = SpawnServer(hostPort); 
-        if(ret != 0)
-            return false;
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-        ret = ConnectToServer("127.0.0.1", std::to_string(hostPort).c_str());
-        if(ret != 0){
+		int ret = 1;
+		if(hostPort <= 0)
+			return false;
+		ret = SpawnServer(hostPort); 
+		if(ret != 0)
+			return false;
+		std::this_thread::sleep_for(std::chrono::milliseconds(100));
+		ret = ConnectToServer("127.0.0.1", std::to_string(hostPort).c_str());
+		if(ret != 0){
 			localSocket->send("QUIT\n");
 			// if the server is still running wait for it
 			if(serverThread->joinable())
@@ -282,17 +282,17 @@ void Client::PrepareScenes()
 				serverThread->join();
 				serverThread = NULL;
 			}
-            return false;
+			return false;
 		}
 
-        gui->root = sceneInGame;
-        return true;
-    });
+		gui->root = sceneInGame;
+		return true;
+	});
 
 	auto exitFn = [this](Button&) {
-        std::cout << "exit\n";
-        Stop();
-    };
+		std::cout << "exit\n";
+		Stop();
+	};
 
 	Widget::CreateInfo exitButtonTextInfo{
 		.name = "main-menu-exit-button",
@@ -302,13 +302,13 @@ void Client::PrepareScenes()
 		.size{},
 		.bgColor = mainMenuButtonColor,
 		.cornerRounding = 0.0f,
-        .hoverEnteredCb = flashOnHover,
-        .hoverExitedCb = disableFlash
+		.hoverEnteredCb = flashOnHover,
+		.hoverExitedCb = disableFlash
 	};
-    auto exitButton= TextBox::Create(exitButtonTextInfo);
-    sceneMainMenu->AddChild(exitButton);
-    exitButton->SetText("Exit");
-    exitButton->SetFontSize(36);
+	auto exitButton= TextBox::Create(exitButtonTextInfo);
+	sceneMainMenu->AddChild(exitButton);
+	exitButton->SetText("Exit");
+	exitButton->SetFontSize(36);
 	exitButton->SetPressFunction(exitFn);
 
 	Widget::CreateInfo inGameRootInfo {
@@ -331,24 +331,24 @@ void Client::PrepareScenes()
 		.bgColor = inGameBgColor,
 		.cornerRounding = 0.0f
 	};
-    boardWidget = HexBoard::Create(boardInfo, &board, 70, UiColors::boardTileColor);
-    sceneInGame->AddChild(boardWidget);
+	boardWidget = HexBoard::Create(boardInfo, &board, 70, UiColors::boardTileColor);
+	sceneInGame->AddChild(boardWidget);
 
-    boardWidget->SetPressCallback([this](HexBoard& board, const HexBoardHit& hit) {
-        switch (hit.kind)
-        {
-            case HexHitKind::Vertex:
-                if (hit.vertexObject)
-                {
-                    auto pos = board.AbsoluteVertexPosition(hit.vertex);
-                    auto ret = buildSettlement(*hit.vertexObject);
-                    std::cout << "vertex pressed: " << pos.x << "," << pos.y << ' ' << ret << '\n';
-                break;
-                }
-            case HexHitKind::Edge:
-                if (hit.edgeObject){
-                    std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
-                              << hit.edgeObject->getColumn() << '\n';
+	boardWidget->SetPressCallback([this](HexBoard& board, const HexBoardHit& hit) {
+		switch (hit.kind)
+		{
+			case HexHitKind::Vertex:
+				if (hit.vertexObject)
+				{
+					auto pos = board.AbsoluteVertexPosition(hit.vertex);
+					auto ret = buildSettlement(*hit.vertexObject);
+					std::cout << "vertex pressed: " << pos.x << "," << pos.y << ' ' << ret << '\n';
+				break;
+				}
+			case HexHitKind::Edge:
+				if (hit.edgeObject){
+					std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
+							  << hit.edgeObject->getColumn() << '\n';
 					if(hit.edgeObject->getOwnerId() == -1){
 						if(UIMode == PLACE_ROAD)
 						{
@@ -368,15 +368,15 @@ void Client::PrepareScenes()
 						}
 					}
 				}
-                break;
-            case HexHitKind::Tile:
-                if (hit.tile)
-                    std::cout << "tile pressed: " << hit.tile->getIndex() << '\n';
-                break;
-            default:
-                break;
-        }
-    });
+				break;
+			case HexHitKind::Tile:
+				if (hit.tile)
+					std::cout << "tile pressed: " << hit.tile->getIndex() << '\n';
+				break;
+			default:
+				break;
+		}
+	});
 	PrepareMoveMenu();
 	PreparePlayerMenu();
 	PrepareCardMenu();
@@ -390,12 +390,12 @@ void Client::PrepareScenes()
 		.bgColor = {1,1,1,1},
 		.cornerRounding = 0.0f,
 		.hoverEnteredCb = flashOnHover,
-        .hoverExitedCb = disableFlash
+		.hoverExitedCb = disableFlash
 	};
-    auto gameExitButton= TextBox::Create(gameExitButtonTextInfo);
-    sceneInGame->AddChild(gameExitButton);
-    gameExitButton->SetText("Exit");
-    gameExitButton->SetFontSize(36);
+	auto gameExitButton= TextBox::Create(gameExitButtonTextInfo);
+	sceneInGame->AddChild(gameExitButton);
+	gameExitButton->SetText("Exit");
+	gameExitButton->SetFontSize(36);
 	gameExitButton->SetPressFunction(exitFn);
 }
 
@@ -410,8 +410,8 @@ void Client::PreparePlayerMenu()
 		.bgColor = {0,0,0,0.5},
 		.cornerRounding = 0.1f
 	};
-    playerMenu = Pane::Create(playerMenuInfo);
-    sceneInGame->AddChild(playerMenu);
+	playerMenu = Pane::Create(playerMenuInfo);
+	sceneInGame->AddChild(playerMenu);
 	for ( int i = 0; i < 4; i++)
 	{
 		Widget::CreateInfo playerInfo {
@@ -432,12 +432,12 @@ void Client::PreparePlayerMenu()
 		.bgColor = {playerColors[i],1},
 		.cornerRounding = 0.1f
 		};
-    	auto playerDisplay = Pane::Create(playerInfo);
-    	auto playerText = TextBox::Create(playerTextInfo);
+		auto playerDisplay = Pane::Create(playerInfo);
+		auto playerText = TextBox::Create(playerTextInfo);
 		playerMenu->AddChild(playerDisplay);
 		playerDisplay->AddChild(playerText);
-    	playerText->SetText("P:"+std::to_string(i));
-    	playerText->SetFontSize(24);
+		playerText->SetText("P:"+std::to_string(i));
+		playerText->SetFontSize(24);
 
 	}
 }
@@ -452,8 +452,8 @@ void Client::PrepareCardMenu()
 		.bgColor = {0,0,0,0.5},
 		.cornerRounding = 0.0f
 	};
-    cardMenu = Pane::Create(cardMenuInfo);
-    sceneInGame->AddChild(cardMenu);
+	cardMenu = Pane::Create(cardMenuInfo);
+	sceneInGame->AddChild(cardMenu);
 }
 void Client::PrepareChatMenu()
 {
@@ -466,8 +466,8 @@ void Client::PrepareChatMenu()
 		.bgColor = {0,0,0,0.5},
 		.cornerRounding = 0.0f
 	};
-    chatMenu = Pane::Create(chatMenuInfo);
-    sceneInGame->AddChild(chatMenu);
+	chatMenu = Pane::Create(chatMenuInfo);
+	sceneInGame->AddChild(chatMenu);
 }
 
 void Client::PrepareMoveMenu()
@@ -476,15 +476,15 @@ void Client::PrepareMoveMenu()
 	glm::vec4 buttonColor = {0.8,0.8,0,1};
 	glm::vec4 buttonUnavailColor = {0.1,0.2,1,1};
 	glm::vec4 buttonHoverColor = {1,0,0,0.6};
-    auto flashOnHover = [=](Widget& w) {
-        Pane& self = static_cast<Pane&>(w);
-        self.SetColor(buttonHoverColor);
-    };
+	auto flashOnHover = [=](Widget& w) {
+		Pane& self = static_cast<Pane&>(w);
+		self.SetColor(buttonHoverColor);
+	};
 
-    auto disableFlash = [=](Widget& w) {
-        Pane& self = static_cast<Pane&>(w);
-        self.SetColor(buttonColor);
-    };
+	auto disableFlash = [=](Widget& w) {
+		Pane& self = static_cast<Pane&>(w);
+		self.SetColor(buttonColor);
+	};
 
 	Widget::CreateInfo moveMenuInfo {
 		.name = "move-menu-board",
@@ -495,8 +495,8 @@ void Client::PrepareMoveMenu()
 		.bgColor = {0,0,0,0.7},
 		.cornerRounding = 0.1f
 	};
-    moveMenu = Pane::Create(moveMenuInfo);
-    sceneInGame->AddChild(moveMenu);
+	moveMenu = Pane::Create(moveMenuInfo);
+	sceneInGame->AddChild(moveMenu);
 
 	Widget::CreateInfo buildRoadButtonTextInfo{
 		.name = "main-menu-buildRoad-button",
@@ -506,13 +506,13 @@ void Client::PrepareMoveMenu()
 		.size{},
 		.bgColor = buttonColor,
 		.cornerRounding = 0.0f,
-        .hoverEnteredCb = flashOnHover,
-        .hoverExitedCb = disableFlash
+		.hoverEnteredCb = flashOnHover,
+		.hoverExitedCb = disableFlash
 	};
-    auto buildRoadButton= TextBox::Create(buildRoadButtonTextInfo);
-    moveMenu->AddChild(buildRoadButton);
-    buildRoadButton->SetText("Build Road");
-    buildRoadButton->SetFontSize(28);
+	auto buildRoadButton= TextBox::Create(buildRoadButtonTextInfo);
+	moveMenu->AddChild(buildRoadButton);
+	buildRoadButton->SetText("Build Road");
+	buildRoadButton->SetFontSize(28);
 
 	Widget::CreateInfo buildSettlementButtonTextInfo{
 		.name = "build-settlement-button",
@@ -522,13 +522,13 @@ void Client::PrepareMoveMenu()
 		.size{},
 		.bgColor = buttonColor,
 		.cornerRounding = 0.0f,
-        .hoverEnteredCb = flashOnHover,
-        .hoverExitedCb = disableFlash
+		.hoverEnteredCb = flashOnHover,
+		.hoverExitedCb = disableFlash
 	};
-    auto buildSettlementButton= TextBox::Create(buildSettlementButtonTextInfo);
-    moveMenu->AddChild(buildSettlementButton);
-    buildSettlementButton->SetText("Build Settlement");
-    buildSettlementButton->SetFontSize(28);
+	auto buildSettlementButton= TextBox::Create(buildSettlementButtonTextInfo);
+	moveMenu->AddChild(buildSettlementButton);
+	buildSettlementButton->SetText("Build Settlement");
+	buildSettlementButton->SetFontSize(28);
 
 	Widget::CreateInfo buildCityButtonTextInfo{
 		.name = "build-city-button",
@@ -538,13 +538,13 @@ void Client::PrepareMoveMenu()
 		.size{},
 		.bgColor = buttonColor,
 		.cornerRounding = 0.0f,
-        .hoverEnteredCb = flashOnHover,
-        .hoverExitedCb = disableFlash
+		.hoverEnteredCb = flashOnHover,
+		.hoverExitedCb = disableFlash
 	};
-    auto buildCityButton= TextBox::Create(buildCityButtonTextInfo);
-    moveMenu->AddChild(buildCityButton);
-    buildCityButton->SetText("Build City");
-    buildCityButton->SetFontSize(28);
+	auto buildCityButton= TextBox::Create(buildCityButtonTextInfo);
+	moveMenu->AddChild(buildCityButton);
+	buildCityButton->SetText("Build City");
+	buildCityButton->SetFontSize(28);
 	
 	Widget::CreateInfo passButtonTextInfo{
 		.name = "pass-button",
@@ -554,13 +554,13 @@ void Client::PrepareMoveMenu()
 		.size{},
 		.bgColor = buttonColor,
 		.cornerRounding = 0.0f,
-        .hoverEnteredCb = flashOnHover,
-        .hoverExitedCb = disableFlash
+		.hoverEnteredCb = flashOnHover,
+		.hoverExitedCb = disableFlash
 	};
-    auto passButton= TextBox::Create(passButtonTextInfo);
-    moveMenu->AddChild(passButton);
-    passButton->SetText("Pass");
-    passButton->SetFontSize(28);
+	auto passButton= TextBox::Create(passButtonTextInfo);
+	moveMenu->AddChild(passButton);
+	passButton->SetText("Pass");
+	passButton->SetFontSize(28);
 	passButton->SetPressFunction([this](Button&) { passTurn();});
 }
 
@@ -618,7 +618,7 @@ int Client::SpawnServer(int _hostPort)
 {
 	localServer = true;
 	hostPort = _hostPort;
-    std::cout << hostPort << '\n';
+	std::cout << hostPort << '\n';
 	std::cout << "Spawning Server" << std::endl;
 
 	localSocket = new Socket();
@@ -806,24 +806,24 @@ int Client::buildRoad(const Edge& edge)
 
 int Client::buildSettlement(const Vertex& vertex)
 {
-    // TODO:does the client side widget need to be regenerated if the server returns a failure?
-    // could get desynced - Collin O
-    
-    auto id = boardWidget->ToHexVertexId(vertex.getRow(), vertex.getColumn());
-    auto pos = boardWidget->VertexPosition(id); // relative position from the center of the board
+	// TODO:does the client side widget need to be regenerated if the server returns a failure?
+	// could get desynced - Collin O
+	
+	auto id = boardWidget->ToHexVertexId(vertex.getRow(), vertex.getColumn());
+	auto pos = boardWidget->VertexPosition(id); // relative position from the center of the board
 
-    const int myId = 1; // this probably exists somehwere idk - Collin O
+	const int myId = 1; // this probably exists somehwere idk - Collin O
 
 	Widget::CreateInfo settlementWidgetInfo {
-        .name = std::format("settlement-widget-{}-{}-team:{}", vertex.getRow(), vertex.getColumn(), myId),
-        .anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
-        .pivot = Widget::LayoutOrigin::CENTER,
-        .position = pos,
-        .size{ 10, 10 },
-        .cornerRounding = 0.0f
-    };
-    auto settlementWidget = StructureWidget::Create(settlementWidgetInfo, myId, BuildingType::SETTLEMENT);
-    boardWidget->AddChild(settlementWidget);
+		.name = std::format("settlement-widget-{}-{}-team:{}", vertex.getRow(), vertex.getColumn(), myId),
+		.anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position = pos,
+		.size{ 10, 10 },
+		.cornerRounding = 0.0f
+	};
+	auto settlementWidget = StructureWidget::Create(settlementWidgetInfo, myId, BuildingType::SETTLEMENT);
+	boardWidget->AddChild(settlementWidget);
 
 	//send playerId vertex i,j
 	//each edge is two indexes for the position in the vertex array
@@ -905,7 +905,7 @@ int Client::doRoadBuilding(Edge& edge1, Edge& edge2)
 	//send playerId and edge
 	// edge has col and row
 	char buff[19];
-	std::memcpy(buff,"DO_BUILD_ROAD:     ",19);
+	std::memcpy(buff,"DO_BUILD_ROAD:	 ",19);
 	buff[14] = (char)playerState.getPlayerId();
 	buff[15] = (char)edge1.getRow();
 	buff[16] = (char)edge1.getColumn();
@@ -1050,14 +1050,14 @@ int Client::MainLoop()
 	isRunning = true;
 	
 	inputThread = std::thread(asyncReadCin,&inputMut,&input);
-    //inputThread.detach(); // make it stop at program exit automatically
+	//inputThread.detach(); // make it stop at program exit automatically
 
 	uint64_t t0 = SDL_GetPerformanceCounter();
 	uint64_t perfFreq = SDL_GetPerformanceFrequency();
 	while(isRunning)
 	{
 		// TODO: maybe don't sleep for so long lol
-        // UPDATE: should be fixed with vsync now
+		// UPDATE: should be fixed with vsync now
 		// std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		handleInput();
 
