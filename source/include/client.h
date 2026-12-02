@@ -99,6 +99,9 @@ class Client
 
         void PrepareScenes();
 		void PrepareMoveMenu();
+		void PreparePlayerMenu();
+		void PrepareCardMenu();
+		void PrepareChatMenu();
 
 		int doKnight(int tileIndex, int targetPlayerId);
 		int doYearOfPlenty(Tile::Resource resource1, Tile::Resource resource2);

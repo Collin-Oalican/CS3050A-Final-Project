@@ -384,24 +384,10 @@ void Client::PrepareScenes()
         }
     });
 	PrepareMoveMenu();
-}
-
-void Client::PrepareMoveMenu()
-{
-	auto exitFn = [this](Button&) {
-        std::cout << "exit\n";
-        Stop();
-    };
-    auto flashOnHover = [](Widget& w) {
-        Pane& self = static_cast<Pane&>(w);
-        self.SetColor(glm::vec4{1.0});
-    };
-
-    auto disableFlash = [=](Widget& w) {
-        Pane& self = static_cast<Pane&>(w);
-        self.SetColor(UiColors::mainMenuButtonColor);
-    };
-	Widget::CreateInfo exitButtonTextInfo{
+	PreparePlayerMenu();
+	PrepareCardMenu();
+	PrepareChatMenu();
+	Widget::CreateInfo gameExitButtonTextInfo{
 		.name = "game-exit-button",
 		.anchor = Widget::LayoutOrigin::TOP_LEFT,
 		.pivot = Widget::LayoutOrigin::TOP_LEFT,
@@ -412,12 +398,71 @@ void Client::PrepareMoveMenu()
 		.hoverEnteredCb = flashOnHover,
         .hoverExitedCb = disableFlash
 	};
-    auto exitButton= TextBox::Create(exitButtonTextInfo);
-    sceneInGame->AddChild(exitButton);
-    exitButton->SetText("Exit");
-    exitButton->SetFontSize(36);
-	exitButton->SetPressFunction(exitFn);
+    auto gameExitButton= TextBox::Create(gameExitButtonTextInfo);
+    sceneInGame->AddChild(gameExitButton);
+    gameExitButton->SetText("Exit");
+    gameExitButton->SetFontSize(36);
+	gameExitButton->SetPressFunction(exitFn);
+}
 
+void Client::PreparePlayerMenu()
+{
+	Widget::CreateInfo playerMenuInfo {
+		.name = "player-menu-board",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 0 },
+		.size{ 400, 60},
+		.bgColor = {0,0,0,0.5},
+		.cornerRounding = 0.0f
+	};
+    playerMenu = Pane::Create(playerMenuInfo);
+    sceneInGame->AddChild(playerMenu);
+}
+void Client::PrepareCardMenu()
+{
+	Widget::CreateInfo cardMenuInfo {
+		.name = "card-menu-board",
+		.anchor = Widget::LayoutOrigin::BOTTOM_CENTER,
+		.pivot = Widget::LayoutOrigin::BOTTOM_CENTER,
+		.position{ 0, 0 },
+		.size{ 400, 100},
+		.bgColor = {0,0,0,0.5},
+		.cornerRounding = 0.0f
+	};
+    cardMenu = Pane::Create(cardMenuInfo);
+    sceneInGame->AddChild(cardMenu);
+}
+void Client::PrepareChatMenu()
+{
+	Widget::CreateInfo chatMenuInfo {
+		.name = "chat-menu-board",
+		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.position{ 0, 0 },
+		.size{ 150, 200},
+		.bgColor = {0,0,0,0.5},
+		.cornerRounding = 0.0f
+	};
+    chatMenu = Pane::Create(chatMenuInfo);
+    sceneInGame->AddChild(chatMenu);
+}
+
+void Client::PrepareMoveMenu()
+{
+
+	glm::vec4 buttonColor = {0.8,0.8,0,1};
+	glm::vec4 buttonUnavailColor = {0.1,0.2,1,1};
+	glm::vec4 buttonHoverColor = {1,0,0,0.6};
+    auto flashOnHover = [=](Widget& w) {
+        Pane& self = static_cast<Pane&>(w);
+        self.SetColor(buttonHoverColor);
+    };
+
+    auto disableFlash = [=](Widget& w) {
+        Pane& self = static_cast<Pane&>(w);
+        self.SetColor(buttonColor);
+    };
 
 	Widget::CreateInfo moveMenuInfo {
 		.name = "move-menu-board",
@@ -425,11 +470,76 @@ void Client::PrepareMoveMenu()
 		.pivot = Widget::LayoutOrigin::MIDDLE_RIGHT,
 		.position{ 0, 0 },
 		.size{ 150, 200},
-		.bgColor = {0,0,0,0.5},
-		.cornerRounding = 0.0f
+		.bgColor = {0,0,0,0.7},
+		.cornerRounding = 0.1f
 	};
     moveMenu = Pane::Create(moveMenuInfo);
     sceneInGame->AddChild(moveMenu);
+
+	Widget::CreateInfo buildRoadButtonTextInfo{
+		.name = "main-menu-buildRoad-button",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 0 },
+		.size{},
+		.bgColor = buttonColor,
+		.cornerRounding = 0.0f,
+        .hoverEnteredCb = flashOnHover,
+        .hoverExitedCb = disableFlash
+	};
+    auto buildRoadButton= TextBox::Create(buildRoadButtonTextInfo);
+    moveMenu->AddChild(buildRoadButton);
+    buildRoadButton->SetText("Build Road");
+    buildRoadButton->SetFontSize(28);
+
+	Widget::CreateInfo buildSettlementButtonTextInfo{
+		.name = "build-settlement-button",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 50 },
+		.size{},
+		.bgColor = buttonColor,
+		.cornerRounding = 0.0f,
+        .hoverEnteredCb = flashOnHover,
+        .hoverExitedCb = disableFlash
+	};
+    auto buildSettlementButton= TextBox::Create(buildSettlementButtonTextInfo);
+    moveMenu->AddChild(buildSettlementButton);
+    buildSettlementButton->SetText("Build Settlement");
+    buildSettlementButton->SetFontSize(28);
+
+	Widget::CreateInfo buildCityButtonTextInfo{
+		.name = "build-city-button",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 100 },
+		.size{},
+		.bgColor = buttonColor,
+		.cornerRounding = 0.0f,
+        .hoverEnteredCb = flashOnHover,
+        .hoverExitedCb = disableFlash
+	};
+    auto buildCityButton= TextBox::Create(buildCityButtonTextInfo);
+    moveMenu->AddChild(buildCityButton);
+    buildCityButton->SetText("Build City");
+    buildCityButton->SetFontSize(28);
+	
+	Widget::CreateInfo passButtonTextInfo{
+		.name = "pass-button",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 150 },
+		.size{},
+		.bgColor = buttonColor,
+		.cornerRounding = 0.0f,
+        .hoverEnteredCb = flashOnHover,
+        .hoverExitedCb = disableFlash
+	};
+    auto passButton= TextBox::Create(passButtonTextInfo);
+    moveMenu->AddChild(passButton);
+    passButton->SetText("Pass");
+    passButton->SetFontSize(28);
+	passButton->SetPressFunction([this](Button&) { passTurn();});
 }
 
 Client::~Client()
