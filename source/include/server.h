@@ -64,6 +64,8 @@ class Server
 		bool buildCity(Vertex& vertex, PlayerState& player);
 		bool buildDevelopmentCard(PlayerState& player);
 
+		bool computeLongestRoad();
+
 		bool doProductionPhase();
 		int passTurn();
 	private:
@@ -82,6 +84,7 @@ class Server
 		int checkSocket(int num);
 		int checkAdmin();
 		Robber robber;
+		int longestRoadHolder;
 };
 
 #endif
