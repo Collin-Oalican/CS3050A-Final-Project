@@ -350,7 +350,7 @@ void Client::PrepareScenes()
 					std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
 							  << hit.edgeObject->getColumn() << '\n';
 					if(hit.edgeObject->getOwnerId() == -1){
-						if(UIMode == PLACE_ROAD)
+						if(UIMode == NORMAL) // TODO: NORMAL for testing but implement PLACE_ROAD ui mode switching
 						{
 							buildRoad(*hit.edgeObject);
 						}
@@ -793,6 +793,34 @@ int Client::handleInput()
 
 int Client::buildRoad(const Edge& edge)
 {
+    const auto v1 = edge.getVertex1();
+    const auto v2 = edge.getVertex2();
+
+	const auto id = boardWidget->ToHexVertexId(v1->getRow(), v1->getColumn());
+	const auto p1 = boardWidget->VertexPosition(id); // relative position from the center of the board
+
+	const auto id2 = boardWidget->ToHexVertexId(v2->getRow(), v2->getColumn());
+	const auto p2 = boardWidget->VertexPosition(id2); 
+
+    const auto dir = p2 - p1;
+    
+    const auto pos = dir * 0.5f + p1;
+    const auto rotationAngle = std::atan2(-dir.y, dir.x);
+
+	const int myId = 1; // this probably exists somehwere idk - Collin O
+
+	Widget::CreateInfo roadWidgetInfo {
+		.name = std::format("road-widget-{}-{}-team:{}", edge.getRow(), edge.getColumn(), myId),
+		.anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position = pos,
+		.size{ glm::length(dir), 4 },
+		.cornerRounding = 0.0f,
+        .rotation = rotationAngle
+	};
+	auto roadWidget = StructureWidget::Create(roadWidgetInfo, myId, BuildingType::ROAD);
+	boardWidget->AddChild(roadWidget);
+
 	//send playerId and edge
 	// edge has col and row
 	char buff[14];
@@ -1025,7 +1053,8 @@ int Client::HandleMessage()
 		else if((revent & (POLLRDHUP | POLLHUP)) !=0)
 		{
 			server.close();
-			gui->root = sceneMainMenu;
+            // TODO: why is this closing on clicking vertices
+			// gui->root = sceneMainMenu;
 			std::cout<<"disconnected"<<std::endl;
 		}
 		else if((revent & POLLNVAL) !=0)

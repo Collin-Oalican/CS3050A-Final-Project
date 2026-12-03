@@ -1,8 +1,9 @@
 #include "widget.h"
 
 Widget::Widget(const CreateInfo& info)
-    : name(info.name), anchor(info.anchor), pivot(info.pivot), position(info.position), size(info.size),
-    hoverEnteredCb(info.hoverEnteredCb), hoverExitedCb(info.hoverExitedCb), focusGainedCb(info.focusGainedCb), focusLostCb(info.focusLostCb)
+    : name(info.name), anchor(info.anchor), pivot(info.pivot), position(info.position), size(info.size), rotation(info.rotation),
+    hoverEnteredCb(info.hoverEnteredCb), hoverExitedCb(info.hoverExitedCb),
+    focusGainedCb(info.focusGainedCb), focusLostCb(info.focusLostCb)
 {
 }
 

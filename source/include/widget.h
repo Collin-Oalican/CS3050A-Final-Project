@@ -55,7 +55,7 @@ public:
         Callback hoverExitedCb = nullptr;
         Callback focusGainedCb = nullptr;
         Callback focusLostCb = nullptr;
-        float rotation = 0.0f; // radians
+        float rotation = 0.0f; // radians ccw
     };
 
     enum class Type : uint32_t // this must be 4 bytes
@@ -121,6 +121,7 @@ protected:
     LayoutOrigin pivot;
     glm::ivec2 position;
     glm::ivec2 size;
+    float rotation; // radians ccw
 
     Callback hoverEnteredCb = nullptr;
     Callback hoverExitedCb = nullptr;
