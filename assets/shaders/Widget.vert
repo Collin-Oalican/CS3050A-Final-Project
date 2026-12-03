@@ -43,6 +43,7 @@ layout (std430, binding = 2) readonly buffer TextVertexAttributes
 };
 
 layout (location = 0) uniform mat4 projection;
+layout (location = 1) uniform float textScale;
 
 layout (location = 0) out vec2 uv;
 layout (location = 1) flat out uint instanceId;
@@ -59,7 +60,7 @@ void main()
 
         uv = vec2(vertex.uv[0], vertex.uv[1]);
 
-        vec2 pixelPos = vec2(pos.x, -pos.y) + vec2(curInstance.position);
+        vec2 pixelPos = vec2(pos.x, -pos.y) / textScale + vec2(curInstance.position);
         gl_Position = projection * vec4(pixelPos, 0.0, 1.0);
     }
     else

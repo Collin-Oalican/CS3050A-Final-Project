@@ -60,6 +60,11 @@ glm::ivec2 Widget::GetAbsolutePosition() const
     return absolutePos;
 }
 
+void Widget::SetSize(const glm::ivec2& newSize)
+{
+    size = newSize;
+}
+
 void Widget::HoverEntered()
 {
     if (hoverEnteredCb)

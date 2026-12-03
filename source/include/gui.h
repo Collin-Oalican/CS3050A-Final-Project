@@ -17,6 +17,7 @@ public:
     ~Gui();
 
     void HandleEvent(const SDL_Event& event);
+    void SetRoot(const std::shared_ptr<Widget>& newRoot);
     void Render();
     void Update(float dt);
 
@@ -94,8 +95,8 @@ private:
         }
     }
 
-    // Converts normalized [0,1] screen coordinates to pixels
-    glm::ivec2 ScreenToPixel(float x, float y) const;
+    // Converts [0, 1] screen coords to "virtual" ui coordinates (everything was hardcoded 640x480 LOL so we just have scale for that)
+    glm::ivec2 ScreenToVirtual(float x, float y) const;
 };
 
 #endif

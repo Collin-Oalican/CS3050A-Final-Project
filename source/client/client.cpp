@@ -33,7 +33,7 @@ Client::Client()
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 
-	window = SDL_CreateWindow("catan-client", 640, 480, SDL_WINDOW_OPENGL);
+	window = SDL_CreateWindow("catan-client", 640, 480, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
 
 	renderer = std::make_unique<Renderer>(window);
 
@@ -188,7 +188,7 @@ void Client::PrepareScenes()
 		if(ret != 0)
 			return false;
 
-		gui->root = sceneInGame;
+		gui->SetRoot(sceneInGame);
 		return true;
 	});
 
@@ -285,7 +285,7 @@ void Client::PrepareScenes()
 			return false;
 		}
 
-		gui->root = sceneInGame;
+		gui->SetRoot(sceneInGame);
 		return true;
 	});
 
@@ -387,7 +387,7 @@ void Client::PrepareScenes()
 		.pivot = Widget::LayoutOrigin::TOP_LEFT,
 		.position{ 0, 0 },
 		.size{},
-		.bgColor = {1,1,1,1},
+		.bgColor = mainMenuButtonColor,
 		.cornerRounding = 0.0f,
 		.hoverEnteredCb = flashOnHover,
 		.hoverExitedCb = disableFlash

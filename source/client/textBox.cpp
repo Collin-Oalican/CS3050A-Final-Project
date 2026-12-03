@@ -5,6 +5,8 @@
 
 #include <glad/glad.h>
 
+#include <cmath>
+
 TextBox::~TextBox()
 {
     TTF_DestroyText(text);
@@ -21,7 +23,16 @@ bool TextBox::HandleEvent(const SDL_Event& event)
 
 Widget::RenderInstanceParams TextBox::RenderParams()
 {
-    TTF_GetTextSize(text, &size.x, &size.y);
+    int textWidth = 0;
+    int textHeight = 0;
+    TTF_GetTextSize(text, &textWidth, &textHeight);
+
+    const float scale = renderer->PixelScale();
+    size = {
+        static_cast<int>(std::lround(static_cast<float>(textWidth) / scale)),
+        static_cast<int>(std::lround(static_cast<float>(textHeight) / scale))
+    };
+
     RenderInstanceParams params {
         .position = GetAbsolutePosition(),
         .size = this->size,
@@ -34,7 +45,19 @@ Widget::RenderInstanceParams TextBox::RenderParams()
 
 TTF_Text* TextBox::CreateTextObject(const std::string& value) const
 {
-    return TTF_CreateText(renderer->textEngine, renderer->GetFont(24), value.c_str(), value.size());
+    return TTF_CreateText(renderer->textEngine, renderer->GetFont(fontSize * renderer->PixelScale()), value.c_str(), value.size());
+}
+
+void TextBox::OnViewportChanged()
+{
+    RefreshFont();
+}
+
+void TextBox::RefreshFont()
+{
+    const float scale = renderer->PixelScale();
+    TTF_SetTextFont(text, renderer->GetFont(fontSize * scale));
+    TTF_SetTextWrapWidth(text, static_cast<int>(std::lround(static_cast<float>(renderer->VirtualSize().x) * scale)));
 }
 
 void TextBox::Render(const RenderPipeline* pipeline, RenderBuffer& instanceBuffer)
@@ -68,6 +91,7 @@ void TextBox::RenderText(TTF_Text* textObject, const RenderPipeline* pipeline,
             .BindPipeline(pipeline)
             .BindTexture(0, texHandle)
             .PushConstant(0, renderer->Projection())
+            .PushConstant(1, renderer->PixelScale())
             .BindStorageBuffer(1, &instanceBuffer)
             .BindStorageBuffer(2, &vbo)
             .DrawIndexed(seq->num_indices, 1, 0, 0, 0);
@@ -86,9 +110,8 @@ void TextBox::SetText(const std::string& newText)
 
 void TextBox::SetFontSize(int newSize)
 {
-    TTF_SetTextFont(text, renderer->GetFont(newSize));
-    const int screenSizeX = 640; // TODO: ui scaling and stuff
-    TTF_SetTextWrapWidth(text, screenSizeX);
+    fontSize = static_cast<float>(newSize);
+    RefreshFont();
 }
 
 void TextBox::SetPressFunction(PressFunction fn)

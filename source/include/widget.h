@@ -86,6 +86,8 @@ public:
 
     virtual void PostCreate() {}
 
+    virtual void OnViewportChanged() {}
+
     virtual void AddChild(const std::shared_ptr<Widget>& child);
 
     // returns true if the event was handled, false if not
@@ -98,6 +100,8 @@ public:
     virtual void Update(float dt) = 0;
 
     virtual glm::ivec2 GetAbsolutePosition() const final;
+
+    void SetSize(const glm::ivec2& newSize);
 
     // is a point inside this widget, should be implemented depending on it's shape
     virtual bool IsInside(const glm::ivec2& pos) const = 0;
