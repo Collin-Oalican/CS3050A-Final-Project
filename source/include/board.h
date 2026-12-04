@@ -26,6 +26,11 @@ struct BoardData{
 
 class Board
 {
+public:
+	static constexpr int tileRowLengths[5] = { 3, 4, 5, 4, 3 };
+	static constexpr int tileRowStartQ[5] = { 0, -1, -2, -2, -2 };
+	static constexpr int vertexRowLengths[6] = { 7, 9, 11, 11, 9, 7 };
+
 private:
 	std::vector<Tile> tiles;
 	std::vector<std::vector<std::unique_ptr<Vertex>>> vertices;
@@ -52,6 +57,11 @@ public:
 
 	Vertex* getVertex(int row, int col) const;
 	Edge* getEdge(int row, int col);
+	Tile* getTile(int index);
+	Edge* findEdge(const Vertex* vertex1, const Vertex* vertex2);
+
+	static void GetTileRowCol(int tileIndex, int& row, int& col);
+	static void GetTileAxial(int tileIndex, int& q, int& r);
 
 	friend std::ostream& operator<<(
 		std::ostream& stream,

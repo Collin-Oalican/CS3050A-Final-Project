@@ -118,18 +118,18 @@ int PlayerState::getVictoryPoints() const
 
 int PlayerState::setData(struct PlayerStateData packet)
 {
-	playerId = packet.playerId;
+	playerId = (int)packet.playerId;
 	playerName = packet.playerName;
 
-	resources.at(static_cast<int>(ResourceType::WOOD)) = packet.wood;
-	resources.at(static_cast<int>(ResourceType::BRICK)) = packet.brick;
-	resources.at(static_cast<int>(ResourceType::WHEAT)) = packet.wheat;
-	resources.at(static_cast<int>(ResourceType::SHEEP)) = packet.sheep;
-	resources.at(static_cast<int>(ResourceType::ORE)) = packet.ore;
-	remainingRoads = packet.remainingRoads;
-	remainingSettlements = packet.remainingSettlements;
-	remainingCities = packet.remainingCities;
-	victoryPoints = packet.victoryPoints;
+	resources.at(static_cast<int>(ResourceType::WOOD)) = (int)packet.wood;
+	resources.at(static_cast<int>(ResourceType::BRICK)) = (int)packet.brick;
+	resources.at(static_cast<int>(ResourceType::WHEAT)) = (int)packet.wheat;
+	resources.at(static_cast<int>(ResourceType::SHEEP)) = (int)packet.sheep;
+	resources.at(static_cast<int>(ResourceType::ORE)) = (int)packet.ore;
+	remainingRoads = (int)packet.remainingRoads;
+	remainingSettlements = (int)packet.remainingSettlements;
+	remainingCities = (int)packet.remainingCities;
+	victoryPoints = (int)packet.victoryPoints;
 	return 0;
 }
 std::string PlayerState::setPlayerName(std::string name)

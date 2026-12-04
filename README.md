@@ -6,18 +6,39 @@
 - [vcpkg](https://learn.microsoft.com/en-us/vcpkg/get_started/get-started)
 - Most IDEs also come with these preinstalled
 
-## vcpkg
-This is a package manager that makes adding libraries/dependencies very easy, and also compile much quicker.
-Just follow the first two steps in the getting started link according to what terminal you are using.
-I've configured the CMake project to work out of the box already.
+## Compatibility
+- Windows: yes
+- Linux: yes
+- Mac: no
 
-If you want to add a dependency you can look up the name of the port add it manually to the `vcpkg.json` file,
-or in the terminal type `vcpkg add port "dependency-name"`.
+## How to build
 
-The libraries I've added are:
-- SDL3: windowing/input/audio
-- GLM: 2D/3D math
-- GLAD: graphics/OpenGL
+1) Install the tools listed above, and set the environment variable $VCPKG_ROOT as described [here](https://learn.microsoft.com/en-us/vcpkg/get_started/get-started)
+
+2) Clone the repository
+```
+$ git clone --recurse-submodules
+```
+If you already have the repo and the submodules aren't working (might appear as "no CMakeLists found in this directory etc."), run:
+```
+$ git submodule update --init --recursive    
+```
+
+3) Build
+
+CLI: (on windows this MUST be through the "x64 native tools powershell/cmd prompt (just search for this if you have MSVC installed)")
+```
+$ cmake --preset x64-release
+$ cmake --build --preset x64-release
+```
+CLion: (on windows should be set to use MSVC build tools for best results)
+1) Enable the cmake presets
+2) Be sure to select one of the presets listed in this project before compiling
+
+Visual Studio: (remember you need to run `vcpkg integrate install` first for VS to use it properly)
+1) Open project folder
+2) Select preset and target on the top bar (which executable etc, it may not be on the client/server by default)
+3) Build project
 
 ## Running
 In order to run the client run the catan-client executable

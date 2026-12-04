@@ -1,16 +1,29 @@
 #include "renderer.h"
 
-#include <cstdint>
+#include "textBox.h"
+
+#include "SDL3_ttf/SDL_ttf.h"
+
 #include <glad/glad.h>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+#include <cmath>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <stdexcept>
 
-#include <print>
+// Hint to use dedicated GPU on windows
+#ifdef _WIN32
+#include <Windows.h>
+extern "C"
+{
+    __declspec(dllexport) DWORD NvOptimusEnablement = 0x00000001;
+    __declspec(dllexport) DWORD AmdPowerXpressRequestHighPerformance = 0x00000001;
+}
+#endif
 
 RenderBuffer::RenderBuffer(uint32_t size)
     : mappedSize(size)
@@ -34,6 +47,24 @@ void RenderBuffer::Upload(const void* data, size_t size, uint32_t offset)
     std::memcpy(dest, data, size);
 }
 
+void RenderBuffer::SetFence()
+{
+    if (fence)
+        glDeleteSync(fence);
+
+    fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+}
+
+void RenderBuffer::WaitFence()
+{
+    if (!fence)
+        return;
+
+    glClientWaitSync(fence, GL_SYNC_FLUSH_COMMANDS_BIT, GL_TIMEOUT_IGNORED);
+    glDeleteSync(fence);
+    fence = nullptr;
+}
+
 RenderPipeline& RenderPipeline::SetColorBlending(bool enabled, GLenum srcFactor, GLenum dstFactor)
 {
     blending = { enabled, srcFactor, dstFactor };
@@ -46,7 +77,10 @@ RenderPipeline& RenderPipeline::SetProgram(std::string_view name)
     programName = nameStr;
 
     if (programMap.contains(nameStr))
+    {
         programHandle = programMap.at(nameStr);
+        return *this;
+    }
 
     [[maybe_unused]] auto checkShaderStatus = [](GLuint handle)
     {
@@ -95,6 +129,8 @@ RenderPipeline& RenderPipeline::SetProgram(std::string_view name)
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);
 
+    programMap.emplace(nameStr, programHandle);
+
     return *this;
 }
 
@@ -111,9 +147,15 @@ RenderPass& RenderPass::BindPipeline(const RenderPipeline* pipeline)
 
 RenderPass& RenderPass::BindStorageBuffer(uint32_t location, const RenderBuffer* buffer)
 {
-    commandList.emplace_back(Cmd::BindStorageBuffer { location, buffer });
+    commandList.emplace_back(Cmd::BindStorageBuffer{ location, buffer });
     return *this;
-};
+}
+
+RenderPass& RenderPass::BindTexture(uint32_t location, uint32_t handle)
+{
+    commandList.emplace_back(Cmd::BindTexture{ location, handle });
+    return *this;
+}
 
 RenderPass& RenderPass::BindVertexBuffer(const RenderBuffer* buffer)
 { 
@@ -130,6 +172,12 @@ RenderPass& RenderPass::Clear()
 RenderPass& RenderPass::Draw(uint32_t count, size_t instanceCount, uint32_t firstVertex, uint32_t firstInstance)
 {
     commandList.emplace_back(Cmd::Draw{ count, instanceCount, firstVertex, firstInstance });
+    return *this;
+}
+
+RenderPass& RenderPass::DrawIndexed(uint32_t indexCount, uint32_t instanceCount, uint32_t firstIndex, int32_t vertexOffset, uint32_t firstInstance)
+{
+    commandList.emplace_back(Cmd::DrawIndexed{ indexCount, instanceCount, firstIndex, vertexOffset, firstInstance });
     return *this;
 }
 
@@ -154,21 +202,62 @@ Renderer::Renderer(SDL_Window* window)
     gladLoadGLLoader(reinterpret_cast<GLADloadproc>(SDL_GL_GetProcAddress));
     SDL_Log("Running OpenGL %d.%d\n", GLVersion.major, GLVersion.minor);
 
-    int windowWidth, windowHeight;
-    SDL_GetWindowSizeInPixels(window, &windowWidth, &windowHeight);
-    projection = glm::ortho(0.0f, static_cast<float>(windowWidth), static_cast<float>(windowHeight), 0.0f, -1.0f, 1.0f);
+    const unsigned char* videoDevice = glGetString(GL_RENDERER);
 
-    // this is necessary to make OpenGL behave even though we're not going to use it
-    GLuint emptyVao;
-    glCreateVertexArrays(1, &emptyVao);
-    glBindVertexArray(emptyVao);
+    SDL_Log("SDL Video Driver: %s", SDL_GetCurrentVideoDriver());
+    if (videoDevice) {
+        SDL_Log("SDL Video Device: %s", videoDevice);
+    }
+
+    UpdateViewport();
+
+    glCreateVertexArrays(1, &vao);
+    glBindVertexArray(vao);
 
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+
+    TTF_Init();
+    textEngine = TTF_CreateGLTextEngine();
+
+    auto* defaultFont = TTF_OpenFont((std::filesystem::path(ASSET_DIR) / "fonts" / "Roboto-Regular.ttf").string().c_str(), 24.0f);
+    fontCache.emplace(24.0f, defaultFont);
+
+    // this is not good
+    TextBox::renderer = this;
+
+    // enable vsync to avoid cooking your gpu
+    if (!SDL_GL_SetSwapInterval(1))
+        SDL_Log("Unable to enable vsync: %s", SDL_GetError());
 }
 
 Renderer::~Renderer()
 {
+    TTF_DestroyGLTextEngine(textEngine);
     SDL_GL_DestroyContext(glContext);
+}
+
+void Renderer::UpdateViewport()
+{
+    int logicalWidth = 0;
+    int logicalHeight = 0;
+    SDL_GetWindowSize(window, &logicalWidth, &logicalHeight);
+
+    int pixelWidth = 0;
+    int pixelHeight = 0;
+    SDL_GetWindowSizeInPixels(window, &pixelWidth, &pixelHeight);
+
+    if (logicalHeight <= 0 || pixelHeight <= 0)
+        return;
+
+    logicalScale = static_cast<float>(logicalHeight) / 480.0f;
+    pixelScale = static_cast<float>(pixelHeight) / 480.0f;
+
+    virtualSize = {
+        static_cast<int>(std::lround(480.0f * static_cast<float>(logicalWidth) / static_cast<float>(logicalHeight))),
+        480
+    };
+
+    projection = glm::ortho(0.0f, static_cast<float>(pixelWidth) / pixelScale, 480.0f, 0.0f, -1.0f, 1.0f);
 }
 
 void Renderer::BeginFrame()
@@ -181,6 +270,7 @@ void Renderer::BeginFrame()
 
 void Renderer::EndFrame()
 {
+	SDL_GL_SwapWindow(window);
 }
 
 // maybe this can go somewhere else if we use std::variant elsewhere
@@ -214,6 +304,10 @@ void Renderer::Submit(const RenderPass& pass)
                     throw std::runtime_error("Location 0 is reserved for the vertex buffer");
                 glBindBufferBase(GL_SHADER_STORAGE_BUFFER, buffer.location, buffer.buffer->handle);
             },
+            [&](const Cmd::BindTexture& tex)
+            {
+                glBindTextureUnit(tex.location, tex.handle);
+            },
             [](const Cmd::BindVertexBuffer& buffer)
             {
                 glBindBufferBase(GL_SHADER_STORAGE_BUFFER, VERTEX_BUFFER_LOCATION, buffer.buffer->handle);
@@ -245,6 +339,12 @@ void Renderer::Submit(const RenderPass& pass)
             [](const Cmd::Draw& draw)
             {
                 glDrawArraysInstancedBaseInstance(GL_TRIANGLES, draw.firstVertex, draw.count, static_cast<GLsizei>(draw.instanceCount), draw.firstInstance);
+            },
+            [](const Cmd::DrawIndexed& draw)
+            {
+                glDrawElementsInstancedBaseVertexBaseInstance(GL_TRIANGLES, draw.indexCount, GL_UNSIGNED_SHORT, 
+                        (void*)(draw.firstIndex * sizeof(uint16_t)), draw.instanceCount, draw.vertexOffset, draw.firstInstance);
+
             },
             [](const Cmd::SetClearColor& color)
             {
@@ -283,7 +383,38 @@ glm::mat4 Renderer::Projection() const
     return projection;
 }
 
+glm::ivec2 Renderer::VirtualSize() const
+{
+    return virtualSize;
+}
+
+float Renderer::LogicalScale() const
+{
+    return logicalScale;
+}
+
+float Renderer::PixelScale() const
+{
+    return pixelScale;
+}
+
+glm::vec2 Renderer::WindowToVirtual(float x, float y) const
+{
+    return { x / logicalScale, y / logicalScale };
+}
+
+TTF_Font* Renderer::GetFont(float size)
+{
+    if (fontCache.contains(size))
+        return fontCache.at(size);
+
+    auto* font = TTF_OpenFont((std::filesystem::path(ASSET_DIR) / "fonts" / "Roboto-Regular.ttf").string().c_str(), size);
+    fontCache.emplace(size, font);
+
+    return font;
+}
+
 std::string Renderer::ToString() const
 {
     return "Renderer";
-}
+} 

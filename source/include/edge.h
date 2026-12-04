@@ -23,7 +23,7 @@ class Edge
         int ownerId = -1;
     public:
         // constructs edge with the two vertices it connects and no owner
-        Edge(Vertex* vertex1, Vertex* vertex2, int row, int col);
+        Edge(Vertex* vertex1, Vertex* vertex2, int row = -1, int column = -1);
         // getters
         Vertex* getVertex1() const;
         Vertex* getVertex2() const;

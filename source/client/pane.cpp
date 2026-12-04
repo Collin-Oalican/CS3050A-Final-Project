@@ -1,10 +1,12 @@
 #include "pane.h"
 
-#include <print>
+#include <glm/gtc/matrix_transform.hpp>
 
 bool Pane::HandleEvent(const SDL_Event &event)
 {
-    (void)event;
+    if (auto p = parent.lock())
+        return p->HandleEvent(event);
+
     return false;
 }
 
@@ -13,8 +15,10 @@ Widget::RenderInstanceParams Pane::RenderParams()
     RenderInstanceParams params {
         .position = GetAbsolutePosition(),
         .size = this->size,
-        .color = glm::vec4(this->bgColor, 1.0f),
-        .cornerRounding = this->cornerRounding
+        .color = this->bgColor,
+        .cornerRounding = this->cornerRounding,
+        .widgetType = Type::QUAD,
+        .rotation = glm::mat4(1.0)
     };
     return params;
 }
@@ -31,7 +35,7 @@ bool Pane::IsInside(const glm::ivec2& pos) const
            (pos.y >= absPos.y && pos.y <= absPos.y + size.y);
 }
 
-void Pane::SetColor(const glm::vec3& color)
+void Pane::SetColor(const glm::vec4& color)
 {
     bgColor = color;
 }

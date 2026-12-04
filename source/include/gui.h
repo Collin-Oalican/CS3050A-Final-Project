@@ -7,6 +7,7 @@
 #include <concepts>
 #include <iostream>
 #include <memory>
+#include <ranges>
 #include <stack>
 
 class Gui
@@ -16,15 +17,19 @@ public:
     ~Gui();
 
     void HandleEvent(const SDL_Event& event);
+    void SetRoot(const std::shared_ptr<Widget>& newRoot);
     void Render();
     void Update(float dt);
+
+    void ClearFocusedWidget();
 
     std::string ToString() const;
     friend std::ostream & operator<<(std::ostream & _stream, const Gui &gui);
 
+    std::shared_ptr<Widget> root;
+
 private:
     Renderer& renderer;
-    std::shared_ptr<Widget> root;
 
     std::weak_ptr<Widget> hoveredWidget;
     std::weak_ptr<Widget> focusedWidget;
@@ -75,7 +80,7 @@ private:
 
             processingStack.push(curr);
 
-            for (const auto& child : curr->children)
+            for (const auto& child : curr->children | std::views::reverse)
             {
                 traversalStack.push(child.get());
             }
@@ -90,8 +95,8 @@ private:
         }
     }
 
-    // Converts normalized [0,1] screen coordinates to pixels
-    glm::ivec2 ScreenToPixel(float x, float y) const;
+    // Converts [0, 1] screen coords to "virtual" ui coordinates (everything was hardcoded 640x480 LOL so we just have scale for that)
+    glm::ivec2 ScreenToVirtual(float x, float y) const;
 };
 
 #endif

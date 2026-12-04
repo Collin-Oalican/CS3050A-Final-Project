@@ -4,6 +4,7 @@
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 #include <string>
 #include <unordered_map>
@@ -16,10 +17,14 @@ struct RenderBuffer
     ~RenderBuffer();
 
     void Upload(const void* data, size_t size, uint32_t offset);
+
+    void SetFence();
+    void WaitFence();
     
     GLuint handle;
     uint32_t mappedSize;
     void* mappedRegion;
+    GLsync fence;
 };
 
 struct RenderPipeline
@@ -64,6 +69,12 @@ namespace Cmd
         const RenderBuffer* buffer;
     };
 
+    struct BindTexture
+    {
+        uint32_t location;
+        uint32_t handle;
+    };
+
     struct BindVertexBuffer
     { 
         const RenderBuffer* buffer;
@@ -77,6 +88,15 @@ namespace Cmd
         size_t instanceCount; 
         uint32_t firstVertex; 
         uint32_t firstInstance; 
+    };
+
+    struct DrawIndexed
+    {
+        uint32_t indexCount;
+        uint32_t instanceCount;
+        uint32_t firstIndex;
+        int32_t vertexOffset;
+        uint32_t firstInstance;
     };
 
     struct PushConstant
@@ -94,10 +114,12 @@ namespace Cmd
 using RenderCmd = std::variant<
     Cmd::BindPipeline,
     Cmd::BindStorageBuffer,
+    Cmd::BindTexture,
     Cmd::BindVertexBuffer,
     Cmd::Clear,
     Cmd::PushConstant,
     Cmd::Draw,
+    Cmd::DrawIndexed,
     Cmd::SetClearColor
 >;
 
@@ -107,16 +129,19 @@ struct RenderPass
     ~RenderPass() = default;
     RenderPass& BindPipeline(const RenderPipeline* pipeline);
     RenderPass& BindStorageBuffer(uint32_t location, const RenderBuffer* buffer);
+    RenderPass& BindTexture(uint32_t location, uint32_t handle);
     RenderPass& BindVertexBuffer(const RenderBuffer* buffer);
     RenderPass& Clear();
     RenderPass& Draw(uint32_t count, size_t instanceCount, uint32_t firstVertex, uint32_t firstInstance);
+    RenderPass& DrawIndexed(uint32_t indexCount, uint32_t instanceCount, uint32_t firstIndex, int32_t vertexOffset, uint32_t firstInstance);
     RenderPass& PushConstant(uint32_t location, ProgramConstantType constant);
     RenderPass& SetClearColor(const glm::vec4& color);
 
     std::vector<RenderCmd> commandList;
 };
 
-class Renderer {
+class Renderer
+{
 public:
     Renderer(SDL_Window* window);
     ~Renderer();
@@ -128,19 +153,36 @@ public:
 
     void Submit(const RenderPass& pass);
 
+    void UpdateViewport();
+
     RenderBuffer& UnitQuad() const;
     glm::mat4 Projection() const;
+
+    glm::ivec2 VirtualSize() const;
+    float LogicalScale() const;
+    float PixelScale() const;
+    glm::vec2 WindowToVirtual(float x, float y) const;
+
+    TTF_Font* GetFont(float size);
 
     std::string ToString() const;
 
     SDL_Window* window;
 private:
+    friend class TextBox;
     SDL_GLContext glContext;
+    TTF_TextEngine* textEngine;
+    std::unordered_map<float, TTF_Font*> fontCache;
+    GLuint vao;
 
     // The vertex buffer will always be in this location in shaders
     static constexpr int VERTEX_BUFFER_LOCATION = 0;
 
     glm::mat4 projection;
+    glm::ivec2 virtualSize{ 640, 480 };
+    // SDL differentiates between "logical" and real pixels to account for weird OS level scaling
+    float logicalScale = 1.0f; // use this for input and gui purposes
+    float pixelScale = 1.0f; // use only for rendering
 };
 
 #endif // RENDERER_H

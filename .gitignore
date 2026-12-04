@@ -635,7 +635,7 @@ FodyWeavers.xsd
 # Additional files built by Visual Studio
 
 build/
-__cmake_systeminformation/
+**/__cmake_systeminformation/
 .idea/
-
+vcpkg_installed/
 # End of https://www.toptal.com/developers/gitignore/api/c++,cmake,windows,macos,linux,visualstudio,clion

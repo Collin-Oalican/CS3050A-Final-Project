@@ -1,9 +1,13 @@
 #ifndef WIDGET_H
 #define WIDGET_H
 
+#include <glm/fwd.hpp>
 #include <glm/glm.hpp>
 #include <SDL3/SDL.h>
 
+#include <cstddef>
+#include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -19,7 +23,9 @@ public:
     template <typename... Args>
     static auto Create(Args&&... args)
     {
-        return std::shared_ptr<Derived>(new Derived(std::forward<Args>(args)...));
+        auto widget = std::shared_ptr<Derived>(new Derived(std::forward<Args>(args)...));
+        widget->PostCreate();
+        return widget;
     }
 };
 
@@ -33,6 +39,8 @@ public:
         BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT
     };
 
+    using Callback = std::function<void(Widget&)>;
+
     // Not all widgets will implement every parameter, the first four are required
     struct CreateInfo
     {
@@ -41,8 +49,21 @@ public:
         LayoutOrigin pivot;                  // attachment point on this widget to the anchor
         glm::ivec2 position;                 // position relative to anchor
         glm::ivec2 size;                     // bounding box size in pixels
-        glm::vec3 bgColor{};                 // 
-        float cornerRounding = 0.0f;         // 
+        glm::vec4 bgColor{};                 // 
+        float cornerRounding = 0.0f;         //
+        Callback hoverEnteredCb = nullptr;
+        Callback hoverExitedCb = nullptr;
+        Callback focusGainedCb = nullptr;
+        Callback focusLostCb = nullptr;
+        float rotation = 0.0f; // radians ccw
+    };
+
+    enum class Type : uint32_t // this must be 4 bytes
+    {
+        QUAD,
+        HEX,
+        TEXT, // text requires special handling
+        HEX_GRID
     };
 
     // MAKE SURE THIS FOLLOWS STD430 ALIGNMENT!!!!
@@ -54,12 +75,21 @@ public:
         glm::ivec2 size;
         glm::vec4 color;
         float cornerRounding;
+        Type widgetType;
+        alignas(16) glm::mat4 rotation;
         // ...
     };
 
+    static_assert(offsetof(RenderInstanceParams, rotation) % alignof(RenderInstanceParams) == 0);
+
     virtual ~Widget() = default;
 
-    void AddChild(const std::shared_ptr<Widget>& child);
+    virtual void PostCreate() {}
+
+    virtual void OnViewportChanged() {}
+
+    virtual void AddChild(const std::shared_ptr<Widget>& child);
+    void RemoveChild(const std::shared_ptr<Widget>& child);
 
     // returns true if the event was handled, false if not
     virtual bool HandleEvent(const SDL_Event& event) = 0;
@@ -72,8 +102,16 @@ public:
 
     virtual glm::ivec2 GetAbsolutePosition() const final;
 
+    void SetSize(const glm::ivec2& newSize);
+
     // is a point inside this widget, should be implemented depending on it's shape
     virtual bool IsInside(const glm::ivec2& pos) const = 0;
+
+    virtual void HoverEntered() final;
+    virtual void HoverExited() final;
+
+    virtual void FocusedGained();
+    virtual void FocusLost();
 
     std::weak_ptr<Widget> parent;
     std::vector<std::shared_ptr<Widget>> children;
@@ -88,6 +126,12 @@ protected:
     LayoutOrigin pivot;
     glm::ivec2 position;
     glm::ivec2 size;
+    float rotation; // radians ccw
+
+    Callback hoverEnteredCb = nullptr;
+    Callback hoverExitedCb = nullptr;
+    Callback focusGainedCb = nullptr;
+    Callback focusLostCb = nullptr;
 
     Widget(const CreateInfo& info);
 };

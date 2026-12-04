@@ -5,11 +5,13 @@ Server::Server()
 	adminSocket = NULL;
 	adminSocket = new Socket();
 	serverSocket = Socket();
+	log.open("server.log",std::ios::out | std::ios::trunc);
 	players = std::vector<PlayerState>();
 	for(int i = 0; i<4; i++){
 		players.push_back(PlayerState(i));
+		log << "player:"<<players.at(i).getPlayerId()<<std::endl;
+
 	}
-	log.open("server.log",std::ios::out | std::ios::trunc);
 
 
 }
@@ -104,7 +106,6 @@ int Server::PlayerStateToMessage(int playerId, char* packet)
 	struct PlayerStateData playDat = players[playerId].getPacket();
 	std::memcpy(&packet[13],&playDat,sizeof(playDat));
 	packet[13+sizeof(playDat)] = '\0';
-
 
 	return 14+sizeof(playDat);
 }
@@ -230,8 +231,8 @@ int Server::HandleMessage(int playerId)
 				uint8_t tileIndex = buff[13];
 				uint8_t targetPlayerId = buff[14];
 				
-				int ret = doKnight(players[playerId], tileIndex, targetPlayerId);
-				if(ret!=0)
+				bool ret = doKnight(players[playerId], tileIndex, targetPlayerId);
+				if(!ret)
 				{
 					//send fail message if the move doesn't work
 					log<<"Failed: PlayKight: "<<tileIndex<<", "<< targetPlayerId <<std::endl;
@@ -252,8 +253,8 @@ int Server::HandleMessage(int playerId)
 				uint8_t resource1 = buff[16];
 				uint8_t resource2 = buff[17];
 				
-				int ret = doYearOfPlenty(players[playerId], (Tile::Resource)resource1, (Tile::Resource)resource2);
-				if(ret!=0)
+				bool ret = doYearOfPlenty(players[playerId], (Tile::Resource)resource1, (Tile::Resource)resource2);
+				if(!ret)
 				{
 					//send fail message if the move doesn't work
 					log<<"Failed: year of plenty: "<<resource1<<", "<< resource2 <<std::endl;
@@ -273,8 +274,8 @@ int Server::HandleMessage(int playerId)
 				log<<players[playerId].getPlayerName()<<" monopoly"<<std::endl;
 				uint8_t resource = buff[10];
 				
-				int ret = doMonopoly(players[playerId], (Tile::Resource)resource);
-				if(ret!=0)
+				bool ret = doMonopoly(players[playerId], (Tile::Resource)resource);
+				if(!ret)
 				{
 					//send fail message if the move doesn't work
 					log<<"Failed: monopoly: "<<resource <<std::endl;
@@ -297,8 +298,8 @@ int Server::HandleMessage(int playerId)
 				uint8_t row2 = buff[17];
 				uint8_t col2 = buff[18];
 				
-				int ret = doRoadBuilding(players[playerId], *board.getEdge(row1,col1), *board.getEdge(row2,col2));
-				if(ret!=0)
+				bool ret = doRoadBuilding(players[playerId], *board.getEdge(row1,col1), *board.getEdge(row2,col2));
+				if(!ret)
 				{
 					//send fail message if the move doesn't work
 					log<<"Failed: do build road: "<<row1<<", "<< col1 <<", "<<row2<<", "<< col2 <<std::endl;
@@ -312,14 +313,14 @@ int Server::HandleMessage(int playerId)
 		{
 			
 			uint8_t id = buff[11];
-			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			if(id == playerId && playerStatus[playerId] == PLAYER_WAIT) 			// TODO: PLAYER_TURN
 			{
 				log<<players[playerId].getPlayerName()<<" build road"<<std::endl;
 				uint8_t row = buff[12];
 				uint8_t col = buff[13];
 				
-				int ret = buildRoad(*board.getEdge(row,col),players[playerId]);
-				if(ret!=0)
+				bool ret = buildRoad(*board.getEdge(row,col),players[playerId]);
+				if(!ret)
 				{
 					//send fail message if the move doesn't work
 					log<<"Failed: build road: "<<row<<", "<< col <<std::endl;
@@ -329,7 +330,7 @@ int Server::HandleMessage(int playerId)
 			}
 			used += 11+3*sizeof(uint8_t);
 		}
-		else if(std::memcmp("BUILD_CITY:",&buff[used],11) == 0 && read-used >= (int)(11+2*sizeof(uint8_t)))
+		else if(std::memcmp("BUILD_CITY:",&buff[used],11) == 0 && read-used >= (int)(11+3*sizeof(uint8_t)))
 		{
 			
 			uint8_t id = buff[11];
@@ -339,31 +340,31 @@ int Server::HandleMessage(int playerId)
 				uint8_t row = buff[12];
 				uint8_t col = buff[13];
 				
-				int ret = buildCity(*board.getVertex(row,col), players[playerId]);
-				if(ret!=0)
+				bool ret = buildCity(*board.getVertex(row,col), players[playerId]);
+				if(!ret)
 				{
 					//send fail message if the move doesn't work
 					//playerSockets[playerId].send("FAIL:BUILD_SETTLEMENT");
-					log<<"Failed: BUILD_CITY: "<<row<<", "<<col<<std::endl;
+					log<<"Failed: BUILD_CITY: "<<(int)row<<", "<<(int)col<<std::endl;
 					
 				}
 				//send sync
 				sync = true;
 			}
-			used += 11+2*sizeof(uint8_t);
+			used += 11+3*sizeof(uint8_t);
 		}
-		else if(std::memcmp("BUILD_SETTLEMENT:",&buff[used],17) == 0 && read-used >= (int)(17+2*sizeof(uint8_t)))
+		else if(std::memcmp("BUILD_SETTLEMENT:",&buff[used],17) == 0 && read-used >= (int)(17+3*sizeof(uint8_t)))
 		{
 			
 			uint8_t id = buff[17];
-			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			if(id == playerId && playerStatus[playerId] == PLAYER_WAIT) // TODO: PLAYER_TURN
 			{
 				log<<players[playerId].getPlayerName()<<" built settlement"<<std::endl;
 				uint8_t row = buff[18];
-				uint8_t col = buff[18];
+				uint8_t col = buff[19];
 				
-				int ret = buildSettlement(*board.getVertex(row,col), players[playerId]);
-				if(ret!=0)
+				bool ret = buildSettlement(*board.getVertex(row,col), players[playerId]);
+				if(!ret)
 				{
 					//send fail message if the move doesn't work
 					//playerSockets[playerId].send("FAIL:BUILD_SETTLEMENT");
@@ -373,11 +374,12 @@ int Server::HandleMessage(int playerId)
 				//send sync
 				sync = true;
 			}
-			used += 17+2*sizeof(uint8_t);
+			used += 17+3*sizeof(uint8_t);
 		}
 		else if(std::memcmp("TURN_DONE:",&buff[used],10) == 0 && read-used >= (int)(10+sizeof(uint8_t)))
 		{
 			uint8_t id = buff[10];
+			std::cout<<"turn done"<<std::endl;
 			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
 			{
 				//some other status flags will probably need to be updated
@@ -425,7 +427,7 @@ int Server::checkSocket(int j)
 	if (playerSockets[j].Connected())
 	{
 		int revent = 0;
-		if (playerSockets[j].poll(POLLRDNORM | POLLRDHUP, &revent))
+		if (playerSockets[j].poll(POLLRDNORM, &revent))
 		{
 			if (revent == POLLRDNORM)
 			{
@@ -488,6 +490,11 @@ int Server::checkAdmin()
 				log << "quiting" <<std::endl;
 				Stop();
 			}
+			else if(std::string(buff).compare("START\n") == 0)
+			{
+				log << "Starting Game" <<std::endl;
+				startGame();
+			}
 		}
 		else if ((revent & (POLLRDHUP|POLLHUP)) != 0)
 		{
@@ -496,6 +503,15 @@ int Server::checkAdmin()
 	}
 	return 0;
 }
+
+
+int Server::startGame()
+{
+	constructBoard();
+	//set player structs
+	return 0;
+}
+
 int Server::MainLoop()
 {
 	
@@ -519,6 +535,7 @@ int Server::MainLoop()
 				currentTurn = 0;
 				std::string msg = "TURN: ";
 				msg[5] = (uint8_t)currentTurn;
+				playerStatus[currentTurn] = PLAYER_TURN;
 				for(int j = 0; j < MAX_PLAYERS; j++)
 				{
 					playerSockets[j].send(msg);
@@ -556,6 +573,7 @@ int Server::MainLoop()
 				{
 					std::string msg = "TURN: ";
 					msg[5] = (uint8_t)currentTurn;
+					playerStatus[currentTurn] = PLAYER_TURN;
 					for(int j = 0; j < MAX_PLAYERS; j++)
 					{
 						playerSockets[j].send(msg);
@@ -579,6 +597,7 @@ int Server::Stop()
 	isRunning = false;
 	return isRunning;
 }
+
 
 int Server::constructBoard() {
 	board = Board();

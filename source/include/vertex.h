@@ -18,7 +18,8 @@ enum class BuildingType
 {
     NONE,
     SETTLEMENT,
-    CITY
+    CITY,
+    ROAD
 };
 
 // represents a vertex on the board between three tiles, where a player 

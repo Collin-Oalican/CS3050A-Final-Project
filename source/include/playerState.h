@@ -47,7 +47,7 @@ class PlayerState
 		int playerId;
 		std::string playerName;
 		// resources owned by player
-		std::array<int, 5> resources = {0, 0 , 0, 0, 0};
+		std::array<int, 5> resources = {100, 100, 100, 100, 100}; // TODO: lots of resources for testing, revert this later! - Collin O
 		// number of pieces
 		int remainingRoads = 15;
 		int remainingSettlements = 5;
