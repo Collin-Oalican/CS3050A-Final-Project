@@ -12,6 +12,7 @@
 #include <SDL3/SDL_timer.h>
 
 #include <atomic>
+#include <future>
 
 Client::Client()
 {

@@ -332,6 +332,8 @@ void TextInputField::Update(float dt)
         blinkTimer = 0.0f;
         caretVisible = !caretVisible;
     }
+
+    return Widget::Update(dt);
 }
 
 void TextInputField::SetText(const std::string& newText)

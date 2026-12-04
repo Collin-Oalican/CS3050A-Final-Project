@@ -23,11 +23,6 @@ Widget::RenderInstanceParams Pane::RenderParams()
     return params;
 }
 
-void Pane::Update(float dt)
-{
-    (void)dt;
-}
-
 bool Pane::IsInside(const glm::ivec2& pos) const
 {
     auto absPos = GetAbsolutePosition();

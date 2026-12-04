@@ -5,7 +5,7 @@
 Widget::Widget(const CreateInfo& info)
     : name(info.name), anchor(info.anchor), pivot(info.pivot), position(info.position), size(info.size), rotation(info.rotation),
     hoverEnteredCb(info.hoverEnteredCb), hoverExitedCb(info.hoverExitedCb),
-    focusGainedCb(info.focusGainedCb), focusLostCb(info.focusLostCb)
+    focusGainedCb(info.focusGainedCb), focusLostCb(info.focusLostCb), updateCb(info.updateCb)
 {
 }
 
@@ -102,4 +102,10 @@ void Widget::FocusLost()
 {
     if (focusLostCb)
         focusLostCb(*this);
+}
+
+void Widget::Update(float dt)
+{
+    if (updateCb)
+        updateCb(*this, dt);
 }
