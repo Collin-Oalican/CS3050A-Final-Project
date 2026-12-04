@@ -908,7 +908,7 @@ int Server::rollDice() {
 	return rollOne + rollTwo;
 }
 
-int determineFirstPlayer() {
+int Server::determineFirstPlayer() {
 	std::vector<int> eligiblePlayers;
 	// all players are eligible to go first
 	for (const PlayerState& player : players) {
