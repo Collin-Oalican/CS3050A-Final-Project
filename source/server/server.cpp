@@ -470,6 +470,11 @@ int Server::checkAdmin()
 				log << "quiting" <<std::endl;
 				Stop();
 			}
+			else if(std::string(buff).compare("START\n") == 0)
+			{
+				log << "Starting Game" <<std::endl;
+				startGame();
+			}
 		}
 		else if ((revent & (POLLRDHUP|POLLHUP)) != 0)
 		{
@@ -478,6 +483,15 @@ int Server::checkAdmin()
 	}
 	return 0;
 }
+
+
+int Server::startGame()
+{
+	constructBoard();
+	//set player structs
+	return 0;
+}
+
 int Server::MainLoop()
 {
 	
@@ -563,6 +577,7 @@ int Server::Stop()
 	isRunning = false;
 	return isRunning;
 }
+
 
 int Server::constructBoard() {
 	board = Board();

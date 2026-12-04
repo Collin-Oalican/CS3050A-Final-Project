@@ -126,6 +126,7 @@ class Client
 		int buildDevelopmentCard();
 		int doProductionPhase();
 		int passTurn();
+		int startGame(); // only works for local
 };
 
 #endif

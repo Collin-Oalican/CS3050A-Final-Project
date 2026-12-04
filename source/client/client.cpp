@@ -397,6 +397,23 @@ void Client::PrepareScenes()
 	gameExitButton->SetText("Exit");
 	gameExitButton->SetFontSize(36);
 	gameExitButton->SetPressFunction(exitFn);
+	
+	Widget::CreateInfo startButtonTextInfo{
+		.name = "game-start-button",
+		.anchor = Widget::LayoutOrigin::TOP_LEFT,
+		.pivot = Widget::LayoutOrigin::TOP_LEFT,
+		.position{ 0, 50 },
+		.size{},
+		.bgColor = mainMenuButtonColor,
+		.cornerRounding = 0.0f,
+		.hoverEnteredCb = flashOnHover,
+		.hoverExitedCb = disableFlash
+	};
+	auto startButton= TextBox::Create(startButtonTextInfo);
+	sceneInGame->AddChild(startButton);
+	startButton->SetText("");
+	startButton->SetFontSize(36);
+	startButton->SetPressFunction([this](Button&){startGame();});//function checks if there is a local server
 }
 
 void Client::PreparePlayerMenu()
@@ -847,6 +864,13 @@ int StartServer(SOCKET adminSock, int port)
 int Client::SpawnServer(int _hostPort)
 {
 	localServer = true;
+	//set start button visible
+	for(int i = 0; i< sceneInGame->children.size(); ++i){
+		if(sceneInGame->children.at(i)->name == "game-start-button")
+		{
+			static_cast<TextBox*>(sceneInGame->children.at(i).get())->SetText("Start");
+		}
+	}
 	hostPort = _hostPort;
 	std::cout << hostPort << '\n';
 	std::cout << "Spawning Server" << std::endl;
@@ -1071,6 +1095,15 @@ int Client::buildDevelopmentCard()
 	int ret = server.send(buff,sizeof(buff));
 	return ret;
 }
+int Client::startGame()
+{
+	if(!localServer)
+		return -1;
+	char buff[6];
+	std::memcpy(buff,"START\n",6);
+	int ret = localSocket->send(buff,sizeof(buff));
+	return ret;
+}
 int Client::passTurn()
 {
 	char buff[11];
@@ -1178,12 +1211,12 @@ int Client::HandleMessage()
 					refreshBoardDisplay();
 					used += 13+sizeof(struct BoardData);
 				}
-				else if(std::memcmp("TURN:",&buff[used],5) == 0 && read-used >= (int)(6))
+				else if(std::memcmp("TURN:",&buff[used],5) == 0 && read-used >= (int)(5+sizeof(uint8_t)))
 				{
 					//TURN:<uint8_t id>
 					//notify that its your turn
-					uint8_t id = 0;
-					std::memcpy(&id,&buff[used+5],sizeof(uint8_t));
+					uint8_t id = buff[5];
+					std::cout<<"turn:"<<id<<std::endl;
 					if(id == playerState.getPlayerId()){
 						isMyTurn = true;
 					}
@@ -1205,7 +1238,7 @@ int Client::HandleMessage()
 							pane->SetColor({1,1,1,0});
 						}
 					}
-					used += 6;
+					used += 5+sizeof(uint8_t);
 				}
 				else if(std::memcmp("GAME_OVER:",&buff[used],10) == 0 && read-used >= (int)(10))
 				{
