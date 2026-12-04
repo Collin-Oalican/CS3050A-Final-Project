@@ -162,41 +162,11 @@ void Client::PrepareScenes()
 	});
 	ipBox->AddChild(connectionIPField);
 
-	Widget::CreateInfo connectButtonInfo {
-		.name = "main-menu-connect-widget",
-		.anchor = Widget::LayoutOrigin::TOP_CENTER,
-		.pivot = Widget::LayoutOrigin::TOP_CENTER,
-		.position{ 0, 250 },
-		.size{},
-		.bgColor = mainMenuButtonColor,
-		.cornerRounding = 0.0f,
-		.hoverEnteredCb = flashOnHover,
-		.hoverExitedCb = disableFlash
-	};
-	auto connectButton = TextBox::Create(connectButtonInfo);
-	sceneMainMenu->AddChild(connectButton);
-	connectButton->SetText("Connect");
-	connectButton->SetFontSize(36);
-	connectButton->SetPressFunction([this](Button&) {
-		playerState.setPlayerName(playerNameField->GetText());
-		ip = connectionIPField->GetText();
-		//default port
-		int ret = 1;
-		if(hostPort <= 0)
-			return false;
-		ret = ConnectToServer(ip.c_str(), std::to_string(hostPort).c_str());
-		if(ret != 0)
-			return false;
-
-		gui->SetRoot(sceneInGame);
-		return true;
-	});
-
 	Widget::CreateInfo portBoxInfo {
 		.name = "main-menu-port-background",
 		.anchor = Widget::LayoutOrigin::CENTER,
 		.pivot = Widget::LayoutOrigin::CENTER,
-		.position{ 0, 100 }, 
+		.position{ 0, 60 }, 
 		.size{ 240, 40 },
 		.bgColor = { 0.2f, 0.2f, 0.2f, 1.0f },
 		.cornerRounding = 0.1f
@@ -247,12 +217,42 @@ void Client::PrepareScenes()
 	});
 	portBox->AddChild(portField);
 
+	Widget::CreateInfo connectButtonInfo {
+		.name = "main-menu-connect-widget",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ -50, 50 },
+		.size{},
+		.bgColor = mainMenuButtonColor,
+		.cornerRounding = 0.0f,
+		.hoverEnteredCb = flashOnHover,
+		.hoverExitedCb = disableFlash
+	};
+	auto connectButton = TextBox::Create(connectButtonInfo);
+	portBox->AddChild(connectButton);
+	connectButton->SetText("Connect");
+	connectButton->SetFontSize(36);
+	connectButton->SetPressFunction([this](Button&) {
+		playerState.setPlayerName(playerNameField->GetText());
+		ip = connectionIPField->GetText();
+		//default port
+		int ret = 1;
+		if(hostPort <= 0)
+			return false;
+		ret = ConnectToServer(ip.c_str(), std::to_string(hostPort).c_str());
+		if(ret != 0)
+			return false;
+
+		gui->SetRoot(sceneInGame);
+		return true;
+	});
+
 	//============================================
 	Widget::CreateInfo hostButtonInfo {
 		.name = "main-menu-host-widget",
-		.anchor = Widget::LayoutOrigin::TOP_CENTER,
-		.pivot = Widget::LayoutOrigin::TOP_CENTER,
-		.position{ 0, 300 },
+		.anchor = Widget::LayoutOrigin::MIDDLE_RIGHT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.position{ 20, 0 },
 		.size{},
 		.bgColor = mainMenuButtonColor,
 		.cornerRounding = 0.0f,
@@ -260,7 +260,7 @@ void Client::PrepareScenes()
 		.hoverExitedCb = disableFlash
 	};
 	auto hostButton = TextBox::Create(hostButtonInfo);
-	sceneMainMenu->AddChild(hostButton);
+	connectButton->AddChild(hostButton);
 	hostButton->SetText("Host");
 	hostButton->SetFontSize(36);
 	hostButton->SetPressFunction([this](Button&) { 
