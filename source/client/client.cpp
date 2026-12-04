@@ -342,13 +342,13 @@ void Client::PrepareScenes()
 				{
 					auto pos = board.AbsoluteVertexPosition(hit.vertex);
 					auto ret = buildSettlement(*hit.vertexObject);
-					std::cout << "vertex pressed: " << pos.x << "," << pos.y << ' ' << ret << '\n';
+					//std::cout << "vertex pressed: " << pos.x << "," << pos.y << ' ' << ret << '\n';
 				break;
 				}
 			case HexHitKind::Edge:
 				if (hit.edgeObject){
-					std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
-							  << hit.edgeObject->getColumn() << '\n';
+					//std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
+					//		  << hit.edgeObject->getColumn() << '\n';
 					if(hit.edgeObject->getOwnerId() == -1){
 						if(UIMode == NORMAL) // TODO: NORMAL for testing but implement PLACE_ROAD ui mode switching
 						{
@@ -452,26 +452,30 @@ void Client::PrepareCardMenu()
 		.bgColor = {0,0,0,0.5},
 		.cornerRounding = 0.0f
 	};
+
+	glm::vec4 resourceBgColor = {1,1,0,0.8};
+	glm::vec4 resourceTextColor = {0,0,0,1};
+
 	cardMenu = Pane::Create(cardMenuInfo);
 	sceneInGame->AddChild(cardMenu);
 	Widget::CreateInfo ResourceMenuInfo {
 		.name = "resource-menu-board",
-		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
-		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
-		.position{ -120, 0 },
-		.size{ 200, 200},
-		.bgColor = {0,0,0,1},
+		.anchor = Widget::LayoutOrigin::BOTTOM_LEFT,
+		.pivot = Widget::LayoutOrigin::BOTTOM_LEFT,
+		.position{ 0, 0 },
+		.size{ 200, 150},
+		.bgColor = {0,0,0,0.8},
 		.cornerRounding = 0.1f
 	};
 	auto resourceMenu = Pane::Create(ResourceMenuInfo);
-	cardMenu->AddChild(resourceMenu);
+	sceneInGame->AddChild(resourceMenu);
 	Widget::CreateInfo woodPaneInfo {
 		.name = "resource-wood-pane",
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
 		.position{ 0, 5 },
-		.size{ 100, 25},
-		.bgColor = {1,0,0,0.8},
+		.size{ 150, 25},
+		.bgColor = resourceBgColor,
 		.cornerRounding = 0.1f
 	};
 	auto woodPane = Pane::Create(woodPaneInfo);
@@ -481,8 +485,8 @@ void Client::PrepareCardMenu()
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
 		.position{ 0, 35 },
-		.size{ 100, 25},
-		.bgColor = {1,0,0,0.8},
+		.size{ 150, 25},
+		.bgColor = resourceBgColor,
 		.cornerRounding = 0.1f
 	};
 	auto brickPane = Pane::Create(brickPaneInfo);
@@ -492,8 +496,8 @@ void Client::PrepareCardMenu()
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
 		.position{ 0, 65 },
-		.size{ 100, 25},
-		.bgColor = {1,0,0,0.8},
+		.size{ 150, 25},
+		.bgColor = resourceBgColor,
 		.cornerRounding = 0.1f
 	};
 	auto wheatPane = Pane::Create(wheatPaneInfo);
@@ -503,8 +507,8 @@ void Client::PrepareCardMenu()
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
 		.position{ 0, 95 },
-		.size{ 100, 25},
-		.bgColor = {1,0,0,0.8},
+		.size{ 150, 25},
+		.bgColor = resourceBgColor,
 		.cornerRounding = 0.1f
 	};
 	auto sheepPane = Pane::Create(sheepPaneInfo);
@@ -514,8 +518,8 @@ void Client::PrepareCardMenu()
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
 		.position{ 0, 125 },
-		.size{ 100, 25},
-		.bgColor = {1,0,0,0.8},
+		.size{ 150, 25},
+		.bgColor = resourceBgColor,
 		.cornerRounding = 0.1f
 	};
 	auto orePane = Pane::Create(orePaneInfo);
@@ -527,7 +531,7 @@ void Client::PrepareCardMenu()
 		.pivot = Widget::LayoutOrigin::CENTER,
 		.position{ 0, 0},
 		.size{ },
-		.bgColor = UiColors::mainMenuButtonColor,
+		.bgColor = resourceTextColor,
 		.cornerRounding = 0.1f
 	};
 	auto woodText = TextBox::Create(woodTextInfo);
@@ -538,7 +542,7 @@ void Client::PrepareCardMenu()
 		.pivot = Widget::LayoutOrigin::CENTER,
 		.position{ 0, 0},
 		.size{ },
-		.bgColor = {1,0,0,0.8},
+		.bgColor = resourceTextColor,
 		.cornerRounding = 0.1f
 	};
 	auto brickText = TextBox::Create(brickTextInfo);
@@ -549,7 +553,7 @@ void Client::PrepareCardMenu()
 		.pivot = Widget::LayoutOrigin::CENTER,
 		.position{ 0, 0},
 		.size{ },
-		.bgColor = {1,0,0,0.8},
+		.bgColor = resourceTextColor,
 		.cornerRounding = 0.1f
 	};
 	auto wheatText = TextBox::Create(wheatTextInfo);
@@ -560,7 +564,7 @@ void Client::PrepareCardMenu()
 		.pivot = Widget::LayoutOrigin::CENTER,
 		.position{ 0, 0},
 		.size{ },
-		.bgColor = {1,0,0,0.8},
+		.bgColor = resourceTextColor,
 		.cornerRounding = 0.1f
 	};
 	auto sheepText = TextBox::Create(sheepTextInfo);
@@ -571,12 +575,16 @@ void Client::PrepareCardMenu()
 		.pivot = Widget::LayoutOrigin::CENTER,
 		.position{ 0, 0},
 		.size{ },
-		.bgColor = {1,0,0,0.8},
+		.bgColor = resourceTextColor,
 		.cornerRounding = 0.1f
 	};
 	auto oreText = TextBox::Create(oreTextInfo);
 	orePane->AddChild(oreText);
-	woodText->SetText("Wood:"+playerState.getResource(ResourceType::WOOD));
+	woodText->SetText("Wood: "+std::to_string(playerState.getResource(Tile::Resource::LUMBER)));
+	sheepText->SetText("Wool: "+std::to_string(playerState.getResource(Tile::Resource::WOOL)));
+	wheatText->SetText("Grain: "+std::to_string(playerState.getResource(Tile::Resource::GRAIN)));
+	brickText->SetText("Brick: "+std::to_string(playerState.getResource(Tile::Resource::BRICK)));
+	oreText->SetText("Ore: "+std::to_string(playerState.getResource(Tile::Resource::ORE)));
 }
 void Client::PrepareChatMenu()
 {
@@ -690,6 +698,42 @@ void Client::PrepareMoveMenu()
 
 void Client::refreshCardMenu()
 {
+
+	auto children = sceneInGame->children;
+	for(int i = 0; i<children.size();i++){
+		if(children.at(i)->name == "resource-menu-board")
+		{
+			children = children.at(i)->children;
+		}
+	}
+	for(int i = 0; i<children.size();i++){
+		std::string text = "";
+		if(children.at(i)->name == "resource-wood-pane")
+		{
+			text = "Wood: "+std::to_string(playerState.getResource(Tile::Resource::LUMBER));
+		}
+		else if(children.at(i)->name == "resource-brick-pane")
+		{
+			text = "Brick: "+std::to_string(playerState.getResource(Tile::Resource::BRICK));
+		}
+		else if(children.at(i)->name == "resource-sheep-pane")
+		{
+			text = "Wool: "+std::to_string(playerState.getResource(Tile::Resource::WOOL));
+		}
+		else if(children.at(i)->name == "resource-ore-pane")
+		{
+			text = "Ore: "+std::to_string(playerState.getResource(Tile::Resource::ORE));
+		}
+		else if(children.at(i)->name == "resource-wheat-pane")
+		{
+			text ="Grain: "+std::to_string(playerState.getResource(Tile::Resource::GRAIN));
+		}
+
+		if(text != "")
+		{
+			static_cast<TextBox*>(children.at(i)->children.at(0).get())->SetText(text);
+		}
+	}
 	//TODO
 }
 
@@ -1030,7 +1074,7 @@ int Client::buildDevelopmentCard()
 int Client::passTurn()
 {
 	char buff[11];
-	std::memcpy(buff,"TURN_DONE: ",10);
+	std::memcpy(buff,"TURN_DONE: ",11);
 	buff[10] = (uint8_t)playerState.getPlayerId();
 	int ret = server.send(buff,sizeof(buff));
 	return ret;
@@ -1154,7 +1198,7 @@ int Client::HandleMessage()
 						std::cout<<"pane:"<<i<<std::endl;
 						if(i==id)
 						{
-							pane->SetColor({1,1,1,0.8});
+							pane->SetColor({1,1,1,1});
 						}
 						else
 						{

@@ -10,6 +10,7 @@ Server::Server()
 	for(int i = 0; i<4; i++){
 		players.push_back(PlayerState(i));
 		log << "player:"<<players.at(i).getPlayerId()<<std::endl;
+
 	}
 
 
@@ -210,8 +211,8 @@ int Server::HandleMessage(int playerId)
 				uint8_t tileIndex = buff[13];
 				uint8_t targetPlayerId = buff[14];
 				
-				int ret = doKnight(players[playerId], tileIndex, targetPlayerId);
-				if(ret!=0)
+				bool ret = doKnight(players[playerId], tileIndex, targetPlayerId);
+				if(!ret)
 				{
 					//send fail message if the move doesn't work
 					log<<"Failed: PlayKight: "<<tileIndex<<", "<< targetPlayerId <<std::endl;
@@ -232,8 +233,8 @@ int Server::HandleMessage(int playerId)
 				uint8_t resource1 = buff[16];
 				uint8_t resource2 = buff[17];
 				
-				int ret = doYearOfPlenty(players[playerId], (Tile::Resource)resource1, (Tile::Resource)resource2);
-				if(ret!=0)
+				bool ret = doYearOfPlenty(players[playerId], (Tile::Resource)resource1, (Tile::Resource)resource2);
+				if(!ret)
 				{
 					//send fail message if the move doesn't work
 					log<<"Failed: year of plenty: "<<resource1<<", "<< resource2 <<std::endl;
@@ -253,8 +254,8 @@ int Server::HandleMessage(int playerId)
 				log<<players[playerId].getPlayerName()<<" monopoly"<<std::endl;
 				uint8_t resource = buff[10];
 				
-				int ret = doMonopoly(players[playerId], (Tile::Resource)resource);
-				if(ret!=0)
+				bool ret = doMonopoly(players[playerId], (Tile::Resource)resource);
+				if(!ret)
 				{
 					//send fail message if the move doesn't work
 					log<<"Failed: monopoly: "<<resource <<std::endl;
@@ -277,8 +278,8 @@ int Server::HandleMessage(int playerId)
 				uint8_t row2 = buff[17];
 				uint8_t col2 = buff[18];
 				
-				int ret = doRoadBuilding(players[playerId], *board.getEdge(row1,col1), *board.getEdge(row2,col2));
-				if(ret!=0)
+				bool ret = doRoadBuilding(players[playerId], *board.getEdge(row1,col1), *board.getEdge(row2,col2));
+				if(!ret)
 				{
 					//send fail message if the move doesn't work
 					log<<"Failed: do build road: "<<row1<<", "<< col1 <<", "<<row2<<", "<< col2 <<std::endl;
@@ -292,14 +293,14 @@ int Server::HandleMessage(int playerId)
 		{
 			
 			uint8_t id = buff[11];
-			if(id == playerId && playerStatus[playerId] == PLAYER_WAIT) // TODO: PLAYER_TURN
+			if(id == playerId && playerStatus[playerId] == PLAYER_WAIT) 			// TODO: PLAYER_TURN
 			{
 				log<<players[playerId].getPlayerName()<<" build road"<<std::endl;
 				uint8_t row = buff[12];
 				uint8_t col = buff[13];
 				
-				int ret = buildRoad(*board.getEdge(row,col),players[playerId]);
-				if(ret!=0)
+				bool ret = buildRoad(*board.getEdge(row,col),players[playerId]);
+				if(!ret)
 				{
 					//send fail message if the move doesn't work
 					log<<"Failed: build road: "<<row<<", "<< col <<std::endl;
@@ -319,12 +320,12 @@ int Server::HandleMessage(int playerId)
 				uint8_t row = buff[12];
 				uint8_t col = buff[13];
 				
-				int ret = buildCity(*board.getVertex(row,col), players[playerId]);
-				if(ret!=0)
+				bool ret = buildCity(*board.getVertex(row,col), players[playerId]);
+				if(!ret)
 				{
 					//send fail message if the move doesn't work
 					//playerSockets[playerId].send("FAIL:BUILD_SETTLEMENT");
-					log<<"Failed: BUILD_CITY: "<<row<<", "<<col<<std::endl;
+					log<<"Failed: BUILD_CITY: "<<(int)row<<", "<<(int)col<<std::endl;
 					
 				}
 				//send sync
@@ -342,8 +343,8 @@ int Server::HandleMessage(int playerId)
 				uint8_t row = buff[18];
 				uint8_t col = buff[19];
 				
-				int ret = buildSettlement(*board.getVertex(row,col), players[playerId]);
-				if(ret!=0)
+				bool ret = buildSettlement(*board.getVertex(row,col), players[playerId]);
+				if(!ret)
 				{
 					//send fail message if the move doesn't work
 					//playerSockets[playerId].send("FAIL:BUILD_SETTLEMENT");
@@ -358,6 +359,7 @@ int Server::HandleMessage(int playerId)
 		else if(std::memcmp("TURN_DONE:",&buff[used],10) == 0 && read-used >= (int)(10+sizeof(uint8_t)))
 		{
 			uint8_t id = buff[10];
+			std::cout<<"turn done"<<std::endl;
 			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
 			{
 				//some other status flags will probably need to be updated
@@ -499,6 +501,7 @@ int Server::MainLoop()
 				currentTurn = 0;
 				std::string msg = "TURN: ";
 				msg[5] = (uint8_t)currentTurn;
+				playerStatus[currentTurn] = PLAYER_TURN;
 				for(int j = 0; j < MAX_PLAYERS; j++)
 				{
 					playerSockets[j].send(msg);
@@ -536,6 +539,7 @@ int Server::MainLoop()
 				{
 					std::string msg = "TURN: ";
 					msg[5] = (uint8_t)currentTurn;
+					playerStatus[currentTurn] = PLAYER_TURN;
 					for(int j = 0; j < MAX_PLAYERS; j++)
 					{
 						playerSockets[j].send(msg);
