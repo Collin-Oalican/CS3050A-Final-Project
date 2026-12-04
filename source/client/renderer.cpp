@@ -8,6 +8,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+#include <cmath>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -208,9 +209,7 @@ Renderer::Renderer(SDL_Window* window)
         SDL_Log("SDL Video Device: %s", videoDevice);
     }
 
-    int windowWidth, windowHeight;
-    SDL_GetWindowSizeInPixels(window, &windowWidth, &windowHeight);
-    projection = glm::ortho(0.0f, static_cast<float>(windowWidth), static_cast<float>(windowHeight), 0.0f, -1.0f, 1.0f);
+    UpdateViewport();
 
     glCreateVertexArrays(1, &vao);
     glBindVertexArray(vao);
@@ -220,8 +219,8 @@ Renderer::Renderer(SDL_Window* window)
     TTF_Init();
     textEngine = TTF_CreateGLTextEngine();
 
-    auto* defaultFont = TTF_OpenFont((std::filesystem::path(ASSET_DIR) / "fonts" / "Roboto-Regular.ttf").string().c_str(), 24);
-    fontCache.emplace(24, defaultFont);
+    auto* defaultFont = TTF_OpenFont((std::filesystem::path(ASSET_DIR) / "fonts" / "Roboto-Regular.ttf").string().c_str(), 24.0f);
+    fontCache.emplace(24.0f, defaultFont);
 
     // this is not good
     TextBox::renderer = this;
@@ -235,6 +234,30 @@ Renderer::~Renderer()
 {
     TTF_DestroyGLTextEngine(textEngine);
     SDL_GL_DestroyContext(glContext);
+}
+
+void Renderer::UpdateViewport()
+{
+    int logicalWidth = 0;
+    int logicalHeight = 0;
+    SDL_GetWindowSize(window, &logicalWidth, &logicalHeight);
+
+    int pixelWidth = 0;
+    int pixelHeight = 0;
+    SDL_GetWindowSizeInPixels(window, &pixelWidth, &pixelHeight);
+
+    if (logicalHeight <= 0 || pixelHeight <= 0)
+        return;
+
+    logicalScale = static_cast<float>(logicalHeight) / 480.0f;
+    pixelScale = static_cast<float>(pixelHeight) / 480.0f;
+
+    virtualSize = {
+        static_cast<int>(std::lround(480.0f * static_cast<float>(logicalWidth) / static_cast<float>(logicalHeight))),
+        480
+    };
+
+    projection = glm::ortho(0.0f, static_cast<float>(pixelWidth) / pixelScale, 480.0f, 0.0f, -1.0f, 1.0f);
 }
 
 void Renderer::BeginFrame()
@@ -360,12 +383,32 @@ glm::mat4 Renderer::Projection() const
     return projection;
 }
 
-TTF_Font* Renderer::GetFont(int size)
+glm::ivec2 Renderer::VirtualSize() const
+{
+    return virtualSize;
+}
+
+float Renderer::LogicalScale() const
+{
+    return logicalScale;
+}
+
+float Renderer::PixelScale() const
+{
+    return pixelScale;
+}
+
+glm::vec2 Renderer::WindowToVirtual(float x, float y) const
+{
+    return { x / logicalScale, y / logicalScale };
+}
+
+TTF_Font* Renderer::GetFont(float size)
 {
     if (fontCache.contains(size))
         return fontCache.at(size);
 
-    auto* font = TTF_OpenFont((std::filesystem::path(ASSET_DIR) / "fonts" / "Roboto-Regular.ttf").string().c_str(), static_cast<float>(size));
+    auto* font = TTF_OpenFont((std::filesystem::path(ASSET_DIR) / "fonts" / "Roboto-Regular.ttf").string().c_str(), size);
     fontCache.emplace(size, font);
 
     return font;

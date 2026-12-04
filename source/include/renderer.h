@@ -153,10 +153,17 @@ public:
 
     void Submit(const RenderPass& pass);
 
+    void UpdateViewport();
+
     RenderBuffer& UnitQuad() const;
     glm::mat4 Projection() const;
 
-    TTF_Font* GetFont(int size);
+    glm::ivec2 VirtualSize() const;
+    float LogicalScale() const;
+    float PixelScale() const;
+    glm::vec2 WindowToVirtual(float x, float y) const;
+
+    TTF_Font* GetFont(float size);
 
     std::string ToString() const;
 
@@ -165,13 +172,17 @@ private:
     friend class TextBox;
     SDL_GLContext glContext;
     TTF_TextEngine* textEngine;
-    std::unordered_map<int, TTF_Font*> fontCache;
+    std::unordered_map<float, TTF_Font*> fontCache;
     GLuint vao;
 
     // The vertex buffer will always be in this location in shaders
     static constexpr int VERTEX_BUFFER_LOCATION = 0;
 
     glm::mat4 projection;
+    glm::ivec2 virtualSize{ 640, 480 };
+    // SDL differentiates between "logical" and real pixels to account for weird OS level scaling
+    float logicalScale = 1.0f; // use this for input and gui purposes
+    float pixelScale = 1.0f; // use only for rendering
 };
 
 #endif // RENDERER_H

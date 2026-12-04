@@ -55,6 +55,7 @@ public:
         Callback hoverExitedCb = nullptr;
         Callback focusGainedCb = nullptr;
         Callback focusLostCb = nullptr;
+        float rotation = 0.0f; // radians ccw
     };
 
     enum class Type : uint32_t // this must be 4 bytes
@@ -75,14 +76,20 @@ public:
         glm::vec4 color;
         float cornerRounding;
         Type widgetType;
+        alignas(16) glm::mat4 rotation;
         // ...
     };
+
+    static_assert(offsetof(RenderInstanceParams, rotation) % alignof(RenderInstanceParams) == 0);
 
     virtual ~Widget() = default;
 
     virtual void PostCreate() {}
 
+    virtual void OnViewportChanged() {}
+
     virtual void AddChild(const std::shared_ptr<Widget>& child);
+    void RemoveChild(const std::shared_ptr<Widget>& child);
 
     // returns true if the event was handled, false if not
     virtual bool HandleEvent(const SDL_Event& event) = 0;
@@ -94,6 +101,8 @@ public:
     virtual void Update(float dt) = 0;
 
     virtual glm::ivec2 GetAbsolutePosition() const final;
+
+    void SetSize(const glm::ivec2& newSize);
 
     // is a point inside this widget, should be implemented depending on it's shape
     virtual bool IsInside(const glm::ivec2& pos) const = 0;
@@ -117,6 +126,7 @@ protected:
     LayoutOrigin pivot;
     glm::ivec2 position;
     glm::ivec2 size;
+    float rotation; // radians ccw
 
     Callback hoverEnteredCb = nullptr;
     Callback hoverExitedCb = nullptr;

@@ -7,6 +7,7 @@
 #include <SDL3_ttf/SDL_ttf.h>
 
 #include <algorithm>
+#include <cmath>
 
 constexpr int padding = 4;
 constexpr float caretBlinkSeconds = 0.5f;
@@ -33,11 +34,18 @@ std::string SanitizeSingleLine(std::string_view input, size_t maxBytes)
     return result;
 }
 
-void TextInputField::ConfigureText(TTF_Text* textObject, int newSize)
+void TextInputField::ConfigureText(TTF_Text* textObject, float newSize)
 {
-    TTF_SetTextFont(textObject, renderer->GetFont(newSize));
+    const float scale = renderer->PixelScale();
+    TTF_SetTextFont(textObject, renderer->GetFont(newSize * scale));
     TTF_SetTextWrapWidth(textObject, 0);
     TTF_SetTextWrapWhitespaceVisible(textObject, true);
+}
+
+void TextInputField::OnViewportChanged()
+{
+    ConfigureText(text, fontSize);
+    ConfigureText(placeholderText, fontSize);
 }
 
 TextInputField::TextInputField(const CreateInfo& info, const std::string& startingText)
@@ -67,8 +75,8 @@ TextInputField::TextInputField(const CreateInfo& info, const std::string& starti
     };
 
     placeholderText = CreateTextObject("");
-    ConfigureText(text, static_cast<int>(fontSize));
-    ConfigureText(placeholderText, static_cast<int>(fontSize));
+    ConfigureText(text, fontSize);
+    ConfigureText(placeholderText, fontSize);
 
     SetText(startingText);
 }
@@ -142,8 +150,9 @@ bool TextInputField::HandleKeyDown(const SDL_KeyboardEvent& key)
 
 void TextInputField::PlaceCursorAt(const glm::ivec2& screenPos)
 {
-    const glm::ivec2 local =
-        screenPos - GetAbsolutePosition() - glm::ivec2 { padding, padding };
+    const glm::vec2 localVirtual =
+        glm::vec2(screenPos - GetAbsolutePosition() - glm::ivec2 { padding, padding });
+    const glm::ivec2 local = glm::ivec2(localVirtual * renderer->PixelScale());
     TTF_SubString substring;
 
     if (!TTF_GetTextSubStringForPoint(text, local.x, local.y, &substring))
@@ -268,8 +277,10 @@ void TextInputField::Render(const RenderPipeline* pipeline, RenderBuffer& instan
 
 void TextInputField::DrawCaret(const RenderPipeline* pipeline, RenderBuffer& instanceBuffer)
 {
-    const int fontHeight = TTF_GetFontHeight(renderer->GetFont(static_cast<int>(fontSize)));
-    const int height = std::max(1, std::min(fontHeight, size.y - (2 * padding)));
+    const float scale = renderer->PixelScale();
+    const int fontHeight = TTF_GetFontHeight(renderer->GetFont(fontSize * scale));
+    const int maxHeight = std::max(1, static_cast<int>(std::lround(static_cast<float>(size.y - (2 * padding)) * scale)));
+    const int height = std::max(1, static_cast<int>(std::lround(static_cast<float>(std::min(fontHeight, maxHeight)) / scale)));
 
     RenderInstanceParams params {
         .position = GetAbsolutePosition() + glm::ivec2 { CaretLocalX(), padding },
@@ -304,7 +315,7 @@ int TextInputField::CaretLocalX() const
     if (cursor >= static_cast<int>(textString.size()))
         x += substring.rect.w;
 
-    return x + padding;
+    return static_cast<int>(std::lround(static_cast<float>(x + padding) / renderer->PixelScale()));
 }
 
 void TextInputField::Update(float dt)
@@ -333,8 +344,8 @@ void TextInputField::SetText(const std::string& newText)
 void TextInputField::SetFontSize(int newSize)
 {
     fontSize = static_cast<float>(newSize);
-    ConfigureText(text, newSize);
-    ConfigureText(placeholderText, newSize);
+    ConfigureText(text, fontSize);
+    ConfigureText(placeholderText, fontSize);
 }
 
 void TextInputField::SetMaxLength(size_t maxBytes)

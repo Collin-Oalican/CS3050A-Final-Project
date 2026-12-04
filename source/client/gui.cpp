@@ -3,27 +3,64 @@
 #include "renderer.h"
 #include "textBox.h"
 
+#include <glm/gtc/matrix_transform.hpp>
 #include <SDL3/SDL_events.h>
 
+#include <cmath>
 #include <memory>
 
 Gui::Gui(Renderer& renderer, std::shared_ptr<Widget> root)
     : root(root), renderer(renderer)
 {
+    SetRoot(root);
 }
 
 Gui::~Gui() {}
 
+void Gui::SetRoot(const std::shared_ptr<Widget>& newRoot)
+{
+    if (auto hw = hoveredWidget.lock())
+    {
+        hw->hovered = false;
+        hw->HoverExited();
+    }
+
+    hoveredWidget.reset();
+    ClearFocusedWidget();
+
+    root = newRoot;
+    if (root)
+    {
+        root->SetSize(renderer.VirtualSize());
+        TraverseTopDown([](Widget* widget) { widget->OnViewportChanged(); return false; });
+    }
+}
+
 void Gui::HandleEvent(const SDL_Event& event)
 {
+    SDL_Event forwarded = event;
+
     switch (event.type)
     {
+        case SDL_EVENT_WINDOW_RESIZED:
+        case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+        {
+            renderer.UpdateViewport();
+            if (root)
+                root->SetSize(renderer.VirtualSize());
+            TraverseTopDown([](Widget* widget) { widget->OnViewportChanged(); return false; });
+            break;
+        }
         case SDL_EVENT_MOUSE_MOTION:
         {
+            const auto virtualPos = renderer.WindowToVirtual(event.motion.x, event.motion.y);
+            forwarded.motion.x = virtualPos.x;
+            forwarded.motion.y = virtualPos.y;
+
 			Widget* lastHovered = hoveredWidget.lock().get();
             bool foundAnything = false;
             const auto motion = event.motion;
-            const auto screenCoordinates = ScreenToPixel(motion.x, motion.y);
+            const auto screenCoordinates = ScreenToVirtual(motion.x, motion.y);
 
             TraverseBottomUp([&](Widget* widget) {
                 if (widget->IsInside(screenCoordinates))
@@ -51,11 +88,15 @@ void Gui::HandleEvent(const SDL_Event& event)
         }
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
         {
+            const auto virtualPos = renderer.WindowToVirtual(event.button.x, event.button.y);
+            forwarded.button.x = virtualPos.x;
+            forwarded.button.y = virtualPos.y;
+
 			Widget* lastFocused = focusedWidget.lock().get();
             bool foundAnything = false;
             TraverseBottomUp([&](Widget* widget) {
 				const auto button = event.button;
-				auto screenCoordinates = ScreenToPixel(button.x, button.y);
+				auto screenCoordinates = ScreenToVirtual(button.x, button.y);
 
                 if (widget->IsInside(screenCoordinates))
                 {
@@ -100,12 +141,12 @@ void Gui::HandleEvent(const SDL_Event& event)
             case SDL_EVENT_KEY_DOWN:
             case SDL_EVENT_TEXT_INPUT:
             {
-				fw->HandleEvent(event);
+				fw->HandleEvent(forwarded);
                 break;
             }
 			case SDL_EVENT_TEXT_EDITING:
             {
-				fw->HandleEvent(event);
+				fw->HandleEvent(forwarded);
                 break;
             }
         }
@@ -140,6 +181,8 @@ void Gui::Render()
     widgetInstanceBuffer.WaitFence();
     widgetInstanceBuffer.Upload(renderParams.data(), sizeof(Widget::RenderInstanceParams) * renderParams.size(), 0);
 
+    auto rotMat = glm::rotate(glm::mat4(1.0), glm::radians(45.0f), glm::vec3(0.0, 0.0, -1.0));
+
     auto pipeline = RenderPipeline()
         .SetColorBlending(true, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
         .SetProgram("Widget");
@@ -173,9 +216,13 @@ std::string Gui::ToString() const
 	return "Gui";
 }
 
-glm::ivec2 Gui::ScreenToPixel(float x, float y) const
+glm::ivec2 Gui::ScreenToVirtual(float x, float y) const
 {
-    return { x, y };
+    const glm::vec2 virtualPos = renderer.WindowToVirtual(x, y);
+    return {
+        static_cast<int>(std::lround(virtualPos.x)),
+        static_cast<int>(std::lround(virtualPos.y))
+    };
 }
 
 std::ostream & operator<<(std::ostream & _stream, const Gui &gui)

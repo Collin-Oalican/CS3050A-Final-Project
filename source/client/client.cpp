@@ -33,7 +33,7 @@ Client::Client()
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 
-	window = SDL_CreateWindow("catan-client", 640, 480, SDL_WINDOW_OPENGL);
+	window = SDL_CreateWindow("catan-client", 640, 480, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
 
 	renderer = std::make_unique<Renderer>(window);
 
@@ -188,7 +188,7 @@ void Client::PrepareScenes()
 		if(ret != 0)
 			return false;
 
-		gui->root = sceneInGame;
+		gui->SetRoot(sceneInGame);
 		return true;
 	});
 
@@ -285,7 +285,7 @@ void Client::PrepareScenes()
 			return false;
 		}
 
-		gui->root = sceneInGame;
+		gui->SetRoot(sceneInGame);
 		return true;
 	});
 
@@ -350,7 +350,7 @@ void Client::PrepareScenes()
 					std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
 							  << hit.edgeObject->getColumn() << '\n';
 					if(hit.edgeObject->getOwnerId() == -1){
-						if(UIMode == PLACE_ROAD)
+						if(UIMode == NORMAL) // TODO: NORMAL for testing but implement PLACE_ROAD ui mode switching
 						{
 							buildRoad(*hit.edgeObject);
 						}
@@ -387,7 +387,7 @@ void Client::PrepareScenes()
 		.pivot = Widget::LayoutOrigin::TOP_LEFT,
 		.position{ 0, 0 },
 		.size{},
-		.bgColor = {1,1,1,1},
+		.bgColor = mainMenuButtonColor,
 		.cornerRounding = 0.0f,
 		.hoverEnteredCb = flashOnHover,
 		.hoverExitedCb = disableFlash
@@ -688,14 +688,77 @@ void Client::PrepareMoveMenu()
 }
 
 
-void refreshCardMenu()
+void Client::refreshCardMenu()
 {
 	//TODO
 }
 
-void refreshBoardDisplay()
+// TODO: show remaining structures in gui somewhere
+void Client::refreshBoardDisplay()
 {
-	//TODO
+	boardWidget->ClearStructures();
+
+	for (const auto& row : board.getEdges())
+	{
+		for (const auto& edge : row)
+		{
+			if (!edge.isOccupied())
+				continue;
+
+			const auto v1 = edge.getVertex1();
+			const auto v2 = edge.getVertex2();
+
+			const auto id = boardWidget->ToHexVertexId(v1->getRow(), v1->getColumn());
+			const auto p1 = boardWidget->VertexPosition(id); // relative position from the center of the board
+
+			const auto id2 = boardWidget->ToHexVertexId(v2->getRow(), v2->getColumn());
+			const auto p2 = boardWidget->VertexPosition(id2); 
+
+			const auto dir = p2 - p1;
+			
+			const auto pos = dir * 0.5f + p1;
+			const auto rotationAngle = std::atan2(-dir.y, dir.x);
+
+			const int myId = edge.getOwnerId();
+
+			Widget::CreateInfo roadWidgetInfo {
+				.name = std::format("road-widget-{}-{}-team:{}", edge.getRow(), edge.getColumn(), myId),
+				.anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
+				.pivot = Widget::LayoutOrigin::CENTER,
+				.position = pos,
+				.size{ glm::length(dir), 4 },
+				.cornerRounding = 0.0f,
+			    .rotation = rotationAngle
+			};
+			auto roadWidget = StructureWidget::Create(roadWidgetInfo, myId, BuildingType::ROAD);
+			boardWidget->AddChild(roadWidget);
+		}
+	}
+
+    for (const auto& row : board.getVertices())
+    {
+        for (const auto& vertex : row)
+        {
+			if (vertex->getOwnerId() == -1) // TODO: isOccupied currently doesn't work because the building type isn't set server side I think - Collin O
+				continue;
+
+            const auto id = boardWidget->ToHexVertexId(vertex->getRow(), vertex->getColumn());
+            const auto pos = boardWidget->VertexPosition(id); // relative position from the center of the board
+
+			const int myId = vertex->getOwnerId();
+
+            Widget::CreateInfo settlementWidgetInfo {
+                .name = std::format("settlement-widget-{}-{}-team:{}", vertex->getRow(), vertex->getColumn(), myId),
+                .anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
+                .pivot = Widget::LayoutOrigin::CENTER,
+                .position = pos,
+                .size{ 10, 10 },
+                .cornerRounding = 0.0f
+            };
+            auto settlementWidget = StructureWidget::Create(settlementWidgetInfo, myId, BuildingType::SETTLEMENT);
+            boardWidget->AddChild(settlementWidget);
+        }
+    }
 }
 
 Client::~Client()
@@ -861,7 +924,9 @@ int Client::handleInput()
 		{
 			if(server.Connected())
 			{
-				server.send("DISCON:"+std::to_string(playerState.getPlayerId())+"\n");
+				std::string discon = "DISCON:";
+				discon += static_cast<char>(playerState.getPlayerId());
+				server.send(discon);
 				server.close();
 				std::cout<<"disconnected"<<std::endl;
 			}
@@ -929,25 +994,6 @@ int Client::buildRoad(const Edge& edge)
 
 int Client::buildSettlement(const Vertex& vertex)
 {
-	// TODO:does the client side widget need to be regenerated if the server returns a failure?
-	// could get desynced - Collin O
-	
-	auto id = boardWidget->ToHexVertexId(vertex.getRow(), vertex.getColumn());
-	auto pos = boardWidget->VertexPosition(id); // relative position from the center of the board
-
-	const int myId = 1; // this probably exists somehwere idk - Collin O
-
-	Widget::CreateInfo settlementWidgetInfo {
-		.name = std::format("settlement-widget-{}-{}-team:{}", vertex.getRow(), vertex.getColumn(), myId),
-		.anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
-		.pivot = Widget::LayoutOrigin::CENTER,
-		.position = pos,
-		.size{ 10, 10 },
-		.cornerRounding = 0.0f
-	};
-	auto settlementWidget = StructureWidget::Create(settlementWidgetInfo, myId, BuildingType::SETTLEMENT);
-	boardWidget->AddChild(settlementWidget);
-
 	//send playerId vertex i,j
 	//each edge is two indexes for the position in the vertex array
 	char buff[20];
@@ -975,9 +1021,9 @@ int Client::buildCity(const Vertex& vertex)
 }
 int Client::buildDevelopmentCard()
 {
-	char buff[17];
-	std::memcpy(buff,"BUILD_DEVEL_CARD: ",17);
-	buff[16] = (uint8_t)playerState.getPlayerId();
+	char buff[18];
+	std::memcpy(buff,"BUILD_DEVEL_CARD:",17);
+	buff[17] = (uint8_t)playerState.getPlayerId();
 	int ret = server.send(buff,sizeof(buff));
 	return ret;
 }
@@ -1137,7 +1183,9 @@ int Client::HandleMessage()
 				else
 				{
 					std::cout<<"Nonsense recieved from server"<<std::endl;
-					server.send("DISCON:"+std::to_string(playerState.getPlayerId())+"\n");
+					std::string discon = "DISCON:";
+					discon += static_cast<char>(playerState.getPlayerId());
+					server.send(discon);
 					server.close();
 					std::cout<<"disconnected"<<std::endl;
 					return 1;
@@ -1147,7 +1195,8 @@ int Client::HandleMessage()
 		else if((revent & (POLLRDHUP | POLLHUP)) !=0)
 		{
 			server.close();
-			gui->root = sceneMainMenu;
+            // TODO: why is this closing on clicking vertices
+			// gui->root = sceneMainMenu;
 			std::cout<<"disconnected"<<std::endl;
 		}
 		else if((revent & POLLNVAL) !=0)

@@ -24,6 +24,8 @@ public:
 
     // virtual void SetColor(const glm::vec3& color) override;
     
+    virtual void OnViewportChanged() override;
+
     virtual void SetText(const std::string& newText);
     virtual void SetFontSize(int newSize);
 
@@ -43,6 +45,7 @@ protected:
     float fontSize = 24;
 
     TTF_Text* CreateTextObject(const std::string& value) const;
+    void RefreshFont();
     void RenderText(TTF_Text* textObject, const RenderPipeline* pipeline,
                     RenderBuffer& instanceBuffer, const RenderInstanceParams& params);
 

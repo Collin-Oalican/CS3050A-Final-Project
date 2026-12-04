@@ -105,10 +105,12 @@ Edge* Board::getEdge(int row, int col) {
     if (row < 0 || row >= static_cast<int>(edges.size())) {
         return nullptr;
     }
-    if (col < 0 || col >= static_cast<int>(edges[row].size())) {
-        return nullptr;
+    for (Edge& edge : edges[row]) {
+        if (edge.getRow() == row && edge.getColumn() == col) {
+            return &edge;
+        }
     }
-    return &edges[row][col];
+    return nullptr;
 }
 
 Tile* Board::getTile(int index)

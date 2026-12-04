@@ -25,6 +25,7 @@ public:
     virtual RenderInstanceParams RenderParams() override;
     virtual void Render(const RenderPipeline* pipeline, RenderBuffer& instanceBuffer) override;
     virtual void Update(float dt) override;
+    virtual void OnViewportChanged() override;
 
     virtual void SetText(const std::string& newText) override;
     virtual void SetFontSize(int newSize) override;
@@ -52,7 +53,7 @@ private:
     SubmitFunction onSubmit;
     BlurFunction onBlur;
 
-    void ConfigureText(TTF_Text* textObject, int newSize);
+    void ConfigureText(TTF_Text* textObject, float newSize);
     bool HandleKeyDown(const SDL_KeyboardEvent& key);
     void PlaceCursorAt(const glm::ivec2& screenPos);
     void InsertText(std::string_view input);
