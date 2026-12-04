@@ -753,77 +753,16 @@ bool Server::buildDevelopmentCard(PlayerState& player) {
 	return true;
 }
 
-bool Server::computeLongestRoad() {
-	int longest = -1;
-	std::map<int, int> longestPerPlayer;
 
-	const auto& boardVertices = board.getVertices();
-	const auto& boardEdges = board.getEdges();
-
-	std::vector<const Edge> roads;
-	for (const auto& row : boardEdges) {
-		for (const Edge& edge : row) {
-			roads.push_back(&edge);
-		}
-	}
-	std::vector<const Vertex> vertices;
-	for (const auto& row : boardVertices) {
-		for (const Vertex& vertex : row) {
-			vertices.push_back(&vertex);
-		}
-	}
-
-
-	for (PlayerState player: players) {
-		int playerLongest = 0;
-
-		for (const vertex* vertex: vertices) {
-			std::vector<bool> usedRoads(roads.size(), false);
-
-			playerLongest = std::max(
-				playerLongest, dfsRoadLength(vertex, player.getPlayerId(), 0, roads, usedRoads));
-		}
-		longestPerPlayer[player.getPlayerId()] = playerLongest, player.getPlayerId();
-		longest = std::max(longest, playerLongest);
-	}
-
-	std::vector<int> longestPlayers;
-	for (const auto& [length, playerId] : longestPerPlayer) {
-		if (length == longest) {
-			longestPlayers.push_back(playerId);
-		}
-	}
-
-	const int previousHolder = longestRoadHolder;
-	int newHolder = -1;
-
-	if (longest >= 5 && longestPlayers.size() == 1) {
-		newHolder = longestPlayers.front();
-	} else if (longest >= 5 && std::find(longestPlayers.begin(), longestPlayers.end(), previousHolder)
-		!= longestPlayers.end()) {
-		newHolder = previousHolder;
-	}
-
-	longestRoadHolder = newHolder;
-	return true;
-
-	/*
-	 *for every occupied edge, do a dfs from there for whoever owns it.
-	 *
-	 *highest # becomes longestRoadHolder if len>=5
-	 *if longestRoadHolder is -1 and there is a tie for 2 different people, longestRoadHolder stays -1.
-	 */
-}
-
-void dfsRoadLength(const Vertex* current, int playerId, int length,
-	const std::vector<const Edge*>& roads, std::vector<bool>& used){
+int dfsRoadLength(const Vertex* current, int playerId, int length,
+	const std::vector<const Edge*>& roads, std::vector<bool>& used) {
 	if (current->getOwnerId() != -1 && current->getOwnerId() != playerId) {
 		return length; // stopped by a building owned by another player
 	}
 
 	int bestLength = length;
 
-	for (std::size_t i=0, i<roads.size(), ++i) {
+	for (std::size_t i = 0; i < roads.size(); ++i) {
 		const Edge* road = roads[i];
 
 		if (used[i] || road->getOwnerId() != playerId) {
@@ -834,18 +773,84 @@ void dfsRoadLength(const Vertex* current, int playerId, int length,
 
 		if (road->getVertex1() == current) {
 			next = road->getVertex2();
-		} else if (road->getVertex2() == current) {
+		}
+		else if (road->getVertex2() == current) {
 			next = road->getVertex1();
-		} else {
+		}
+		else {
 			continue;
 		}
-
+		int candidate = (dfsRoadLength(next, playerId, length + 1, roads, used));
 		used[i] = true;
-		bestLength = std::max(best, dfsRoadLength(next, playerId, length+1, roads, used));
+		bestLength = (((bestLength) > candidate) ? (bestLength) : candidate);
 		used[i] = false; // backtrack
 	}
-	return best;
+	return bestLength;
 }
+
+	bool Server::computeLongestRoad() {
+		int longest = -1;
+		std::map<int, int> longestPerPlayer;
+
+		const auto& boardVertices = board.getVertices();
+		const auto& boardEdges = board.getEdges();
+
+		std::vector<const Edge*> roads;
+		for (const auto& row : boardEdges) {
+			for (const Edge& edge : row) {
+				roads.push_back(&edge);
+			}
+		}
+		std::vector<const Vertex*> vertices;
+		for (const auto& row : boardVertices) {
+			for (const auto& vertex : row) {
+				vertices.push_back(vertex.get());
+			}
+		}
+
+
+		for (PlayerState player: players) {
+			int playerLongest = 0;
+
+			for (const Vertex* vertex: vertices) 
+			{
+				std::vector<bool> usedRoads(roads.size(), false);
+
+				int candidate = (dfsRoadLength(vertex, player.getPlayerId(), 0, roads, usedRoads));
+				playerLongest = (((playerLongest) > candidate) ? (playerLongest) : candidate);
+			}
+			longestPerPlayer[player.getPlayerId()] = playerLongest;
+			longest = (((longest) > (playerLongest)) ? (longest) : (playerLongest));
+		}
+
+		std::vector<int> longestPlayers;
+		for (const auto& [length, playerId] : longestPerPlayer) 
+		{
+			if (length == longest) {
+				longestPlayers.push_back(playerId);
+			}
+		}
+
+		const int previousHolder = longestRoadHolder;
+		int newHolder = -1;
+
+		if (longest >= 5 && longestPlayers.size() == 1) {
+			newHolder = longestPlayers.front();
+		} else if (longest >= 5 && std::find(longestPlayers.begin(), longestPlayers.end(), previousHolder)
+			!= longestPlayers.end()) {
+			newHolder = previousHolder;
+		}
+
+		longestRoadHolder = newHolder;
+		return true;
+
+		/*
+		 *for every occupied edge, do a dfs from there for whoever owns it.
+		 *
+		 *highest # becomes longestRoadHolder if len>=5
+		 *if longestRoadHolder is -1 and there is a tie for 2 different people, longestRoadHolder stays -1.
+		 */
+	}
 
 bool Server::doProductionPhase() {
 	int rollOne = (rand() % 6) + 1;

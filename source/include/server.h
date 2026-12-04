@@ -19,6 +19,9 @@
 #include <vector>
 #include <chrono>
 #include <thread>
+#include <map>
+#include <algorithm>
+#define NOMINMAX
 #define PLAYER_DISCONNECTED 0
 #define PLAYER_CONNECTING 1
 #define PLAYER_WAIT 2
