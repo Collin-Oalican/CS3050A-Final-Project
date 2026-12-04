@@ -565,14 +565,77 @@ void Client::PrepareMoveMenu()
 }
 
 
-void refreshCardMenu()
+void Client::refreshCardMenu()
 {
 	//TODO
 }
 
-void refreshBoardDisplay()
+// TODO: show remaining structures in gui somewhere
+void Client::refreshBoardDisplay()
 {
-	//TODO
+	boardWidget->ClearStructures();
+
+	for (const auto& row : board.getEdges())
+	{
+		for (const auto& edge : row)
+		{
+			if (!edge.isOccupied())
+				continue;
+
+			const auto v1 = edge.getVertex1();
+			const auto v2 = edge.getVertex2();
+
+			const auto id = boardWidget->ToHexVertexId(v1->getRow(), v1->getColumn());
+			const auto p1 = boardWidget->VertexPosition(id); // relative position from the center of the board
+
+			const auto id2 = boardWidget->ToHexVertexId(v2->getRow(), v2->getColumn());
+			const auto p2 = boardWidget->VertexPosition(id2); 
+
+			const auto dir = p2 - p1;
+			
+			const auto pos = dir * 0.5f + p1;
+			const auto rotationAngle = std::atan2(-dir.y, dir.x);
+
+			const int myId = edge.getOwnerId();
+
+			Widget::CreateInfo roadWidgetInfo {
+				.name = std::format("road-widget-{}-{}-team:{}", edge.getRow(), edge.getColumn(), myId),
+				.anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
+				.pivot = Widget::LayoutOrigin::CENTER,
+				.position = pos,
+				.size{ glm::length(dir), 4 },
+				.cornerRounding = 0.0f,
+			    .rotation = rotationAngle
+			};
+			auto roadWidget = StructureWidget::Create(roadWidgetInfo, myId, BuildingType::ROAD);
+			boardWidget->AddChild(roadWidget);
+		}
+	}
+
+    for (const auto& row : board.getVertices())
+    {
+        for (const auto& vertex : row)
+        {
+			if (vertex->getOwnerId() == -1) // TODO: isOccupied currently doesn't work because the building type isn't set server side I think - Collin O
+				continue;
+
+            const auto id = boardWidget->ToHexVertexId(vertex->getRow(), vertex->getColumn());
+            const auto pos = boardWidget->VertexPosition(id); // relative position from the center of the board
+
+			const int myId = vertex->getOwnerId();
+
+            Widget::CreateInfo settlementWidgetInfo {
+                .name = std::format("settlement-widget-{}-{}-team:{}", vertex->getRow(), vertex->getColumn(), myId),
+                .anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
+                .pivot = Widget::LayoutOrigin::CENTER,
+                .position = pos,
+                .size{ 10, 10 },
+                .cornerRounding = 0.0f
+            };
+            auto settlementWidget = StructureWidget::Create(settlementWidgetInfo, myId, BuildingType::SETTLEMENT);
+            boardWidget->AddChild(settlementWidget);
+        }
+    }
 }
 
 Client::~Client()
@@ -795,34 +858,6 @@ int Client::handleInput()
 
 int Client::buildRoad(const Edge& edge)
 {
-    const auto v1 = edge.getVertex1();
-    const auto v2 = edge.getVertex2();
-
-	const auto id = boardWidget->ToHexVertexId(v1->getRow(), v1->getColumn());
-	const auto p1 = boardWidget->VertexPosition(id); // relative position from the center of the board
-
-	const auto id2 = boardWidget->ToHexVertexId(v2->getRow(), v2->getColumn());
-	const auto p2 = boardWidget->VertexPosition(id2); 
-
-    const auto dir = p2 - p1;
-    
-    const auto pos = dir * 0.5f + p1;
-    const auto rotationAngle = std::atan2(-dir.y, dir.x);
-
-	const int myId = 1; // this probably exists somehwere idk - Collin O
-
-	Widget::CreateInfo roadWidgetInfo {
-		.name = std::format("road-widget-{}-{}-team:{}", edge.getRow(), edge.getColumn(), myId),
-		.anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
-		.pivot = Widget::LayoutOrigin::CENTER,
-		.position = pos,
-		.size{ glm::length(dir), 4 },
-		.cornerRounding = 0.0f,
-        .rotation = rotationAngle
-	};
-	auto roadWidget = StructureWidget::Create(roadWidgetInfo, myId, BuildingType::ROAD);
-	boardWidget->AddChild(roadWidget);
-
 	//send playerId and edge
 	// edge has col and row
 	char buff[14];
@@ -836,25 +871,6 @@ int Client::buildRoad(const Edge& edge)
 
 int Client::buildSettlement(const Vertex& vertex)
 {
-	// TODO:does the client side widget need to be regenerated if the server returns a failure?
-	// could get desynced - Collin O
-	
-	auto id = boardWidget->ToHexVertexId(vertex.getRow(), vertex.getColumn());
-	auto pos = boardWidget->VertexPosition(id); // relative position from the center of the board
-
-	const int myId = 1; // this probably exists somehwere idk - Collin O
-
-	Widget::CreateInfo settlementWidgetInfo {
-		.name = std::format("settlement-widget-{}-{}-team:{}", vertex.getRow(), vertex.getColumn(), myId),
-		.anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
-		.pivot = Widget::LayoutOrigin::CENTER,
-		.position = pos,
-		.size{ 10, 10 },
-		.cornerRounding = 0.0f
-	};
-	auto settlementWidget = StructureWidget::Create(settlementWidgetInfo, myId, BuildingType::SETTLEMENT);
-	boardWidget->AddChild(settlementWidget);
-
 	//send playerId vertex i,j
 	//each edge is two indexes for the position in the vertex array
 	char buff[20];

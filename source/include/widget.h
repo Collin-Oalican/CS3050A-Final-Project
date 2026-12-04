@@ -89,6 +89,7 @@ public:
     virtual void OnViewportChanged() {}
 
     virtual void AddChild(const std::shared_ptr<Widget>& child);
+    void RemoveChild(const std::shared_ptr<Widget>& child);
 
     // returns true if the event was handled, false if not
     virtual bool HandleEvent(const SDL_Event& event) = 0;

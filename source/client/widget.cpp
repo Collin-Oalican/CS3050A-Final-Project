@@ -1,5 +1,7 @@
 #include "widget.h"
 
+#include <algorithm>
+
 Widget::Widget(const CreateInfo& info)
     : name(info.name), anchor(info.anchor), pivot(info.pivot), position(info.position), size(info.size), rotation(info.rotation),
     hoverEnteredCb(info.hoverEnteredCb), hoverExitedCb(info.hoverExitedCb),
@@ -14,6 +16,19 @@ void Widget::AddChild(const std::shared_ptr<Widget>& child)
 
     children.push_back(child);
     child->parent = shared_from_this();
+}
+
+void Widget::RemoveChild(const std::shared_ptr<Widget>& child)
+{
+    if (!child)
+        return;
+
+    const auto it = std::ranges::find(children, child);
+    if (it == children.end())
+        return;
+
+    (*it)->parent.reset();
+    children.erase(it);
 }
 
 // this is terribly inefficient but it probably doesn't matter

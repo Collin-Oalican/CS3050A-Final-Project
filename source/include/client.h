@@ -106,6 +106,9 @@ class Client
         std::shared_ptr<TextInputField> portField;
 		std::unique_ptr<Gui> gui;
 
+        void refreshCardMenu();
+		void refreshBoardDisplay();
+
         void PrepareScenes();
 		void PrepareMoveMenu();
 		void PreparePlayerMenu();

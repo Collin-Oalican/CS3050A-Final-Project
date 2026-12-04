@@ -74,6 +74,7 @@ public:
     virtual ~HexBoard() = default;
 
     virtual void AddChild(const std::shared_ptr<Widget>& child) override;
+    void ClearStructures();
 
     static glm::ivec2 BoardSize(int hexSize);
 

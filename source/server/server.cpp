@@ -292,7 +292,7 @@ int Server::HandleMessage(int playerId)
 		{
 			
 			uint8_t id = buff[11];
-			if(id == playerId && playerStatus[playerId] == PLAYER_WAIT)
+			if(id == playerId && playerStatus[playerId] == PLAYER_WAIT) // TODO: PLAYER_TURN
 			{
 				log<<players[playerId].getPlayerName()<<" build road"<<std::endl;
 				uint8_t row = buff[12];
@@ -336,7 +336,7 @@ int Server::HandleMessage(int playerId)
 		{
 			
 			uint8_t id = buff[17];
-			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			if(id == playerId && playerStatus[playerId] == PLAYER_WAIT) // TODO: PLAYER_TURN
 			{
 				log<<players[playerId].getPlayerName()<<" built settlement"<<std::endl;
 				uint8_t row = buff[18];

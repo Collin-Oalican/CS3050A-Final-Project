@@ -68,6 +68,14 @@ void HexBoard::AddChild(const std::shared_ptr<Widget>& child)
         structures.emplace_back(structure);
 }
 
+void HexBoard::ClearStructures()
+{
+    for (const auto& structure : structures)
+        RemoveChild(structure);
+
+    structures.clear();
+}
+
 glm::ivec2 HexBoard::BoardSize(int hexSize)
 {
     const float side = static_cast<float>(hexSize);

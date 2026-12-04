@@ -25,7 +25,6 @@ public:
     // TODO: centralized team colors somewhere else than here?
 
     static constexpr std::array teamColors = std::to_array<glm::vec4>({
-        { 1.0, 1.0, 1.0, 1.0 },
         { 1.0, 0.0, 0.0, 1.0 },
         { 0.0, 1.0, 0.0, 1.0 },
         { 0.0, 0.0, 1.0, 1.0 },
