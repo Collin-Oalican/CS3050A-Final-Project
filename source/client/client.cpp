@@ -340,11 +340,13 @@ void Client::PrepareScenes()
 			case HexHitKind::Vertex:
 				if (hit.vertexObject)
 				{
+					/*
 					auto pos = board.AbsoluteVertexPosition(hit.vertex);
 					auto ret = buildSettlement(*hit.vertexObject);
-					//std::cout << "vertex pressed: " << pos.x << "," << pos.y << ' ' << ret << '\n';
-				break;
+					std::cout << "vertex pressed: " << pos.x << "," << pos.y << ' ' << ret << '\n';
+					*/
 				}
+				break;
 			case HexHitKind::Edge:
 				if (hit.edgeObject){
 					//std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
@@ -602,7 +604,172 @@ void Client::PrepareCardMenu()
 	wheatText->SetText("Grain: "+std::to_string(playerState.getResource(Tile::Resource::GRAIN)));
 	brickText->SetText("Brick: "+std::to_string(playerState.getResource(Tile::Resource::BRICK)));
 	oreText->SetText("Ore: "+std::to_string(playerState.getResource(Tile::Resource::ORE)));
+
+	glm::vec4 cardTextColor = {0,0,0,1};
+	glm::vec4 cardBgColor = {1,0,0,1};
+
+	Widget::CreateInfo inventionPaneInfo {
+		.name = "invention-card-pane",
+		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.position{ 0, 0 },
+		.size{ 100, 100},
+		.bgColor = cardBgColor,
+		.cornerRounding = 0.1f
+	};
+	auto inventionPane = Pane::Create(inventionPaneInfo);
+	cardMenu->AddChild(inventionPane);
+	Widget::CreateInfo inventionTextInfo {
+		.name = "invention-card-text",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 0},
+		.size{ },
+		.bgColor = cardTextColor,
+		.cornerRounding = 0.1f
+	};
+	auto inventionText = TextBox::Create(inventionTextInfo);
+	inventionTextInfo.name = "invention-count";
+	inventionTextInfo.anchor = Widget::LayoutOrigin::BOTTOM_RIGHT;
+	inventionTextInfo.pivot = Widget::LayoutOrigin::BOTTOM_RIGHT;
+	auto inventionCount = TextBox::Create(inventionTextInfo);
+	inventionPane->AddChild(inventionText);
+	inventionPane->AddChild(inventionCount);
+	inventionText->SetText("Invention");
+	inventionText->SetFontSize(24);
+	inventionCount->SetFontSize(30);
+	inventionCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::YEAR_OF_PLENTY)));
+
+	Widget::CreateInfo knightPaneInfo {
+		.name = "knight-card-pane",
+		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.position{ 100, 0 },
+		.size{ 100, 100},
+		.bgColor = cardBgColor,
+		.cornerRounding = 0.1f
+	};
+	auto knightPane = Pane::Create(knightPaneInfo);
+	cardMenu->AddChild(knightPane);
+	Widget::CreateInfo knightTextInfo {
+		.name = "knight-card-text",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 0},
+		.size{ },
+		.bgColor = cardTextColor,
+		.cornerRounding = 0.1f
+	};
+	auto knightText = TextBox::Create(knightTextInfo);
+	knightTextInfo.name = "knight-count";
+	knightTextInfo.anchor = Widget::LayoutOrigin::BOTTOM_RIGHT;
+	knightTextInfo.pivot = Widget::LayoutOrigin::BOTTOM_RIGHT;
+	auto knightCount = TextBox::Create(knightTextInfo);
+	knightPane->AddChild(knightText);
+	knightPane->AddChild(knightCount);
+	knightText->SetText("Knight");
+	knightText->SetFontSize(24);
+	knightCount->SetFontSize(30);
+	knightCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::KNIGHT)));
+
+	Widget::CreateInfo roadPaneInfo {
+		.name = "road-card-pane",
+		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.position{ 200, 0 },
+		.size{ 100, 100},
+		.bgColor = cardBgColor,
+		.cornerRounding = 0.1f
+	};
+	auto roadPane = Pane::Create(roadPaneInfo);
+	cardMenu->AddChild(roadPane);
+	Widget::CreateInfo roadTextInfo {
+		.name = "road-card-text",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 0},
+		.size{ },
+		.bgColor = cardTextColor,
+		.cornerRounding = 0.1f
+	};
+	auto roadText = TextBox::Create(roadTextInfo);
+	roadTextInfo.name = "road-count";
+	roadTextInfo.anchor = Widget::LayoutOrigin::BOTTOM_RIGHT;
+	roadTextInfo.pivot = Widget::LayoutOrigin::BOTTOM_RIGHT;
+	auto roadCount = TextBox::Create(roadTextInfo);
+	roadPane->AddChild(roadText);
+	roadPane->AddChild(roadCount);
+	roadText->SetText("Road");
+	roadText->SetFontSize(24);
+	roadCount->SetFontSize(30);
+	roadCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::ROAD_BUILDING)));
+
+	Widget::CreateInfo monopolyPaneInfo {
+		.name = "monopoly-card-pane",
+		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.position{ 0, 0 },
+		.size{ 100, 100},
+		.bgColor = cardBgColor,
+		.cornerRounding = 0.1f
+	};
+	auto monopolyPane = Pane::Create(monopolyPaneInfo);
+	cardMenu->AddChild(monopolyPane);
+	Widget::CreateInfo monopolyTextInfo {
+		.name = "monopoly-card-text",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 0},
+		.size{ },
+		.bgColor = cardTextColor,
+		.cornerRounding = 0.1f
+	};
+	auto monopolyText = TextBox::Create(monopolyTextInfo);
+	monopolyTextInfo.name = "monopoly-count";
+	monopolyTextInfo.anchor = Widget::LayoutOrigin::BOTTOM_RIGHT;
+	monopolyTextInfo.pivot = Widget::LayoutOrigin::BOTTOM_RIGHT;
+	auto monopolyCount = TextBox::Create(monopolyTextInfo);
+	monopolyPane->AddChild(monopolyText);
+	monopolyPane->AddChild(monopolyCount);
+	monopolyText->SetText("Monopoly");
+	monopolyText->SetFontSize(24);
+	monopolyCount->SetFontSize(30);
+	monopolyCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::MONOPOLY)));
+
+	Widget::CreateInfo victoryPaneInfo {
+		.name = "victory-card-pane",
+		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.position{ 0, 0 },
+		.size{ 100, 100},
+		.bgColor = cardBgColor,
+		.cornerRounding = 0.1f
+	};
+	auto victoryPane = Pane::Create(victoryPaneInfo);
+	cardMenu->AddChild(victoryPane);
+	Widget::CreateInfo victoryTextInfo {
+		.name = "victory-card-text",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 0},
+		.size{ },
+		.bgColor = cardTextColor,
+		.cornerRounding = 0.1f
+	};
+	auto victoryText = TextBox::Create(victoryTextInfo);
+	victoryTextInfo.name = "victory-count";
+	victoryTextInfo.anchor = Widget::LayoutOrigin::BOTTOM_RIGHT;
+	victoryTextInfo.pivot = Widget::LayoutOrigin::BOTTOM_RIGHT;
+	auto victoryCount = TextBox::Create(victoryTextInfo);
+	victoryPane->AddChild(victoryText);
+	victoryPane->AddChild(victoryCount);
+	victoryText->SetText("Victory");
+	victoryText->SetFontSize(24);
+	victoryCount->SetFontSize(30);
+	victoryCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::VICTORY_POINT)));
+
 }
+
 void Client::PrepareChatMenu()
 {
 	Widget::CreateInfo chatMenuInfo {
@@ -622,7 +789,7 @@ void Client::PrepareMoveMenu()
 {
 
 	glm::vec4 buttonColor = {0.8,0.8,0,1};
-	glm::vec4 buttonUnavailColor = {0.1,0.2,1,1};
+	//glm::vec4 buttonUnavailColor = {0.1,0.2,1,1};
 	glm::vec4 buttonHoverColor = {1,0,0,0.6};
 	auto flashOnHover = [=](Widget& w) {
 		Pane& self = static_cast<Pane&>(w);
@@ -717,13 +884,13 @@ void Client::refreshCardMenu()
 {
 
 	auto children = sceneInGame->children;
-	for(int i = 0; i<children.size();i++){
+	for(int i = 0; i<(int)children.size();i++){
 		if(children.at(i)->name == "resource-menu-board")
 		{
 			children = children.at(i)->children;
 		}
 	}
-	for(int i = 0; i<children.size();i++){
+	for(int i = 0; i<(int)children.size();i++){
 		std::string text = "";
 		if(children.at(i)->name == "resource-wood-pane")
 		{
@@ -865,7 +1032,7 @@ int Client::SpawnServer(int _hostPort)
 {
 	localServer = true;
 	//set start button visible
-	for(int i = 0; i< sceneInGame->children.size(); ++i){
+	for(int i = 0; i< (int)sceneInGame->children.size(); ++i){
 		if(sceneInGame->children.at(i)->name == "game-start-button")
 		{
 			static_cast<TextBox*>(sceneInGame->children.at(i).get())->SetText("Start");
