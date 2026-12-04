@@ -76,7 +76,7 @@ public:
         glm::vec4 color;
         float cornerRounding;
         Type widgetType;
-        alignas(16) glm::mat4 rotation;
+        alignas(16) glm::mat4 rotation = glm::mat4(1.0);
         // ...
     };
 
