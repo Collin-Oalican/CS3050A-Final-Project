@@ -40,6 +40,7 @@ public:
     };
 
     using Callback = std::function<void(Widget&)>;
+    using UpdateCallback = std::function<void(Widget&, float)>;
 
     // Not all widgets will implement every parameter, the first four are required
     struct CreateInfo
@@ -55,6 +56,7 @@ public:
         Callback hoverExitedCb = nullptr;
         Callback focusGainedCb = nullptr;
         Callback focusLostCb = nullptr;
+        UpdateCallback updateCb = nullptr;
         float rotation = 0.0f; // radians ccw
     };
 
@@ -98,7 +100,7 @@ public:
     // to be instanced
     virtual RenderInstanceParams RenderParams() = 0;
 
-    virtual void Update(float dt) = 0;
+    virtual void Update(float dt);
 
     virtual glm::ivec2 GetAbsolutePosition() const final;
 
@@ -132,6 +134,7 @@ protected:
     Callback hoverExitedCb = nullptr;
     Callback focusGainedCb = nullptr;
     Callback focusLostCb = nullptr;
+    UpdateCallback updateCb = nullptr;
 
     Widget(const CreateInfo& info);
 };

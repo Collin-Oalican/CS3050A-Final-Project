@@ -13,7 +13,7 @@ public:
 
     virtual bool HandleEvent(const SDL_Event& event) override;
     virtual RenderInstanceParams RenderParams() override;
-    virtual void Update(float dt) override;
+    // virtual void Update(float dt) override;
 
     virtual bool IsInside(const glm::ivec2& pos) const override;
 

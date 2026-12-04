@@ -92,31 +92,33 @@ void Gui::HandleEvent(const SDL_Event& event)
             forwarded.button.x = virtualPos.x;
             forwarded.button.y = virtualPos.y;
 
-			Widget* lastFocused = focusedWidget.lock().get();
-            bool foundAnything = false;
+            std::shared_ptr<Widget> newFocused;
             TraverseBottomUp([&](Widget* widget) {
 				const auto button = event.button;
 				auto screenCoordinates = ScreenToVirtual(button.x, button.y);
 
                 if (widget->IsInside(screenCoordinates))
                 {
-                    foundAnything = true;
-                    widget->FocusedGained();
-                    widget->focused = true;
-                    focusedWidget = widget->weak_from_this();
+                    newFocused = widget->weak_from_this().lock();
                     return true;
                 }
                 return false;
 			});
 
-			if (!foundAnything)
-				focusedWidget.reset();
-
-			if (lastFocused && lastFocused != focusedWidget.lock().get())
-			{
-				lastFocused->focused = false;
+            auto lastFocused = focusedWidget.lock();
+            if (lastFocused && lastFocused != newFocused)
+            {
+                focusedWidget.reset();
+                lastFocused->focused = false;
                 lastFocused->FocusLost();
-			}
+            }
+
+            if (newFocused)
+            {
+                newFocused->FocusedGained();
+                newFocused->focused = true;
+                focusedWidget = newFocused;
+            }
 
             break;
         }

@@ -57,7 +57,8 @@ void TextBox::RefreshFont()
 {
     const float scale = renderer->PixelScale();
     TTF_SetTextFont(text, renderer->GetFont(fontSize * scale));
-    TTF_SetTextWrapWidth(text, static_cast<int>(std::lround(static_cast<float>(renderer->VirtualSize().x) * scale)));
+    // 0 = wrap on newline
+    TTF_SetTextWrapWidth(text, 0);
 }
 
 void TextBox::Render(const RenderPipeline* pipeline, RenderBuffer& instanceBuffer)
