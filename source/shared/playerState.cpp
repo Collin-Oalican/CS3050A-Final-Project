@@ -119,7 +119,6 @@ int PlayerState::getVictoryPoints() const
 int PlayerState::setData(struct PlayerStateData packet)
 {
 	playerId = (int)packet.playerId;
-	std::cout<<"write:"<<playerId<<std::endl;
 	playerName = packet.playerName;
 
 	resources.at(static_cast<int>(ResourceType::WOOD)) = (int)packet.wood;

@@ -454,6 +454,129 @@ void Client::PrepareCardMenu()
 	};
 	cardMenu = Pane::Create(cardMenuInfo);
 	sceneInGame->AddChild(cardMenu);
+	Widget::CreateInfo ResourceMenuInfo {
+		.name = "resource-menu-board",
+		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
+		.position{ -120, 0 },
+		.size{ 200, 200},
+		.bgColor = {0,0,0,1},
+		.cornerRounding = 0.1f
+	};
+	auto resourceMenu = Pane::Create(ResourceMenuInfo);
+	cardMenu->AddChild(resourceMenu);
+	Widget::CreateInfo woodPaneInfo {
+		.name = "resource-wood-pane",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 5 },
+		.size{ 100, 25},
+		.bgColor = {1,0,0,0.8},
+		.cornerRounding = 0.1f
+	};
+	auto woodPane = Pane::Create(woodPaneInfo);
+	resourceMenu->AddChild(woodPane);
+	Widget::CreateInfo brickPaneInfo {
+		.name = "resource-brick-pane",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 35 },
+		.size{ 100, 25},
+		.bgColor = {1,0,0,0.8},
+		.cornerRounding = 0.1f
+	};
+	auto brickPane = Pane::Create(brickPaneInfo);
+	resourceMenu->AddChild(brickPane);
+	Widget::CreateInfo wheatPaneInfo {
+		.name = "resource-wheat-pane",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 65 },
+		.size{ 100, 25},
+		.bgColor = {1,0,0,0.8},
+		.cornerRounding = 0.1f
+	};
+	auto wheatPane = Pane::Create(wheatPaneInfo);
+	resourceMenu->AddChild(wheatPane);
+	Widget::CreateInfo sheepPaneInfo {
+		.name = "resource-sheep-pane",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 95 },
+		.size{ 100, 25},
+		.bgColor = {1,0,0,0.8},
+		.cornerRounding = 0.1f
+	};
+	auto sheepPane = Pane::Create(sheepPaneInfo);
+	resourceMenu->AddChild(sheepPane);
+	Widget::CreateInfo orePaneInfo {
+		.name = "resource-ore-pane",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 125 },
+		.size{ 100, 25},
+		.bgColor = {1,0,0,0.8},
+		.cornerRounding = 0.1f
+	};
+	auto orePane = Pane::Create(orePaneInfo);
+	resourceMenu->AddChild(orePane);
+
+	Widget::CreateInfo woodTextInfo {
+		.name = "resource-wood-pane",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ 0, 0},
+		.size{ },
+		.bgColor = UiColors::mainMenuButtonColor,
+		.cornerRounding = 0.1f
+	};
+	auto woodText = TextBox::Create(woodTextInfo);
+	woodPane->AddChild(woodText);
+	Widget::CreateInfo brickTextInfo {
+		.name = "resource-brick-text",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ 0, 0},
+		.size{ },
+		.bgColor = {1,0,0,0.8},
+		.cornerRounding = 0.1f
+	};
+	auto brickText = TextBox::Create(brickTextInfo);
+	brickPane->AddChild(brickText);
+	Widget::CreateInfo wheatTextInfo {
+		.name = "resource-wheat-text",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ 0, 0},
+		.size{ },
+		.bgColor = {1,0,0,0.8},
+		.cornerRounding = 0.1f
+	};
+	auto wheatText = TextBox::Create(wheatTextInfo);
+	wheatPane->AddChild(wheatText);
+	Widget::CreateInfo sheepTextInfo {
+		.name = "resource-sheep-text",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ 0, 0},
+		.size{ },
+		.bgColor = {1,0,0,0.8},
+		.cornerRounding = 0.1f
+	};
+	auto sheepText = TextBox::Create(sheepTextInfo);
+	sheepPane->AddChild(sheepText);
+	Widget::CreateInfo oreTextInfo {
+		.name = "resource-ore-text",
+		.anchor = Widget::LayoutOrigin::CENTER,
+		.pivot = Widget::LayoutOrigin::CENTER,
+		.position{ 0, 0},
+		.size{ },
+		.bgColor = {1,0,0,0.8},
+		.cornerRounding = 0.1f
+	};
+	auto oreText = TextBox::Create(oreTextInfo);
+	orePane->AddChild(oreText);
+	woodText->SetText("Wood:"+playerState.getResource(ResourceType::WOOD));
 }
 void Client::PrepareChatMenu()
 {
@@ -462,7 +585,7 @@ void Client::PrepareChatMenu()
 		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
 		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
 		.position{ 0, 0 },
-		.size{ 150, 200},
+		.size{ 150, 100},
 		.bgColor = {0,0,0,0.5},
 		.cornerRounding = 0.0f
 	};
@@ -905,7 +1028,7 @@ int Client::doRoadBuilding(Edge& edge1, Edge& edge2)
 	//send playerId and edge
 	// edge has col and row
 	char buff[19];
-	std::memcpy(buff,"DO_BUILD_ROAD:	 ",19);
+	std::memcpy(buff,"DO_BUILD_ROAD:     ",19);
 	buff[14] = (char)playerState.getPlayerId();
 	buff[15] = (char)edge1.getRow();
 	buff[16] = (char)edge1.getColumn();
@@ -951,7 +1074,6 @@ int Client::HandleMessage()
 					std::memcpy(&data,&buff[used+13],sizeof(struct PlayerStateData));
 					playerState.setData(data);
 					auto widget = playerMenu->children.at(playerState.getPlayerId())->children.at(0).get();
-					std::cout<<"player"<<playerState.getPlayerId()<<std::endl;
 					auto textBox =static_cast<TextBox*>(widget);
 					textBox->SetText("You");
 					refreshCardMenu();
