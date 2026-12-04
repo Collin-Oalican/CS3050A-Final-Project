@@ -292,7 +292,7 @@ int Server::HandleMessage(int playerId)
 		{
 			
 			uint8_t id = buff[11];
-			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			if(id == playerId && playerStatus[playerId] == PLAYER_WAIT)
 			{
 				log<<players[playerId].getPlayerName()<<" build road"<<std::endl;
 				uint8_t row = buff[12];
@@ -309,7 +309,7 @@ int Server::HandleMessage(int playerId)
 			}
 			used += 11+3*sizeof(uint8_t);
 		}
-		else if(std::memcmp("BUILD_CITY:",&buff[used],11) == 0 && read-used >= (int)(11+2*sizeof(uint8_t)))
+		else if(std::memcmp("BUILD_CITY:",&buff[used],11) == 0 && read-used >= (int)(11+3*sizeof(uint8_t)))
 		{
 			
 			uint8_t id = buff[11];
@@ -330,9 +330,9 @@ int Server::HandleMessage(int playerId)
 				//send sync
 				sync = true;
 			}
-			used += 11+2*sizeof(uint8_t);
+			used += 11+3*sizeof(uint8_t);
 		}
-		else if(std::memcmp("BUILD_SETTLEMENT:",&buff[used],17) == 0 && read-used >= (int)(17+2*sizeof(uint8_t)))
+		else if(std::memcmp("BUILD_SETTLEMENT:",&buff[used],17) == 0 && read-used >= (int)(17+3*sizeof(uint8_t)))
 		{
 			
 			uint8_t id = buff[17];
@@ -340,7 +340,7 @@ int Server::HandleMessage(int playerId)
 			{
 				log<<players[playerId].getPlayerName()<<" built settlement"<<std::endl;
 				uint8_t row = buff[18];
-				uint8_t col = buff[18];
+				uint8_t col = buff[19];
 				
 				int ret = buildSettlement(*board.getVertex(row,col), players[playerId]);
 				if(ret!=0)
@@ -353,7 +353,7 @@ int Server::HandleMessage(int playerId)
 				//send sync
 				sync = true;
 			}
-			used += 17+2*sizeof(uint8_t);
+			used += 17+3*sizeof(uint8_t);
 		}
 		else if(std::memcmp("TURN_DONE:",&buff[used],10) == 0 && read-used >= (int)(10+sizeof(uint8_t)))
 		{

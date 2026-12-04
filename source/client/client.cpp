@@ -738,7 +738,9 @@ int Client::handleInput()
 		{
 			if(server.Connected())
 			{
-				server.send("DISCON:"+std::to_string(playerState.getPlayerId())+"\n");
+				std::string discon = "DISCON:";
+				discon += static_cast<char>(playerState.getPlayerId());
+				server.send(discon);
 				server.close();
 				std::cout<<"disconnected"<<std::endl;
 			}
@@ -880,9 +882,9 @@ int Client::buildCity(const Vertex& vertex)
 }
 int Client::buildDevelopmentCard()
 {
-	char buff[17];
-	std::memcpy(buff,"BUILD_DEVEL_CARD: ",17);
-	buff[16] = (uint8_t)playerState.getPlayerId();
+	char buff[18];
+	std::memcpy(buff,"BUILD_DEVEL_CARD:",17);
+	buff[17] = (uint8_t)playerState.getPlayerId();
 	int ret = server.send(buff,sizeof(buff));
 	return ret;
 }
@@ -1043,7 +1045,9 @@ int Client::HandleMessage()
 				else
 				{
 					std::cout<<"Nonsense recieved from server"<<std::endl;
-					server.send("DISCON:"+std::to_string(playerState.getPlayerId())+"\n");
+					std::string discon = "DISCON:";
+					discon += static_cast<char>(playerState.getPlayerId());
+					server.send(discon);
 					server.close();
 					std::cout<<"disconnected"<<std::endl;
 					return 1;
