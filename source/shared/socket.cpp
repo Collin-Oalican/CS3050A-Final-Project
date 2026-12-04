@@ -121,7 +121,7 @@ int Socket::listen(int backlog, const char* port)
 	addrLen = sizeof(struct sockaddr_in);
 	std::memset(address, 0, addrLen);
 	((struct sockaddr_in*)address)->sin_family = AF_INET;
-	((struct sockaddr_in*)address)->sin_addr.s_addr = 0x0100007f;//127.0.0.1
+	((struct sockaddr_in*)address)->sin_addr.s_addr = INADDR_ANY;
 	((struct sockaddr_in*)address)->sin_port = htons(atoi(port));
 
 	int iResult = ::bind(sock, (struct sockaddr*)address, addrLen);
