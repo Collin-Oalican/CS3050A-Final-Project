@@ -21,7 +21,7 @@ public:
     enum Biome {FOREST=0, PASTURE=1, FIELD=2, HILL=3, MOUNTAIN=4, DESERT=5};
     enum Resource {LUMBER=0, WOOL=1, GRAIN=2, BRICK=3, ORE=4, NONE=5};
 private:
-    unsigned int number;
+    int number;
     bool hasRobber;
     Biome biome;
     Resource resource;

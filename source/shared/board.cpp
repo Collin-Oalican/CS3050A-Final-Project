@@ -1,17 +1,18 @@
 #include <board.h>
 
+#include <algorithm>
+#include <random>
 #include <stdexcept>
 
 Board::Board() {
-    InitializeTiles();
     InitializeVertices();
     InitializeEdges();
-    // use setter to assign robber tile
-    setRobberTile(9);
+    InitializeTiles();
 }
 
 void Board::InitializeTiles()
 {
+    /*** 
     const Tile::Biome biomes[] = {
         Tile::FOREST, Tile::PASTURE, Tile::FOREST,
         Tile::HILL, Tile::FIELD, Tile::PASTURE, Tile::MOUNTAIN,
@@ -19,9 +20,7 @@ void Board::InitializeTiles()
         Tile::HILL, Tile::FIELD,
         Tile::PASTURE, Tile::FIELD, Tile::MOUNTAIN, Tile::FOREST,
         Tile::HILL, Tile::PASTURE, Tile::FIELD
-    };
-
-    const int numbers[] = {
+            const int numbers[] = {
         5, 2, 6,
         3, 8, 10, 9,
         11, 4, -1, 12, 4,
@@ -35,6 +34,59 @@ void Board::InitializeTiles()
     for (int i = 0; i < 19; ++i) {
         tiles.emplace_back(numbers[i], biomes[i], i);
     }
+    */
+   // 4 forest, pastures, and fields, 3 hills and mountains, and 1 desert
+    std::vector<Tile::Biome> biomes = {
+        Tile::FOREST, Tile::FOREST, Tile::FOREST, Tile::FOREST,
+        Tile::PASTURE, Tile::PASTURE, Tile::PASTURE, Tile::PASTURE,
+        Tile::FIELD, Tile::FIELD, Tile::FIELD, Tile::FIELD,
+
+        Tile::HILL, Tile::HILL, Tile::HILL,
+        Tile::MOUNTAIN, Tile::MOUNTAIN, Tile::MOUNTAIN,
+
+        Tile::DESERT
+    };
+    // number tokens
+    std::vector<int> numberTokens = {
+        2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12
+    };
+
+    // random num gen
+    std::mt19937 generator(std::random_device{}());
+    // randomizes the positions of the biomes
+    std::shuffle(biomes.begin(), biomes.end(), generator);
+    // start with empty vector allocate room for the 19 tiles
+    tiles.clear();
+    tiles.reserve(19);
+
+    int desertIndex = -1;
+
+    // create randomized biome tiles 
+    for (int i = 0; i < 19; i++) {
+        tiles.emplace_back(-1, biomes[i], i);
+
+        if (biomes[i] == Tile::DESERT) {
+            desertIndex = i;
+        }
+    }
+
+    // shuffles number tokens until the placeemnt is valid
+    do {
+        std::shuffle(numberTokens.begin(), numberTokens.end(), generator);
+        int numberTokenIndex=0;
+        // gives each tile a number token except desert
+        for (Tile& tile : tiles) {
+            if (tile.getBiome() == Tile::DESERT) {
+                tile.setNumber(-1); 
+            } else {
+                tile.setNumber(numberTokens[numberTokenIndex]);
+                numberTokenIndex++;
+            }
+        }
+    // checks numbers are placed in valid spots 
+    } while (!validNumberPlacement());
+    // place robber on desert tile (index of -1)
+    setRobberTile(desertIndex);
 }
 
 void Board::InitializeVertices()
@@ -284,4 +336,47 @@ std::array<Vertex*, 6> Board::getTileVertices(int tileIndex) const {
         getVertex(tileRow + 1, lowerStart + 1),
         getVertex(tileRow + 1, lowerStart)
     }};
+}
+
+// checks if two tiles share two vertices, which means they are adjacent
+bool Board::areTilesAdjacent(int tile1, int tile2) const {
+    // error prevention 
+    if (tile1 == tile2) {
+        return false;
+    }
+    // uses gTV function to get all 6 of each tiles vertices
+    std::array<Vertex*, 6> vertices1 = getTileVertices(tile1);
+    std::array<Vertex*, 6> vertices2 = getTileVertices(tile2);
+    // iterates through vertices to see if any are shared
+    int sharedVertices = 0;
+    for (Vertex* v1 : vertices1) {
+        for (Vertex* v2 : vertices2) {
+            if (v1 != nullptr && v1 == v2) {
+                sharedVertices++;
+            }
+        }
+    }
+    return sharedVertices == 2;
+}
+
+// checks that 6s and 8s (most rolled nums) arent placed on adjacent tiles
+bool Board::validNumberPlacement() const {
+    for (int i = 0; i < tiles.size(); i++) {
+        int number1 = tiles[i].getNumber();
+
+        if (number1 != 6 && number1 != 8) {
+            continue;
+        }
+        for (int j = i + 1; j < tiles.size(); j++) {
+            int number2 = tiles[j].getNumber();
+            
+            if (number2 == 6 || number2 == 8) {
+                if (areTilesAdjacent(i, j)) {
+                    return false;
+                }
+            }
+        }
+    }
+    
+    return true;
 }

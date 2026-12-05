@@ -14,6 +14,8 @@ target_sources(catan-shared-lib PRIVATE
 	vertex.cpp
 	edge.cpp
 	robber.cpp
+	gameRules.cpp
+	turnManager.cpp
 )
 IF (WIN32)
 	add_definitions(-DWIN32_LEAN_AND_MEAN)

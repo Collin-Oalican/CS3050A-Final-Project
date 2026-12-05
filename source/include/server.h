@@ -5,18 +5,23 @@
 #define SOCK_FAIL 2
 #define BIND_FAIL 4
 #define LISTEN_FAIL 8
-#include "../include/board.h"
-#include "../include/playerState.h"
-#include "../include/socket.h"
-#include "../include/card.h"
-#include "../include/deck.h"
-#include "../include/robber.h"
+#include <board.h>
+#include <playerState.h>
+#include <socket.h>
+#include <card.h>
+#include <deck.h>
+#include <robber.h>
+#include <gameRules.h>
 #include <iostream>
 #include <list>
 #include <fstream>
-
+#include <random>
+#include <vector>
 #include <chrono>
 #include <thread>
+#include <map>
+#include <algorithm>
+#define NOMINMAX
 #define PLAYER_DISCONNECTED 0
 #define PLAYER_CONNECTING 1
 #define PLAYER_WAIT 2
@@ -26,6 +31,20 @@
 #define MAX_PLAYERS 4
 class Server
 {
+	private:
+		int firstPlayerId = -1;
+		bool setupPhase = false;
+		std::vector<int> setupOrder;
+		int setupIndex = 0;
+		Vertex* lastSetupSettlement = nullptr;
+
+		void distributeInitialResources(PlayerState& player, const Vertex* settlement);
+		int rollDice();
+		int determineFirstPlayer();
+		void nextSetupTurn();
+		bool isSecondSetupRound() const;
+		bool buildSetupSettlement(int playerId, int row, int col);
+		bool buildSetupRoad(int playerId, int row, int col);
 	public:
 		Server();
 		~Server();
@@ -65,6 +84,8 @@ class Server
 		bool buildCity(Vertex& vertex, PlayerState& player);
 		bool buildDevelopmentCard(PlayerState& player);
 
+		bool computeLongestRoad();
+
 		bool doProductionPhase();
 		int passTurn();
 	private:
@@ -83,6 +104,7 @@ class Server
 		int checkSocket(int num);
 		int checkAdmin();
 		Robber robber;
+		int longestRoadHolder;
 };
 
 #endif

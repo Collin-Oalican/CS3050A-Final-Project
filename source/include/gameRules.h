@@ -17,7 +17,8 @@ class GameRules {
     // checks turn conditions
     static bool isValidTurn(const TurnManager& turns, int playerId);
     // checks with the board to see if a player can place a building
-    static bool canPlaceSetup(const Board& board, const PlayerState& player, int row, int col);
+    static bool canPlaceStartingSettlement(const Board& board, const PlayerState& player, int row, int col);
+    static bool canPlaceStartingRoad(const Board& board, const PlayerState& player, int row, int col, const Vertex* lastPlacedSettlement);
     static bool canPlaceSettlement(const Board& board, const PlayerState& player, int row, int col);
     static bool canUpgradeToCity(const Board& board, const PlayerState& player, int row, int col);
     static bool canPlaceRoad(const Board& board, const PlayerState& player, int row, int col);

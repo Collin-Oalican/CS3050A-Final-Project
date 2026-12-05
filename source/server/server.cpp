@@ -1,6 +1,7 @@
 #include <server.h>
 Server::Server()
 {
+	longestRoadHolder = -1;
 	deck = Deck();
 	adminSocket = NULL;
 	adminSocket = new Socket();
@@ -504,14 +505,6 @@ int Server::checkAdmin()
 	return 0;
 }
 
-
-int Server::startGame()
-{
-	constructBoard();
-	//set player structs
-	return 0;
-}
-
 int Server::MainLoop()
 {
 	
@@ -657,6 +650,7 @@ bool Server::doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2) {
 	player.useRoad();
 	edge1.placeRoad(player.getPlayerId());
 	edge2.placeRoad(player.getPlayerId());
+	computeLongestRoad();
 
 	return true;
 }
@@ -697,6 +691,7 @@ bool Server::buildRoad(Edge& edge, PlayerState& player) {
 
 	player.useRoad();
 	edge.placeRoad(player.getPlayerId());
+	computeLongestRoad();
 
 	return true;
 }
@@ -723,6 +718,7 @@ bool Server::buildSettlement(Vertex& vertex, PlayerState& player) {
 	vertex.placeSettlement(player.getPlayerId());
 
 	player.addVictoryPoints(1);
+	computeLongestRoad();
 	return true;
 
 }
@@ -768,6 +764,105 @@ bool Server::buildDevelopmentCard(PlayerState& player) {
 	return true;
 }
 
+
+int dfsRoadLength(const Vertex* current, int playerId, int length,
+	const std::vector<const Edge*>& roads, std::vector<bool>& used) {
+	if (current->getOwnerId() != -1 && current->getOwnerId() != playerId) {
+		return length; // stopped by a building owned by another player
+	}
+
+	int bestLength = length;
+
+	for (std::size_t i = 0; i < roads.size(); ++i) {
+		const Edge* road = roads[i];
+
+		if (used[i] || road->getOwnerId() != playerId) {
+			continue; // skip if road is used or not owned by coorrect player
+		}
+
+		const Vertex* next = nullptr;
+
+		if (road->getVertex1() == current) {
+			next = road->getVertex2();
+		}
+		else if (road->getVertex2() == current) {
+			next = road->getVertex1();
+		}
+		else {
+			continue;
+		}
+		int candidate = (dfsRoadLength(next, playerId, length + 1, roads, used));
+		used[i] = true;
+		bestLength = (((bestLength) > candidate) ? (bestLength) : candidate);
+		used[i] = false; // backtrack
+	}
+	return bestLength;
+}
+
+	bool Server::computeLongestRoad() {
+		int longest = -1;
+		std::map<int, int> longestPerPlayer;
+
+		const auto& boardVertices = board.getVertices();
+		const auto& boardEdges = board.getEdges();
+
+		std::vector<const Edge*> roads;
+		for (const auto& row : boardEdges) {
+			for (const Edge& edge : row) {
+				roads.push_back(&edge);
+			}
+		}
+		std::vector<const Vertex*> vertices;
+		for (const auto& row : boardVertices) {
+			for (const auto& vertex : row) {
+				vertices.push_back(vertex.get());
+			}
+		}
+
+
+		for (PlayerState player: players) {
+			int playerLongest = 0;
+
+			for (const Vertex* vertex: vertices) 
+			{
+				std::vector<bool> usedRoads(roads.size(), false);
+
+				int candidate = (dfsRoadLength(vertex, player.getPlayerId(), 0, roads, usedRoads));
+				playerLongest = (((playerLongest) > candidate) ? (playerLongest) : candidate);
+			}
+			longestPerPlayer[player.getPlayerId()] = playerLongest;
+			longest = (((longest) > (playerLongest)) ? (longest) : (playerLongest));
+		}
+
+		std::vector<int> longestPlayers;
+		for (const auto& [length, playerId] : longestPerPlayer) 
+		{
+			if (length == longest) {
+				longestPlayers.push_back(playerId);
+			}
+		}
+
+		const int previousHolder = longestRoadHolder;
+		int newHolder = -1;
+
+		if (longest >= 5 && longestPlayers.size() == 1) {
+			newHolder = longestPlayers.front();
+		} else if (longest >= 5 && std::find(longestPlayers.begin(), longestPlayers.end(), previousHolder)
+			!= longestPlayers.end()) {
+			newHolder = previousHolder;
+		}
+
+		longestRoadHolder = newHolder;
+		return true;
+
+		/*
+		 *for every occupied edge, do a dfs from there for whoever owns it.
+		 *
+		 *highest # becomes longestRoadHolder if len>=5
+		 *if longestRoadHolder is -1 and there is a tie for 2 different people, longestRoadHolder stays -1.
+		 */
+	}
+
 bool Server::doProductionPhase() {
 	int rollOne = (rand() % 6) + 1;
 	int rollTwo = (rand() % 6) + 1;
@@ -795,7 +890,159 @@ bool Server::doProductionPhase() {
 }
 int passTurn();
 
+void Server::distributeInitialResources(PlayerState& player, const Vertex* settlement) {
+	if (settlement == nullptr) {
+		return;
+	}
+	if (settlement->getOwnerId() != player.getPlayerId()) {
+		return;
+	}
+	
+	for (const Tile& tile : board.getTiles()) {
+		// desert tile doesnt produce a resource
+		if (tile.getBiome() == Tile::Biome::DESERT) {
+			continue;
+		}
+		// get tile vertices
+		std::array<Vertex*, 6> vertices = board.getTileVertices(tile.getIndex());
+		for (const Vertex* vertex : vertices) {
+			// check if settlement touches this tile
+			if (vertex == settlement) {
+				player.addResource(tile.getResource(), 1);
+				break;
+			}
+		}
+	}
+}
 
+int Server::rollDice() {
+	static std::mt19937 generator(std::chrono::system_clock::now().time_since_epoch().count());
+	std::uniform_int_distribution<int> dice(1, 6);
+
+	int rollOne = dice(generator);
+	int rollTwo = dice(generator);
+	return rollOne + rollTwo;
+}
+
+int Server::determineFirstPlayer() {
+	std::vector<int> eligiblePlayers;
+	// all players are eligible to go first
+	for (const PlayerState& player : players) {
+		eligiblePlayers.push_back(player.getPlayerId());
+	}
+	// each player rolls a dice, highest roll goes first
+	while (eligiblePlayers.size() > 1) {
+		int highestRoll = 0;
+		std::vector<int> highestPlayers;
+		for (int playerId : eligiblePlayers) {
+			int roll = rollDice();
+			// highest roll
+			if (roll > highestRoll) {
+				highestRoll = roll;
+				highestPlayers.clear();
+				highestPlayers.push_back(playerId);
+			// tie for highest
+			} else if (roll == highestRoll) {
+				highestPlayers.push_back(playerId);
+			}
+		}
+		// players with highest roll are still eligible
+		eligiblePlayers = highestPlayers;
+	}
+	return eligiblePlayers.front();
+}
+
+int Server::startGame() {
+
+	constructBoard();
+
+	setupPhase = true;
+	setupIndex = 0;
+	setupOrder.clear();
+	firstPlayerId = determineFirstPlayer();
+	// first round of setup (clockwise from first player)
+	for (int i = 0; i < MAX_PLAYERS; i++) {
+		// modulo to wrap around the player IDs
+		int playerId = (firstPlayerId + i) % MAX_PLAYERS;
+		setupOrder.push_back(playerId);
+	}
+	// second round (reverse order)
+	for (int i = MAX_PLAYERS - 1; i >= 0; i--) {
+		setupOrder.push_back(setupOrder[i]);
+	}
+	currentTurn = setupOrder[0];
+	return 0;
+}
+
+void Server::nextSetupTurn() {
+	if (!setupPhase) {
+		return;
+	}
+	setupIndex++;
+	// checks if setup pase is over
+	if (setupIndex >= setupOrder.size()) {
+		setupPhase = false;
+		currentTurn = firstPlayerId;
+	} else {
+		currentTurn = setupOrder[setupIndex];
+	}
+}
+
+bool Server::isSecondSetupRound() const {
+	return setupPhase && setupIndex >= MAX_PLAYERS;
+}
+
+bool Server::buildSetupSettlement(int playerId, int row, int col) {
+	// checks its in setup phase and the right players turn
+	if (!setupPhase || currentTurn != playerId) {
+		return false;
+	}
+	// makes sure theyve not placed a settlement yet
+	if (lastSetupSettlement != nullptr) {
+		return false;
+	}
+	// uses game rules to validate placement
+	PlayerState& player = players[playerId];
+	if (!GameRules::canPlaceStartingSettlement(board, player, row, col)) {
+		return false;
+	}
+	// places settlement as well as updates player and vps
+	Vertex* vertex = board.getVertex(row, col);
+	vertex->placeSettlement(playerId);
+	player.useSettlement();
+	player.addVictoryPoints(1);
+	// use for road setup
+	lastSetupSettlement = vertex;
+	// gives resources to player if its the second settlement they placed
+	if (isSecondSetupRound()) {
+		distributeInitialResources(player, vertex);
+	}
+	return true;
+}
+
+bool Server::buildSetupRoad(int playerId, int row, int col) {
+	// checks its in setup phase and the right players turn
+	if (!setupPhase || currentTurn != playerId) {
+		return false;
+	}
+	// checks theyve placed a settlement first
+	if (lastSetupSettlement == nullptr) {
+		return false;
+	}
+	// uses game rules to validate placement
+	PlayerState& player = players[playerId];
+	if (!GameRules::canPlaceStartingRoad(board, player, row, col, lastSetupSettlement)) {
+		return false;
+	}
+	// places road as well as updates player 
+	Edge* edge = board.getEdge(row, col);
+	edge->placeRoad(playerId);
+	player.useRoad();
+	// resets for next player turn
+	lastSetupSettlement = nullptr; 
+	nextSetupTurn();
+	return true;
+}
 std::string Server::ToString() const
 {
 	return "Server";
