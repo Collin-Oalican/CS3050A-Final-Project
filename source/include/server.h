@@ -5,13 +5,13 @@
 #define SOCK_FAIL 2
 #define BIND_FAIL 4
 #define LISTEN_FAIL 8
-#include "../include/board.h"
-#include "../include/playerState.h"
-#include "../include/socket.h"
-#include "../include/card.h"
-#include "../include/deck.h"
-#include "../include/robber.h"
-#include "../include/gameRules.h"
+#include <board.h>
+#include <playerState.h>
+#include <socket.h>
+#include <card.h>
+#include <deck.h>
+#include <robber.h>
+#include <gameRules.h>
 #include <iostream>
 #include <list>
 #include <fstream>
