@@ -346,6 +346,20 @@ void Client::PrepareScenes()
 					auto ret = buildSettlement(*hit.vertexObject);
 					std::cout << "vertex pressed: " << pos.x << "," << pos.y << ' ' << ret << '\n';
 					*/
+					if(hit.vertexObject->getOwnerId() == -1){
+						if(UIMode == PLACE_SETTLEMENT)
+						{
+							std::cout<<"build settlement"<<std::endl;
+							buildSettlement(*hit.vertexObject);
+							UIMode = NORMAL;
+						}
+						if(UIMode == PLACE_CITY)
+						{
+							std::cout<<"build city"<<std::endl;
+							buildCity(*hit.vertexObject);
+							UIMode = NORMAL;
+						}
+					}
 				}
 				break;
 			case HexHitKind::Edge:
@@ -353,9 +367,10 @@ void Client::PrepareScenes()
 					//std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
 					//		  << hit.edgeObject->getColumn() << '\n';
 					if(hit.edgeObject->getOwnerId() == -1){
-						if(UIMode == NORMAL) // TODO: NORMAL for testing but implement PLACE_ROAD ui mode switching
+						if(UIMode == PLACE_ROAD) // TODO: NORMAL for testing but implement PLACE_ROAD ui mode switching
 						{
 							buildRoad(*hit.edgeObject);
+							UIMode = NORMAL;
 						}
 						else if(UIMode == ROAD_CARD)
 						{
@@ -367,6 +382,7 @@ void Client::PrepareScenes()
 							{
 								doRoadBuilding(*hit.edgeObject,*queuedRoad);
 								queuedRoad = NULL;
+								UIMode = NORMAL;
 							}
 						}
 					}
@@ -467,8 +483,8 @@ void Client::PrepareCardMenu()
 		.name = "card-menu-board",
 		.anchor = Widget::LayoutOrigin::BOTTOM_CENTER,
 		.pivot = Widget::LayoutOrigin::BOTTOM_CENTER,
-		.position{ 0, 0 },
-		.size{ 400, 100},
+		.position{ 50, 0 },
+		.size{ 500, 100},
 		.bgColor = {0,0,0,0.5},
 		.cornerRounding = 0.0f
 	};
@@ -607,7 +623,7 @@ void Client::PrepareCardMenu()
 	oreText->SetText("Ore: "+std::to_string(playerState.getResource(Tile::Resource::ORE)));
 
 	glm::vec4 cardTextColor = {0,0,0,1};
-	glm::vec4 cardBgColor = {1,0,0,1};
+	glm::vec4 cardBgColor = {1,1,1,0.5};
 
 	Widget::CreateInfo inventionPaneInfo {
 		.name = "invention-card-pane",
@@ -637,7 +653,7 @@ void Client::PrepareCardMenu()
 	inventionPane->AddChild(inventionText);
 	inventionPane->AddChild(inventionCount);
 	inventionText->SetText("Invention");
-	inventionText->SetFontSize(24);
+	inventionText->SetFontSize(22);
 	inventionCount->SetFontSize(30);
 	inventionCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::YEAR_OF_PLENTY)));
 
@@ -669,7 +685,7 @@ void Client::PrepareCardMenu()
 	knightPane->AddChild(knightText);
 	knightPane->AddChild(knightCount);
 	knightText->SetText("Knight");
-	knightText->SetFontSize(24);
+	knightText->SetFontSize(22);
 	knightCount->SetFontSize(30);
 	knightCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::KNIGHT)));
 
@@ -701,7 +717,7 @@ void Client::PrepareCardMenu()
 	roadPane->AddChild(roadText);
 	roadPane->AddChild(roadCount);
 	roadText->SetText("Road");
-	roadText->SetFontSize(24);
+	roadText->SetFontSize(22);
 	roadCount->SetFontSize(30);
 	roadCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::ROAD_BUILDING)));
 
@@ -709,7 +725,7 @@ void Client::PrepareCardMenu()
 		.name = "monopoly-card-pane",
 		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
 		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
-		.position{ 0, 0 },
+		.position{ 300, 0 },
 		.size{ 100, 100},
 		.bgColor = cardBgColor,
 		.cornerRounding = 0.1f
@@ -733,7 +749,7 @@ void Client::PrepareCardMenu()
 	monopolyPane->AddChild(monopolyText);
 	monopolyPane->AddChild(monopolyCount);
 	monopolyText->SetText("Monopoly");
-	monopolyText->SetFontSize(24);
+	monopolyText->SetFontSize(22);
 	monopolyCount->SetFontSize(30);
 	monopolyCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::MONOPOLY)));
 
@@ -741,7 +757,7 @@ void Client::PrepareCardMenu()
 		.name = "victory-card-pane",
 		.anchor = Widget::LayoutOrigin::MIDDLE_LEFT,
 		.pivot = Widget::LayoutOrigin::MIDDLE_LEFT,
-		.position{ 0, 0 },
+		.position{ 400, 0 },
 		.size{ 100, 100},
 		.bgColor = cardBgColor,
 		.cornerRounding = 0.1f
@@ -765,7 +781,7 @@ void Client::PrepareCardMenu()
 	victoryPane->AddChild(victoryText);
 	victoryPane->AddChild(victoryCount);
 	victoryText->SetText("Victory");
-	victoryText->SetFontSize(24);
+	victoryText->SetFontSize(22);
 	victoryCount->SetFontSize(30);
 	victoryCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::VICTORY_POINT)));
 
@@ -807,7 +823,7 @@ void Client::PrepareMoveMenu()
 		.anchor = Widget::LayoutOrigin::MIDDLE_RIGHT,
 		.pivot = Widget::LayoutOrigin::MIDDLE_RIGHT,
 		.position{ 0, 0 },
-		.size{ 150, 200},
+		.size{ 150, 250},
 		.bgColor = {0,0,0,0.7},
 		.cornerRounding = 0.1f
 	};
@@ -829,12 +845,13 @@ void Client::PrepareMoveMenu()
 	moveMenu->AddChild(buildRoadButton);
 	buildRoadButton->SetText("Build Road");
 	buildRoadButton->SetFontSize(28);
+	buildRoadButton->SetPressFunction([this](Button&) { UIMode=PLACE_ROAD;});
 
 	Widget::CreateInfo buildSettlementButtonTextInfo{
 		.name = "build-settlement-button",
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
-		.position{ 0, 50 },
+		.position{ 0, 40 },
 		.size{},
 		.bgColor = buttonColor,
 		.cornerRounding = 0.0f,
@@ -843,8 +860,9 @@ void Client::PrepareMoveMenu()
 	};
 	auto buildSettlementButton= TextBox::Create(buildSettlementButtonTextInfo);
 	moveMenu->AddChild(buildSettlementButton);
-	buildSettlementButton->SetText("Build Settlement");
-	buildSettlementButton->SetFontSize(28);
+	buildSettlementButton->SetText("    Build\nSettlement");
+	buildSettlementButton->SetFontSize(24);
+	buildSettlementButton->SetPressFunction([this](Button&) { UIMode=PLACE_SETTLEMENT;});
 
 	Widget::CreateInfo buildCityButtonTextInfo{
 		.name = "build-city-button",
@@ -861,12 +879,30 @@ void Client::PrepareMoveMenu()
 	moveMenu->AddChild(buildCityButton);
 	buildCityButton->SetText("Build City");
 	buildCityButton->SetFontSize(28);
+	buildCityButton->SetPressFunction([this](Button&) { UIMode=PLACE_CITY;});
+
+	Widget::CreateInfo buildDevelopmentCardButtonTextInfo{
+		.name = "build-development-card-button",
+		.anchor = Widget::LayoutOrigin::TOP_CENTER,
+		.pivot = Widget::LayoutOrigin::TOP_CENTER,
+		.position{ 0, 150 },
+		.size{},
+		.bgColor = buttonColor,
+		.cornerRounding = 0.0f,
+		.hoverEnteredCb = flashOnHover,
+		.hoverExitedCb = disableFlash
+	};
+	auto buildDevelopmentCardButton= TextBox::Create(buildDevelopmentCardButtonTextInfo);
+	moveMenu->AddChild(buildDevelopmentCardButton);
+	buildDevelopmentCardButton->SetText("Buy Card");
+	buildDevelopmentCardButton->SetFontSize(28);
+	buildDevelopmentCardButton->SetPressFunction([this](Button&) { UIMode=NORMAL;buildDevelopmentCard();});
 	
 	Widget::CreateInfo passButtonTextInfo{
 		.name = "pass-button",
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
 		.pivot = Widget::LayoutOrigin::TOP_CENTER,
-		.position{ 0, 150 },
+		.position{ 0, 200 },
 		.size{},
 		.bgColor = buttonColor,
 		.cornerRounding = 0.0f,
@@ -1219,6 +1255,7 @@ int Client::buildRoad(const Edge& edge)
 {
 	//send playerId and edge
 	// edge has col and row
+	std::cout<<"build road"<<std::endl;
 	char buff[14];
 	std::memcpy(buff,"BUILD_ROAD:   ",14);
 	buff[11] = (char)playerState.getPlayerId();
@@ -1411,12 +1448,12 @@ int Client::HandleMessage()
 					}
 					used += 5+sizeof(uint8_t);
 				}
-				else if(std::memcmp("GAME_OVER:",&buff[used],10) == 0 && read-used >= (int)(10))
+				else if(std::memcmp("GAME_OVER:",&buff[used],10) == 0 && read-used >= (int)(10+4*sizeof(uint8_t)))
 				{
 				
 					std::cout<<"Game Over"<<std::endl;
 					isMyTurn = false;
-					used += 10;
+					used += 10+4*sizeof(uint8_t);
 				}
 				else if(read == 1024)
 				{
@@ -1431,6 +1468,7 @@ int Client::HandleMessage()
 				else
 				{
 					std::cout<<"Nonsense recieved from server"<<std::endl;
+					std::cout<<buff<<std::endl;
 					std::string discon = "DISCON:";
 					discon += static_cast<char>(playerState.getPlayerId());
 					server.send(discon);
@@ -1565,4 +1603,3 @@ std::ostream & operator<<(std::ostream & _stream, const Client &client)
 	_stream << client.ToString();
 	return _stream;
 }
-

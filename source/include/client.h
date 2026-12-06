@@ -76,7 +76,9 @@ class Client
 		enum UIModeEnum{
 			NORMAL,
 			PLACE_ROAD,
-			ROAD_CARD
+			ROAD_CARD,
+			PLACE_CITY,
+			PLACE_SETTLEMENT
 		};
 		UIModeEnum UIMode;
 		Edge* queuedRoad;

@@ -312,9 +312,9 @@ int Server::HandleMessage(int playerId)
 		}
 		else if(std::memcmp("BUILD_ROAD:",&buff[used],11) == 0 && read-used >= (int)(11+3*sizeof(uint8_t)))
 		{
-			
+			log<<"build road"<<std::endl;
 			uint8_t id = buff[11];
-			if(id == playerId && playerStatus[playerId] == PLAYER_WAIT) 			// TODO: PLAYER_TURN
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN) 			// TODO: PLAYER_TURN
 			{
 				log<<players[playerId].getPlayerName()<<" build road"<<std::endl;
 				uint8_t row = buff[12];
@@ -358,7 +358,7 @@ int Server::HandleMessage(int playerId)
 		{
 			
 			uint8_t id = buff[17];
-			if(id == playerId && playerStatus[playerId] == PLAYER_WAIT) // TODO: PLAYER_TURN
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN) // TODO: PLAYER_TURN
 			{
 				log<<players[playerId].getPlayerName()<<" built settlement"<<std::endl;
 				uint8_t row = buff[18];
@@ -525,44 +525,57 @@ int Server::MainLoop()
 			if(currentTurn == -1)
 			{
 				//do production
+				doProductionPhase();
+				std::cout <<"production phase"<<std::endl;
 				currentTurn = 0;
 				std::string msg = "TURN: ";
 				msg[5] = (uint8_t)currentTurn;
 				playerStatus[currentTurn] = PLAYER_TURN;
 				for(int j = 0; j < MAX_PLAYERS; j++)
 				{
-					playerSockets[j].send(msg);
+					if(playerSockets[j].Connected()){
+						playerSockets[j].send(msg);
+					}
 				}
+				std::cout<<"turn:"<<currentTurn<<std::endl;
 			}
 			//TODO: add timer condition
 			if(playerStatus[currentTurn] != PLAYER_TURN)
 			{
 				//move on
+				//skip disconnected players
 				currentTurn +=1;
-				if(currentTurn >= MAX_PLAYERS)
-				{
-					//check if game is done
-					for(int j = 0; j < MAX_PLAYERS; j++)
+				while(!playerSockets[currentTurn].Connected()){
+
+					currentTurn +=1;
+					if(currentTurn >= MAX_PLAYERS)
 					{
-						if(players[j].getVictoryPoints() >= 10)
+						//check if game is done
+						for(int j = 0; j < MAX_PLAYERS; j++)
 						{
-							gameIsRunning = false;
+							if(players[j].getVictoryPoints() >= 10)
+							{
+								gameIsRunning = false;
+							}
 						}
+						if(gameIsRunning == false){
+							//TODO:tally final points
+							//send scores
+							std::string msg = "GAME_OVER:    ";
+							msg[10] = (uint8_t)players[0].getVictoryPoints();
+							msg[11] = (uint8_t)players[1].getVictoryPoints();
+							msg[12] = (uint8_t)players[2].getVictoryPoints();
+							msg[13] = (uint8_t)players[3].getVictoryPoints();
+							for(int j = 0; j < MAX_PLAYERS; j++)
+							{
+								playerSockets[j].send(msg);
+							}
+						}
+						currentTurn=-1;
+						break;
 					}
-					//TODO:tally final points
-					//send scores
-					std::string msg = "GAME_OVER:    ";
-					msg[10] = (uint8_t)players[0].getVictoryPoints();
-					msg[11] = (uint8_t)players[1].getVictoryPoints();
-					msg[12] = (uint8_t)players[2].getVictoryPoints();
-					msg[13] = (uint8_t)players[3].getVictoryPoints();
-					for(int j = 0; j < MAX_PLAYERS; j++)
-					{
-						playerSockets[j].send(msg);
-					}
-					currentTurn=-1;
 				}
-				else
+				if(currentTurn!=-1)
 				{
 					std::string msg = "TURN: ";
 					msg[5] = (uint8_t)currentTurn;
@@ -767,6 +780,7 @@ bool Server::buildDevelopmentCard(PlayerState& player) {
 
 int dfsRoadLength(const Vertex* current, int playerId, int length,
 	const std::vector<const Edge*>& roads, std::vector<bool>& used) {
+	return 0; // temp to avoid the error
 	if (current->getOwnerId() != -1 && current->getOwnerId() != playerId) {
 		return length; // stopped by a building owned by another player
 	}
@@ -971,6 +985,7 @@ int Server::startGame() {
 		setupOrder.push_back(setupOrder[i]);
 	}
 	currentTurn = setupOrder[0];
+	gameIsRunning = true;
 	return 0;
 }
 
