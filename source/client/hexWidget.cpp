@@ -8,7 +8,8 @@ Widget::RenderInstanceParams HexWidget::RenderParams()
         .color = bgColor,
         .cornerRounding = this->cornerRounding,
         .widgetType = Type::HEX,
-        .rotation = glm::mat4(1.0)
+        .rotation = glm::mat4(1.0),
+        .hexBiome = tile.getBiome()
     };
     return params;
 }
@@ -19,7 +20,7 @@ bool HexWidget::IsInside(const glm::ivec2& pos) const
     return false;
 }
 
-HexWidget::HexWidget(const CreateInfo& info)
-    : Button(info, nullptr)
+HexWidget::HexWidget(const CreateInfo& info, const Tile& tile)
+    : Button(info, nullptr), tile(tile)
 {
 }

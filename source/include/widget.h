@@ -1,6 +1,8 @@
 #ifndef WIDGET_H
 #define WIDGET_H
 
+#include "tile.h"
+
 #include <glm/fwd.hpp>
 #include <glm/glm.hpp>
 #include <SDL3/SDL.h>
@@ -79,7 +81,10 @@ public:
         float cornerRounding;
         Type widgetType;
         alignas(16) glm::mat4 rotation = glm::mat4(1.0);
-        // ...
+
+        // only applicable to hex widgets
+        uint32_t hexNumber = 1;
+        Tile::Biome hexBiome = Tile::Biome::DESERT;
     };
 
     static_assert(offsetof(RenderInstanceParams, rotation) % alignof(RenderInstanceParams) == 0);

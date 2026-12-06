@@ -1,5 +1,7 @@
 #include "hexBoard.h"
+
 #include "structureWidget.h"
+#include "textBox.h"
 
 #include <algorithm>
 #include <cmath>
@@ -132,10 +134,28 @@ void HexBoard::BuildTiles()
             .cornerRounding = 0.0f
         };
 
-        auto tile = HexWidget::Create(tileInfo);
+        const Tile& thisTile = boardTiles.at(tileIndex);
+
+        auto tile = HexWidget::Create(tileInfo, thisTile);
         AddChild(tile);
         tiles.push_back(tile);
         tileCoords.push_back({ axialQ, axialR });
+
+        Widget::CreateInfo tileNumberInfo {
+            .name = "hex-tile-number" + std::to_string(tileIndex),
+            .anchor = Widget::LayoutOrigin::CENTER,
+            .pivot = Widget::LayoutOrigin::CENTER,
+            .position{ 0, 0 },
+            .size{ 0, 0 },
+            .bgColor = glm::vec4(1.0),
+            .cornerRounding = 0.0f,
+        };
+
+        auto tileNumber = TextBox::Create(tileNumberInfo);
+        tileNumber->SetText(std::to_string(thisTile.getNumber()));
+        tileNumber->SetFontSize(18);
+
+        tile->AddChild(tileNumber);
     }
 }
 

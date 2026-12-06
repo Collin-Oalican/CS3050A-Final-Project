@@ -2,6 +2,7 @@
 #define HEX_WIDGET_H
 
 #include "button.h"
+#include "tile.h"
 #include "widget.h"
 
 class HexWidget : public Button, public WidgetCreate<HexWidget>
@@ -17,7 +18,9 @@ public:
     virtual bool IsInside(const glm::ivec2& pos) const override;
 
 protected:
-    HexWidget(const CreateInfo& info);
+    const Tile& tile;
+
+    HexWidget(const CreateInfo& info, const Tile& tile);
 };
 
 #endif // HEX_WIDGET_H
