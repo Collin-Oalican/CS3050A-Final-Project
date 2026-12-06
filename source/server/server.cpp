@@ -780,8 +780,7 @@ bool Server::buildDevelopmentCard(PlayerState& player) {
 
 int dfsRoadLength(const Vertex* current, int playerId, int length,
 	const std::vector<const Edge*>& roads, std::vector<bool>& used) {
-	return 0; // temp to avoid the error
-	if (current->getOwnerId() != -1 && current->getOwnerId() != playerId) {
+	if (length > 0 && current->getOwnerId() != -1 && current->getOwnerId() != playerId) {
 		return length; // stopped by a building owned by another player
 	}
 
@@ -805,8 +804,8 @@ int dfsRoadLength(const Vertex* current, int playerId, int length,
 		else {
 			continue;
 		}
-		int candidate = (dfsRoadLength(next, playerId, length + 1, roads, used));
 		used[i] = true;
+		int candidate = (dfsRoadLength(next, playerId, length + 1, roads, used));
 		bestLength = (((bestLength) > candidate) ? (bestLength) : candidate);
 		used[i] = false; // backtrack
 	}
@@ -849,7 +848,7 @@ int dfsRoadLength(const Vertex* current, int playerId, int length,
 		}
 
 		std::vector<int> longestPlayers;
-		for (const auto& [length, playerId] : longestPerPlayer) 
+		for (const auto& [playerId, length] : longestPerPlayer) 
 		{
 			if (length == longest) {
 				longestPlayers.push_back(playerId);
