@@ -152,10 +152,26 @@ void HexBoard::BuildTiles()
         };
 
         auto tileNumber = TextBox::Create(tileNumberInfo);
-        tileNumber->SetText(std::to_string(thisTile.getNumber()));
         tileNumber->SetFontSize(18);
+        tileNumbers.push_back(tileNumber);
 
         tile->AddChild(tileNumber);
+    }
+
+    RefreshTileNumbers();
+}
+
+void HexBoard::RefreshTileNumbers()
+{
+    if (!board)
+        return;
+
+    const auto& boardTiles = board->getTiles();
+    for (size_t tileIndex = 0; tileIndex < tileNumbers.size() && tileIndex < boardTiles.size(); tileIndex++)
+    {
+        const int number = boardTiles[tileIndex].getNumber();
+        const std::string text = number == -1 ? "" : std::to_string(number);
+        tileNumbers[tileIndex]->SetText(text);
     }
 }
 

@@ -55,7 +55,7 @@ void Tile::setResource(Resource newResource) {
 }
 int Tile::fromStruct(struct TileData data)
 {
-	if (data.number = 255) {
+	if (data.number == 255) {
         number = -1;
     } else {
         number = data.number;

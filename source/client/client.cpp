@@ -962,6 +962,7 @@ void Client::refreshCardMenu()
 void Client::refreshBoardDisplay()
 {
 	boardWidget->ClearStructures();
+	boardWidget->RefreshTileNumbers();
 
 	for (const auto& row : board.getEdges())
 	{
