@@ -929,7 +929,7 @@ void Server::distributeInitialResources(PlayerState& player, const Vertex* settl
 }
 
 int Server::rollDice() {
-	static std::mt19937 generator(std::chrono::system_clock::now().time_since_epoch().count());
+	static std::mt19937_64 generator(std::chrono::system_clock::now().time_since_epoch().count());
 	std::uniform_int_distribution<int> dice(1, 6);
 
 	int rollOne = dice(generator);
