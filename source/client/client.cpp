@@ -382,7 +382,7 @@ void Client::PrepareScenes()
 							buildSetupRoad(*hit.edgeObject);
 							setupRoad = false;
 						}
-						else if(UIMode == PLACE_ROAD) // TODO: NORMAL for testing but implement PLACE_ROAD ui mode switching
+						else if(UIMode == PLACE_ROAD) 
 						{
 							buildRoad(*hit.edgeObject);
 							UIMode = NORMAL;
@@ -1719,7 +1719,7 @@ int Client::HandleMessage()
 		{
 			server.close();
             // TODO: why is this closing on clicking vertices
-			// gui->root = sceneMainMenu;
+			gui->root = sceneMainMenu;
 			std::cout<<"disconnected"<<std::endl;
 		}
 		else if((revent & POLLNVAL) !=0)
