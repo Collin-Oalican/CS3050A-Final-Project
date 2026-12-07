@@ -405,8 +405,24 @@ void Client::PrepareScenes()
 				}
 				break;
 			case HexHitKind::Tile:
-				if (hit.tile)
+				if (hit.tile){
 					std::cout << "tile pressed: " << hit.tile->getIndex() << '\n';
+					if(UIMode == DO_KNIGHT)
+					{
+
+						if(knight_target != -1){
+							doKnight(hit.tile->getIndex(), knight_target);
+							knight_index = -1;
+							knight_target = -1;
+
+						}
+						else
+						{
+							knight_index = hit.tile->getIndex();
+						}
+
+					}
+				}
 				break;
 			default:
 				break;
@@ -489,6 +505,21 @@ void Client::PreparePlayerMenu()
 		playerMenu->AddChild(playerDisplay);
 		playerDisplay->AddChild(playerText);
 		playerText->SetText("P:"+std::to_string(i));
+		playerText->SetPressFunction([=](Button&){ 
+				if(UIMode == DO_KNIGHT)
+				{
+					if(knight_index == -1){
+						knight_target = i;
+					}
+					else
+					{
+						doKnight(knight_index,i);
+						knight_target = -1;
+						knight_index = -1;
+						UIMode = NORMAL;
+					}
+				}
+				});
 		playerText->SetFontSize(24);
 
 		Widget::CreateInfo playerScoreInfo {
@@ -651,6 +682,13 @@ void Client::PrepareCardMenu()
 	brickText->SetText("Brick: "+std::to_string(playerState.getResource(Tile::Resource::BRICK)));
 	oreText->SetText("Ore: "+std::to_string(playerState.getResource(Tile::Resource::ORE)));
 
+	woodText->SetPressFunction([this](Button&){resourceSelect(Tile::Resource::LUMBER);});
+	sheepText->SetPressFunction([this](Button&){resourceSelect(Tile::Resource::WOOL);});
+	wheatText->SetPressFunction([this](Button&){resourceSelect(Tile::Resource::GRAIN);});
+	brickText->SetPressFunction([this](Button&){resourceSelect(Tile::Resource::BRICK);});
+	oreText->SetPressFunction([this](Button&){resourceSelect(Tile::Resource::ORE);});
+
+
 	glm::vec4 cardTextColor = {0,0,0,1};
 	glm::vec4 cardBgColor = {1,1,1,0.5};
 
@@ -683,6 +721,7 @@ void Client::PrepareCardMenu()
 	inventionPane->AddChild(inventionCount);
 	inventionText->SetText("Invention");
 	inventionText->SetFontSize(22);
+	inventionText->SetPressFunction([this](Button&) {UIMode = DO_INVENTION;});
 	inventionCount->SetFontSize(30);
 	inventionCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::YEAR_OF_PLENTY)));
 
@@ -715,6 +754,7 @@ void Client::PrepareCardMenu()
 	knightPane->AddChild(knightCount);
 	knightText->SetText("Knight");
 	knightText->SetFontSize(22);
+	knightText->SetPressFunction([this](Button&) {UIMode = DO_KNIGHT;});
 	knightCount->SetFontSize(30);
 	knightCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::KNIGHT)));
 
@@ -747,6 +787,7 @@ void Client::PrepareCardMenu()
 	roadPane->AddChild(roadCount);
 	roadText->SetText("Road");
 	roadText->SetFontSize(22);
+	roadText->SetPressFunction([this](Button&) {UIMode = ROAD_CARD;});
 	roadCount->SetFontSize(30);
 	roadCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::ROAD_BUILDING)));
 
@@ -779,6 +820,8 @@ void Client::PrepareCardMenu()
 	monopolyPane->AddChild(monopolyCount);
 	monopolyText->SetText("Monopoly");
 	monopolyText->SetFontSize(22);
+	monopolyText->SetPressFunction([this](Button&) {UIMode = MONOPOLY;});
+
 	monopolyCount->SetFontSize(30);
 	monopolyCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::MONOPOLY)));
 
@@ -811,6 +854,7 @@ void Client::PrepareCardMenu()
 	victoryPane->AddChild(victoryCount);
 	victoryText->SetText("Victory");
 	victoryText->SetFontSize(22);
+	victoryText->SetPressFunction([this](Button&) {doVictoryCard();});
 	victoryCount->SetFontSize(30);
 	victoryCount->SetText("x"+std::to_string(playerState.getDevCardCount(Card::Action::VICTORY_POINT)));
 
@@ -1039,6 +1083,26 @@ void Client::refreshCardMenu()
 				}
 			}
 		}
+	}
+}
+
+
+void Client::resourceSelect(Tile::Resource r)
+{
+	if(UIMode == DO_INVENTION){
+		if(invention_r1 != Tile::Resource::NONE){
+			doYearOfPlenty(invention_r1, r);
+			invention_r1 = Tile::Resource::NONE;
+			UIMode = NORMAL;
+		}
+		else
+		{
+			invention_r1 = r;
+		}
+	}
+	else if(UIMode == MONOPOLY){
+		doMonopoly(r);
+		UIMode = NORMAL;
 	}
 }
 

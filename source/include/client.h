@@ -83,7 +83,10 @@ class Client
 			PLACE_ROAD,
 			ROAD_CARD,
 			PLACE_CITY,
-			PLACE_SETTLEMENT
+			PLACE_SETTLEMENT,
+			MONOPOLY,
+			DO_INVENTION,
+			DO_KNIGHT
 		};
 		UIModeEnum UIMode;
 		Edge* queuedRoad;
@@ -130,6 +133,12 @@ class Client
 		int doRoadBuilding(Edge& edge1, Edge& edge2);
 		int doMonopoly(Tile::Resource resource);
 		int doVictoryCard();
+		void resourceSelect(Tile::Resource r);
+		Tile::Resource invention_r1;
+		int knight_target;
+		int knight_index;
+		
+
 
 		int buildSetupRoad(const Edge& edge);
 		int buildSetupSettlement(const Vertex& vertex);
