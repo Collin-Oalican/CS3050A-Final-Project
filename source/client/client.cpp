@@ -1493,32 +1493,10 @@ int Client::HandleMessage()
 					isMyTurn = false;
 					used += 10+4*sizeof(uint8_t);
 				}
-				else if(std::memcmp("SETUP_ROAD",&buff[used],10) == 0 && read-used >= (int)(10))
+				else if(std::memcmp("SETUP_ROAD:",&buff[used],11) == 0 && read-used >= (int)(12))
 				{
 				
-					setupRoad = true;
-					UIMode = PLACE_ROAD;
-					//TODO: write a message that they need to do setup placement
-					for(int i = 0; i<4; ++i)
-					{
-						auto widget = playerMenu->children.at(i).get();
-						auto pane =static_cast<Pane*>(widget);
-						std::cout<<"pane:"<<i<<std::endl;
-						if(i==playerState.getPlayerId())
-						{
-							pane->SetColor({1,1,1,1});
-						}
-						else
-						{
-							pane->SetColor({1,1,1,0});
-						}
-					}
-					isMyTurn = true;
-					used += 10;
-				}
-				else if(std::memcmp("SETUP_SETTLEMENT",&buff[used],16) == 0 && read-used >= (int)(16))
-				{
-				
+					uint8_t id = buff[11];
 					setupSettlement = true;
 					UIMode = PLACE_SETTLEMENT;
 					//TODO: write a message that they need to do setup placement
@@ -1527,7 +1505,7 @@ int Client::HandleMessage()
 						auto widget = playerMenu->children.at(i).get();
 						auto pane =static_cast<Pane*>(widget);
 						std::cout<<"pane:"<<i<<std::endl;
-						if(i==playerState.getPlayerId())
+						if(i==id)
 						{
 							pane->SetColor({1,1,1,1});
 						}
@@ -1537,7 +1515,31 @@ int Client::HandleMessage()
 						}
 					}
 					isMyTurn = true;
-					used += 16;
+					used += 12;
+				}
+				else if(std::memcmp("SETUP_SETTLEMENT:",&buff[used],17) == 0 && read-used >= (int)(18))
+				{
+				
+					uint8_t id = buff[17];
+					setupSettlement = true;
+					UIMode = PLACE_SETTLEMENT;
+					//TODO: write a message that they need to do setup placement
+					for(int i = 0; i<4; ++i)
+					{
+						auto widget = playerMenu->children.at(i).get();
+						auto pane =static_cast<Pane*>(widget);
+						std::cout<<"pane:"<<i<<std::endl;
+						if(i==id)
+						{
+							pane->SetColor({1,1,1,1});
+						}
+						else
+						{
+							pane->SetColor({1,1,1,0});
+						}
+					}
+					isMyTurn = true;
+					used += 18;
 				}
 				else if(read == 1024)
 				{
