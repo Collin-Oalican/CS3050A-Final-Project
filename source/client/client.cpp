@@ -1521,7 +1521,7 @@ int Client::HandleMessage()
 					//TURN:<uint8_t id>
 					//notify that its your turn
 					uint8_t id = buff[5];
-					std::cout<<"turn:"<<id<<std::endl;
+					std::cout<<"turn:"<<(int)id<<std::endl;
 					if(id == playerState.getPlayerId()){
 						isMyTurn = true;
 					}
@@ -1533,7 +1533,6 @@ int Client::HandleMessage()
 					{
 						auto widget = playerMenu->children.at(i).get();
 						auto pane =static_cast<Pane*>(widget);
-						std::cout<<"pane:"<<i<<std::endl;
 						if(i==id)
 						{
 							pane->SetColor({1,1,1,1});
@@ -1555,15 +1554,21 @@ int Client::HandleMessage()
 				else if(std::memcmp("SETUP_ROAD:",&buff[used],11) == 0 && read-used >= (int)(12))
 				{
 				
-					uint8_t id = buff[11];
-					setupSettlement = true;
-					UIMode = PLACE_SETTLEMENT;
+					for(int i = 0; i<12; ++i){
+						std::cout<<(char)buff[used+i]<<":";
+						std::cout<<(int)buff[used+i]<<std::endl;
+					}
+					uint8_t id = buff[used+11];
+
+					if(id == playerState.getPlayerId()){
+						setupSettlement = true;
+					}
 					//TODO: write a message that they need to do setup placement
+					std::cout<<"road turn:"<<(int)id<<std::endl;
 					for(int i = 0; i<4; ++i)
 					{
 						auto widget = playerMenu->children.at(i).get();
 						auto pane =static_cast<Pane*>(widget);
-						std::cout<<"pane:"<<i<<std::endl;
 						if(i==id)
 						{
 							pane->SetColor({1,1,1,1});
@@ -1579,15 +1584,16 @@ int Client::HandleMessage()
 				else if(std::memcmp("SETUP_SETTLEMENT:",&buff[used],17) == 0 && read-used >= (int)(18))
 				{
 				
-					uint8_t id = buff[17];
-					setupSettlement = true;
-					UIMode = PLACE_SETTLEMENT;
+					uint8_t id = buff[used+17];
+					if(id == playerState.getPlayerId()){
+						setupSettlement = true;
+					}
+					std::cout<<"settle turn:"<<(int)id<<std::endl;
 					//TODO: write a message that they need to do setup placement
 					for(int i = 0; i<4; ++i)
 					{
 						auto widget = playerMenu->children.at(i).get();
 						auto pane =static_cast<Pane*>(widget);
-						std::cout<<"pane:"<<i<<std::endl;
 						if(i==id)
 						{
 							pane->SetColor({1,1,1,1});
