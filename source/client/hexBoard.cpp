@@ -88,24 +88,11 @@ glm::ivec2 HexBoard::BoardSize(int hexSize)
 void HexBoard::PostCreate()
 {
     size = BoardSize(hexSize);
-    BuildTiles();
-
-    Widget::CreateInfo gridInfo {
-        .name = "hex-grid-overlay",
-        .anchor = Widget::LayoutOrigin::TOP_LEFT,
-        .pivot = Widget::LayoutOrigin::TOP_LEFT,
-        .position{ -gridMargin, -gridMargin },
-        .size{ size.x + 2 * gridMargin, size.y + 2 * gridMargin },
-        .bgColor = gridColor,
-        .cornerRounding = 0.0f
-    };
-    grid = HexGridWidget::Create(gridInfo);
-    AddChild(grid);
 }
 
-void HexBoard::BuildTiles()
+void HexBoard::PopulateTiles()
 {
-    if (board == nullptr)
+    if (board == nullptr || !tiles.empty())
         return;
 
     const auto& boardTiles = board->getTiles();
@@ -159,6 +146,18 @@ void HexBoard::BuildTiles()
     }
 
     RefreshTileNumbers();
+
+    Widget::CreateInfo gridInfo {
+        .name = "hex-grid-overlay",
+        .anchor = Widget::LayoutOrigin::TOP_LEFT,
+        .pivot = Widget::LayoutOrigin::TOP_LEFT,
+        .position{ -gridMargin, -gridMargin },
+        .size{ size.x + 2 * gridMargin, size.y + 2 * gridMargin },
+        .bgColor = gridColor,
+        .cornerRounding = 0.0f
+    };
+    grid = HexGridWidget::Create(gridInfo);
+    AddChild(grid);
 }
 
 void HexBoard::RefreshTileNumbers()

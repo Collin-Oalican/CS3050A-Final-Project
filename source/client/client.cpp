@@ -962,6 +962,7 @@ void Client::refreshCardMenu()
 // TODO: show remaining structures in gui somewhere
 void Client::refreshBoardDisplay()
 {
+	boardWidget->PopulateTiles();
 	boardWidget->ClearStructures();
 	boardWidget->RefreshTileNumbers();
 
