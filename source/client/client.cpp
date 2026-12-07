@@ -11,6 +11,7 @@
 
 #include <SDL3/SDL_timer.h>
 
+#include <SDL3/SDL_video.h>
 #include <atomic>
 #include <future>
 
@@ -34,7 +35,7 @@ Client::Client()
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 
-	window = SDL_CreateWindow("catan-client", 640, 480, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+	window = SDL_CreateWindow("catan-client", 1280, 720, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
 
 	renderer = std::make_unique<Renderer>(window);
 
@@ -1502,6 +1503,23 @@ int Client::HandleMessage()
 	return 0;
 }
 
+void Client::HandleEvent(const SDL_Event& event)
+{
+    switch(event.type)
+    {
+        case SDL_EVENT_KEY_DOWN:
+        {
+            auto& key = event.key;
+            if (key.mod & SDL_KMOD_ALT && key.key == SDLK_RETURN)
+            {
+                bool isFullscreen = SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN;
+                SDL_SetWindowFullscreen(window, !isFullscreen);
+            }
+			break;
+        }
+    }
+}
+
 int Client::MainLoop()
 {
 	std::cout << "Client Main" << std::endl;
@@ -1585,6 +1603,7 @@ void Client::Render(uint64_t& t0, uint64_t& perfFreq)
 			std::cout<<"window quit"<<std::endl;
 			Stop();
 		}
+        HandleEvent(event);
 		gui->HandleEvent(event);
 	}
 

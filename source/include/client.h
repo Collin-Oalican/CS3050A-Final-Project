@@ -46,6 +46,7 @@ class Client
 		int init(int _hostPort);
 		int handleInput();
 		int HandleMessage();
+        void HandleEvent(const SDL_Event& event);
 		int MainLoop();
 		int Stop();
 		void Render(uint64_t& t0, uint64_t& perfFreq);
