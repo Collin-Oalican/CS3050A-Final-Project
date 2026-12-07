@@ -600,6 +600,9 @@ int Server::MainLoop()
 		}
 		if(gameIsRunning)
 		{
+			if (checkForWinner()) {
+				continue;
+			}
 			if(currentTurn == -1)
 			{
 				//do production
