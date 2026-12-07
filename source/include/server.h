@@ -70,7 +70,6 @@ class Server
 
 		friend std::ostream &operator<<(std::ostream & _stream, const Server &server);
 
-		int constructBoard();
 		int startGame();
 
 		bool doKnight(PlayerState& player, int tileIndex, int targetPlayerId);
@@ -85,6 +84,9 @@ class Server
 		bool buildSettlement(Vertex& vertex, PlayerState& player);
 		bool buildCity(Vertex& vertex, PlayerState& player);
 		bool buildDevelopmentCard(PlayerState& player);
+
+		bool buildSetupRoad(Edge& edge, PlayerState& player);
+		bool buildSetupSettlement(Vertex& vertex, PlayerState& player);
 
 		bool computeLongestRoad();
 

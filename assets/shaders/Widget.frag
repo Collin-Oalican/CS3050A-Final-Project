@@ -7,6 +7,22 @@
 #define WIDGET_TYPE_TEXT 2
 #define WIDGET_TYPE_HEX_GRID 3
 
+#define BIOME_FOREST 0
+#define BIOME_PASTURE 0
+#define BIOME_FIELD 0
+#define BIOME_HILL 0
+#define BIOME_MOUNTAIN 0
+#define BIOME_DESERT 5
+
+const vec4 BIOME_COLORS[] = vec4[](
+    vec4(0.0, 144.0 / 255.0, 56.0 / 255.0, 1.0),
+    vec4(150.0 / 255.0, 196.0 / 255.0, 101.0 / 255.0, 1.0),
+    vec4(241.0 / 255.0, 214.0 / 255.0, 103.0 / 255.0, 1.0),
+    vec4(215.0 / 255.0, 126.0 / 255.0, 58.0 / 255.0, 1.0),
+    vec4(143.0 / 255.0, 148.0 / 255.0, 140.0 / 255.0, 1.0),
+    vec4(238.0 / 255.0, 218.0 / 255.0, 151.0 / 255.0, 1.0)
+);
+
 struct Instance
 {
     ivec2 position;
@@ -15,6 +31,8 @@ struct Instance
     float cornerRounding;
     uint widgetType;
     mat4 rotation;
+    uint hexNumber;
+    uint hexBiome;
 };
 
 layout (std430, binding = 1) readonly buffer InstanceData
@@ -72,7 +90,9 @@ vec4 drawHex(vec2 uv, Instance instance)
     float w = 0.5 * fwidth(d);
     float fillMask = 1.0 - smoothstep(-w, w, d);
 
-    return vec4(instance.color.rgb, instance.color.a * fillMask);
+    vec4 color = BIOME_COLORS[instance.hexBiome];
+
+    return vec4(color.rgb, color.a * fillMask);
 }
 
 vec2 HexCorner(vec2 center, int corner, float width, float radius)

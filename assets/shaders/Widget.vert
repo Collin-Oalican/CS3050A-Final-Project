@@ -25,6 +25,8 @@ struct Instance
     float cornerRounding;
     uint widgetType;
     mat4 rotation;
+    uint hexNumber;
+    uint hexBiome;
 };
 
 layout (std430, binding = 0) readonly buffer VertexAttributes

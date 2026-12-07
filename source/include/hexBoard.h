@@ -5,6 +5,7 @@
 #include "hexWidget.h"
 #include "pane.h"
 #include "structureWidget.h"
+#include "textBox.h"
 
 #include <glm/glm.hpp>
 
@@ -75,6 +76,8 @@ public:
 
     virtual void AddChild(const std::shared_ptr<Widget>& child) override;
     void ClearStructures();
+    void PopulateTiles();
+    void RefreshTileNumbers();
 
     static glm::ivec2 BoardSize(int hexSize);
 
@@ -104,7 +107,6 @@ protected:
     HexBoard(const CreateInfo& info, Board* initialBoard, int hexSize, const glm::vec4& tileColor);
 
 private:
-    void BuildTiles();
     HexVertexId TileCorner(int q, int r, int corner) const;
     glm::vec2 TileCenter(int q, int r) const;
     Vertex* GetVertexObject(const HexVertexId& id) const;
@@ -115,6 +117,7 @@ private:
     int hexSize;
     glm::vec4 tileColor;
     std::vector<glm::ivec2> tileCoords;
+    std::vector<std::shared_ptr<TextBox>> tileNumbers;
     std::shared_ptr<HexGridWidget> grid;
 };
 

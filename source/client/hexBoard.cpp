@@ -1,5 +1,7 @@
 #include "hexBoard.h"
+
 #include "structureWidget.h"
+#include "textBox.h"
 
 #include <algorithm>
 #include <cmath>
@@ -86,24 +88,11 @@ glm::ivec2 HexBoard::BoardSize(int hexSize)
 void HexBoard::PostCreate()
 {
     size = BoardSize(hexSize);
-    BuildTiles();
-
-    Widget::CreateInfo gridInfo {
-        .name = "hex-grid-overlay",
-        .anchor = Widget::LayoutOrigin::TOP_LEFT,
-        .pivot = Widget::LayoutOrigin::TOP_LEFT,
-        .position{ -gridMargin, -gridMargin },
-        .size{ size.x + 2 * gridMargin, size.y + 2 * gridMargin },
-        .bgColor = gridColor,
-        .cornerRounding = 0.0f
-    };
-    grid = HexGridWidget::Create(gridInfo);
-    AddChild(grid);
 }
 
-void HexBoard::BuildTiles()
+void HexBoard::PopulateTiles()
 {
-    if (board == nullptr)
+    if (board == nullptr || !tiles.empty())
         return;
 
     const auto& boardTiles = board->getTiles();
@@ -132,10 +121,56 @@ void HexBoard::BuildTiles()
             .cornerRounding = 0.0f
         };
 
-        auto tile = HexWidget::Create(tileInfo);
+        const Tile& thisTile = boardTiles.at(tileIndex);
+
+        auto tile = HexWidget::Create(tileInfo, thisTile);
         AddChild(tile);
         tiles.push_back(tile);
         tileCoords.push_back({ axialQ, axialR });
+
+        Widget::CreateInfo tileNumberInfo {
+            .name = "hex-tile-number" + std::to_string(tileIndex),
+            .anchor = Widget::LayoutOrigin::CENTER,
+            .pivot = Widget::LayoutOrigin::CENTER,
+            .position{ 0, 0 },
+            .size{ 0, 0 },
+            .bgColor = glm::vec4(1.0),
+            .cornerRounding = 0.0f,
+        };
+
+        auto tileNumber = TextBox::Create(tileNumberInfo);
+        tileNumber->SetFontSize(18);
+        tileNumbers.push_back(tileNumber);
+
+        tile->AddChild(tileNumber);
+    }
+
+    RefreshTileNumbers();
+
+    Widget::CreateInfo gridInfo {
+        .name = "hex-grid-overlay",
+        .anchor = Widget::LayoutOrigin::TOP_LEFT,
+        .pivot = Widget::LayoutOrigin::TOP_LEFT,
+        .position{ -gridMargin, -gridMargin },
+        .size{ size.x + 2 * gridMargin, size.y + 2 * gridMargin },
+        .bgColor = gridColor,
+        .cornerRounding = 0.0f
+    };
+    grid = HexGridWidget::Create(gridInfo);
+    AddChild(grid);
+}
+
+void HexBoard::RefreshTileNumbers()
+{
+    if (!board)
+        return;
+
+    const auto& boardTiles = board->getTiles();
+    for (size_t tileIndex = 0; tileIndex < tileNumbers.size() && tileIndex < boardTiles.size(); tileIndex++)
+    {
+        const int number = boardTiles[tileIndex].getNumber();
+        const std::string text = number == -1 ? "" : std::to_string(number);
+        tileNumbers[tileIndex]->SetText(text);
     }
 }
 

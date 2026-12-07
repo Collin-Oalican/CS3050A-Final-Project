@@ -46,6 +46,7 @@ class Client
 		int init(int _hostPort);
 		int handleInput();
 		int HandleMessage();
+        void HandleEvent(const SDL_Event& event);
 		int MainLoop();
 		int Stop();
 		void Render(uint64_t& t0, uint64_t& perfFreq);
@@ -72,11 +73,16 @@ class Client
 		std::string input;
 		Socket* localSocket;
 		Socket* clientSocket;
+
+		bool setupSettlement;
+		bool setupRoad;
 		//Server* serverObj; 
 		enum UIModeEnum{
 			NORMAL,
 			PLACE_ROAD,
-			ROAD_CARD
+			ROAD_CARD,
+			PLACE_CITY,
+			PLACE_SETTLEMENT
 		};
 		UIModeEnum UIMode;
 		Edge* queuedRoad;
@@ -120,6 +126,9 @@ class Client
 		int doRoadBuilding(Edge& edge1, Edge& edge2);
 		int doMonopoly(Tile::Resource resource);
 		int doVictoryCard();
+
+		int buildSetupRoad(const Edge& edge);
+		int buildSetupSettlement(const Vertex& vertex);
 
 		int buildRoad(const Edge& edge);
 		int buildSettlement(const Vertex& vertex);
