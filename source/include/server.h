@@ -31,20 +31,6 @@
 #define MAX_PLAYERS 4
 class Server
 {
-	private:
-		int firstPlayerId = -1;
-		bool setupPhase = false;
-		std::vector<int> setupOrder;
-		int setupIndex = 0;
-		Vertex* lastSetupSettlement = nullptr;
-
-		void distributeInitialResources(PlayerState& player, const Vertex* settlement);
-		int rollDice();
-		int determineFirstPlayer();
-		void nextSetupTurn();
-		bool isSecondSetupRound() const;
-		bool buildSetupSettlement(int playerId, int row, int col);
-		bool buildSetupRoad(int playerId, int row, int col);
 	public:
 		Server();
 		~Server();
@@ -107,7 +93,27 @@ class Server
 		int checkAdmin();
 		Robber robber;
 		int longestRoadHolder;
-		int largestArmyHolder;
+		int largestArmyHolder = -1;
+		int firstPlayerId = -1;
+		bool setupPhase = false;
+		std::vector<int> setupOrder;
+		int setupIndex = 0;
+		Vertex* lastSetupSettlement = nullptr;
+		bool robberPending = false;
+		bool discardPending[MAX_PLAYERS];
+
+		void distributeInitialResources(PlayerState& player, const Vertex* settlement);
+		int rollDice();
+		int determineFirstPlayer();
+		void nextSetupTurn();
+		bool isSecondSetupRound() const;
+		bool buildSetupSettlement(int playerId, int row, int col);
+		bool buildSetupRoad(int playerId, int row, int col);
+		void computeLargestArmy();
+		bool moveRobber(PlayerState& player, int tileIndex, int targetPlayerId);
+		bool allPlayersDiscarded() const;
+		bool handleDiscard(int playerId, const Robber::ResourceCounts& resources);
+		bool handleRobber(int playerId, int tileIndex, int targetPlayerId);
 };
 
 #endif
