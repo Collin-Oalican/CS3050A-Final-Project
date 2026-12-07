@@ -72,6 +72,9 @@ class Client
 		std::string input;
 		Socket* localSocket;
 		Socket* clientSocket;
+
+		bool setupSettlement;
+		bool setupRoad;
 		//Server* serverObj; 
 		enum UIModeEnum{
 			NORMAL,
@@ -122,6 +125,9 @@ class Client
 		int doRoadBuilding(Edge& edge1, Edge& edge2);
 		int doMonopoly(Tile::Resource resource);
 		int doVictoryCard();
+
+		int buildSetupRoad(const Edge& edge);
+		int buildSetupSettlement(const Vertex& vertex);
 
 		int buildRoad(const Edge& edge);
 		int buildSettlement(const Vertex& vertex);

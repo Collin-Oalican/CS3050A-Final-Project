@@ -84,6 +84,9 @@ class Server
 		bool buildCity(Vertex& vertex, PlayerState& player);
 		bool buildDevelopmentCard(PlayerState& player);
 
+		bool buildSetupRoad(Edge& edge, PlayerState& player);
+		bool buildSetupSettlement(Vertex& vertex, PlayerState& player);
+
 		bool computeLongestRoad();
 
 		bool doProductionPhase();

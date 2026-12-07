@@ -347,13 +347,19 @@ void Client::PrepareScenes()
 					std::cout << "vertex pressed: " << pos.x << "," << pos.y << ' ' << ret << '\n';
 					*/
 					if(hit.vertexObject->getOwnerId() == -1){
-						if(UIMode == PLACE_SETTLEMENT)
+						if(setupSettlement){
+							
+							std::cout<<"build setup settlement"<<std::endl;
+							buildSetupSettlement(*hit.vertexObject);
+							setupSettlement = false;
+						}
+						else if(UIMode == PLACE_SETTLEMENT)
 						{
 							std::cout<<"build settlement"<<std::endl;
 							buildSettlement(*hit.vertexObject);
 							UIMode = NORMAL;
 						}
-						if(UIMode == PLACE_CITY)
+						else if(UIMode == PLACE_CITY)
 						{
 							std::cout<<"build city"<<std::endl;
 							buildCity(*hit.vertexObject);
@@ -367,7 +373,13 @@ void Client::PrepareScenes()
 					//std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
 					//		  << hit.edgeObject->getColumn() << '\n';
 					if(hit.edgeObject->getOwnerId() == -1){
-						if(UIMode == PLACE_ROAD) // TODO: NORMAL for testing but implement PLACE_ROAD ui mode switching
+						if(setupRoad){
+							
+							std::cout<<"build setup road"<<std::endl;
+							buildSetupRoad(*hit.edgeObject);
+							setupRoad = false;
+						}
+						else if(UIMode == PLACE_ROAD) // TODO: NORMAL for testing but implement PLACE_ROAD ui mode switching
 						{
 							buildRoad(*hit.edgeObject);
 							UIMode = NORMAL;
@@ -1250,7 +1262,19 @@ int Client::handleInput()
 	}
 	return 0;
 }
-
+int Client::buildSetupRoad(const Edge& edge)
+{
+	//send playerId and edge
+	// edge has col and row
+	std::cout<<"build setup road"<<std::endl;
+	char buff[20];
+	std::memcpy(buff,"BUILD_SETUP_ROAD:   ",20);
+	buff[17] = (char)playerState.getPlayerId();
+	buff[18] = (char)edge.getRow();
+	buff[19] = (char)edge.getColumn();
+	int ret = server.send(buff,sizeof(buff));
+	return ret;
+}
 int Client::buildRoad(const Edge& edge)
 {
 	//send playerId and edge
@@ -1264,7 +1288,18 @@ int Client::buildRoad(const Edge& edge)
 	int ret = server.send(buff,sizeof(buff));
 	return ret;
 }
-
+int Client::buildSetupSettlement(const Vertex& vertex)
+{
+	//send playerId vertex i,j
+	//each edge is two indexes for the position in the vertex array
+	char buff[26];
+	std::memcpy(buff,"BUILD_SETUP_SETTLEMENT:   ",26);
+	buff[23] = (uint8_t)playerState.getPlayerId();
+	buff[24] = (uint8_t)vertex.getRow();
+	buff[25] = (uint8_t)vertex.getColumn();
+	int ret = server.send(buff,sizeof(buff));
+	return ret;
+}
 int Client::buildSettlement(const Vertex& vertex)
 {
 	//send playerId vertex i,j
@@ -1454,6 +1489,52 @@ int Client::HandleMessage()
 					std::cout<<"Game Over"<<std::endl;
 					isMyTurn = false;
 					used += 10+4*sizeof(uint8_t);
+				}
+				else if(std::memcmp("SETUP_ROAD",&buff[used],10) == 0 && read-used >= (int)(10))
+				{
+				
+					setupRoad = true;
+					UIMode = PLACE_ROAD;
+					//TODO: write a message that they need to do setup placement
+					for(int i = 0; i<4; ++i)
+					{
+						auto widget = playerMenu->children.at(i).get();
+						auto pane =static_cast<Pane*>(widget);
+						std::cout<<"pane:"<<i<<std::endl;
+						if(i==playerState.getPlayerId())
+						{
+							pane->SetColor({1,1,1,1});
+						}
+						else
+						{
+							pane->SetColor({1,1,1,0});
+						}
+					}
+					isMyTurn = true;
+					used += 10;
+				}
+				else if(std::memcmp("SETUP_SETTLEMENT",&buff[used],16) == 0 && read-used >= (int)(16))
+				{
+				
+					setupSettlement = true;
+					UIMode = PLACE_SETTLEMENT;
+					//TODO: write a message that they need to do setup placement
+					for(int i = 0; i<4; ++i)
+					{
+						auto widget = playerMenu->children.at(i).get();
+						auto pane =static_cast<Pane*>(widget);
+						std::cout<<"pane:"<<i<<std::endl;
+						if(i==playerState.getPlayerId())
+						{
+							pane->SetColor({1,1,1,1});
+						}
+						else
+						{
+							pane->SetColor({1,1,1,0});
+						}
+					}
+					isMyTurn = true;
+					used += 16;
 				}
 				else if(read == 1024)
 				{
