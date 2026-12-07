@@ -522,6 +522,9 @@ int Server::MainLoop()
 		}
 		if(gameIsRunning)
 		{
+			if(checkForWinner()) {
+				continue;
+			}
 			if(currentTurn == -1)
 			{
 				//do production
@@ -1042,6 +1045,28 @@ bool Server::buildSetupRoad(int playerId, int row, int col) {
 	lastSetupSettlement = nullptr; 
 	nextSetupTurn();
 	return true;
+}
+
+// checks if a winner has ten points and its there turn 
+bool Server::checkForWinner() {
+	for (const PlayerState& player : players) {
+		if (player.getPlayerId() == currentTurn && player.getVictoryPoints() >= 10) {
+			finishGame(player.getPlayerId());
+			return true;
+		}
+	}
+	return false;
+}
+
+// ends the game
+void Server::finishGame(int winnerId) {
+	gameIsRunning = false;
+	log << "Player" << winnerId << " has won the game!" << std::endl;
+	std::string msg = "Winner: ";
+	msg += std::to_string(winnerId);
+	for (int j = 0; j < MAX_PLAYERS; j++) {
+		playerSockets[j].send(msg);
+	}
 }
 std::string Server::ToString() const
 {

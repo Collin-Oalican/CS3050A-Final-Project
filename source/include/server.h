@@ -45,6 +45,8 @@ class Server
 		bool isSecondSetupRound() const;
 		bool buildSetupSettlement(int playerId, int row, int col);
 		bool buildSetupRoad(int playerId, int row, int col);
+		bool checkForWinner();
+		void finishGame(int winnerId);
 	public:
 		Server();
 		~Server();
