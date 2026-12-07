@@ -1,4 +1,7 @@
 #include <server.h>
+
+#include "gameRules.h"
+
 Server::Server()
 {
 	longestRoadHolder = -1;
@@ -618,6 +621,8 @@ int Server::MainLoop()
 	isRunning = true;
 	
     int i = 0;
+	bool discardPromptSent = false;
+	bool robberPromptSent = false;
 
 	log<< "admin con:"<< adminSocket->Connected() <<std::endl;
 	while(isRunning){
@@ -633,8 +638,6 @@ int Server::MainLoop()
 				//each places a settlement
 				if(playerStatus[currentTurn] == PLAYER_WAIT)
 				{
-				
-
 					if(setupIndex<(setupOrder.size()/2)){
 						log<<"settlement:"<<currentTurn<<std::endl;
 						char buff[18];
@@ -653,7 +656,7 @@ int Server::MainLoop()
 						char buff[12];
 						std::memcpy(buff,"SETUP_ROAD: ",12);
 						buff[11] = (uint8_t)currentTurn;
-						for(int i = 0; i<4;i++)
+						for(int i = 0; i< MAX_PLAYERS;i++)
 						{
 							if(playerSockets[i].Connected())
 							{
@@ -678,14 +681,49 @@ int Server::MainLoop()
 					players[currentTurn].startTurn();
 					for(int j = 0; j < MAX_PLAYERS; j++)
 					{
-						if(playerSockets[j].Connected()){
+						if(playerSockets[j].Connected() && !robberPending){
 							playerSockets[j].send(msg);
 						}
 					}
 					std::cout<<"turn:"<<currentTurn<<std::endl;
 				}
+				if(robberPending) {
+					if(!discardPromptSent) {
+						for(int j = 0; j < MAX_PLAYERS; j++) {
+							if(discardPending[j] && playerSockets[j].Connected()) {
+								std::string msg = "DISCARD: ";
+								msg[8] = (uint8_t) robber.getDiscardCount(players[j]);
+								playerSockets[j].send(msg);
+							}
+						}
+						discardPromptSent = true;
+					}
+					if(allPlayersDiscarded() && !robberPromptSent) {
+						std::string msg = "ROBBER: ";
+						msg[7] = (uint8_t)currentTurn;
+						for(int j = 0; j < MAX_PLAYERS; j++) {
+							if(playerSockets[j].Connected()) {
+								playerSockets[j].send(msg);
+							}
+						}
+						robberPromptSent = true;
+					}
+				}
+				else {
+					if(robberPromptSent) {
+						std::string msg = "TURN: ";
+						msg[5] = (uint8_t)currentTurn;
+						for(int j = 0; j < MAX_PLAYERS; j++) {
+							if(playerSockets[j].Connected()) {
+								playerSockets[j].send(msg);
+							}
+						}
+					}
+					discardPromptSent = false;
+					robberPromptSent = false;
+				}
 				//TODO: add timer condition
-				if(playerStatus[currentTurn] != PLAYER_TURN)
+				if(!robberPending && playerStatus[currentTurn] != PLAYER_TURN)
 				{
 					//move on
 					//skip disconnected players
@@ -695,16 +733,6 @@ int Server::MainLoop()
 						currentTurn +=1;
 						if(currentTurn >= MAX_PLAYERS)
 						{
-							int mostKnights = 2;
-							if (largestArmyHolder != -1) {
-								mostKnights = players[largestArmyHolder].getKnightsPlayed();
-							}
-							for(int j = 0; j < MAX_PLAYERS; j++) {
-								if(players[j].getKnightsPlayed() > mostKnights) {
-									mostKnights = players[j].getKnightsPlayed();
-									largestArmyHolder = j;
-								}
-							}
 							int scores[MAX_PLAYERS];
 							//check if game is done
 							for(int j = 0; j < MAX_PLAYERS; j++)
@@ -724,6 +752,7 @@ int Server::MainLoop()
 								}
 							}
 							if(gameIsRunning == false){
+								gameIsRunning = false;
 								std::string msg = "GAME_OVER:    ";
 								msg[10] = (uint8_t)scores[0];
 								msg[11] = (uint8_t)scores[1];
@@ -731,11 +760,11 @@ int Server::MainLoop()
 								msg[13] = (uint8_t)scores[3];
 								for(int j = 0; j < MAX_PLAYERS; j++)
 								{
-									playerSockets[j].send(msg);
+									if(playerSockets[j].Connected()) {
+										playerSockets[j].send(msg);
 								}
 							}
-							currentTurn=-1;
-							break;
+							currentTurn=-1;	
 						}
 					}
 
@@ -752,6 +781,7 @@ int Server::MainLoop()
 					}
 				}
 			}
+		}
 		}
 
 		checkAdmin();
@@ -774,29 +804,12 @@ bool Server::doKnight(PlayerState& player, int tileIndex, int targetPlayerId) {
 	if (!player.playDevCard(Card::Action::KNIGHT)){
 		return false;
 	}
-	if (!robber.placeRobber(board, tileIndex)) {
+	if (!moveRobber(player, tileIndex, targetPlayerId)) {
 		return false;
 	}
-
-	std::vector<int> adjacentPlayers = robber.getAdjacentPlayers(board, players, player.getPlayerId());
-
-	if (std::find(adjacentPlayers.begin(),
-	adjacentPlayers.end(),
-		targetPlayerId) == adjacentPlayers.end()) {
-		return false;
-	}
-
-	auto target = std::find_if(
-		players.begin(), players.end(), [targetPlayerId](const PlayerState& p) {
-			return p.getPlayerId() == targetPlayerId;
-		});
-
-	if (target == players.end()) {
-		return false;
-	}
-
 	player.increaseKnightsPlayed();
-	return robber.stealResource(player, *target);
+	computeLargestArmy();
+	return true;
 }
 
 bool Server::doYearOfPlenty(PlayerState& player, Tile::Resource resource1, Tile::Resource resource2) {
@@ -883,7 +896,12 @@ bool Server::buildRoad(Edge& edge, PlayerState& player) {
 	if ((player.getResource(Tile::Resource::LUMBER) == 0) ||
 		(player.getResource(Tile::Resource::BRICK) == 0)) {
 		return false; // can't afford it
-		}
+    }
+
+    if (!GameRules::canPlaceRoad(board, player, edge.getRow(), edge.getColumn()))
+    {
+        return false;
+    }
 
 	player.removeResource(Tile::Resource::LUMBER, 1);
 	player.removeResource(Tile::Resource::BRICK, 1);
@@ -926,7 +944,11 @@ bool Server::buildSettlement(Vertex& vertex, PlayerState& player) {
 		(player.getResource(Tile::Resource::GRAIN) == 0)) {
 		return false; // can't afford it
 	}
-	//TODO: check adjacency
+
+	if (!GameRules::canPlaceSettlement(board, player, vertex.getRow(), vertex.getColumn()))
+	{
+		return false;
+	}
 
 	player.removeResource(Tile::Resource::LUMBER, 1);
 	player.removeResource(Tile::Resource::BRICK, 1);
@@ -1086,16 +1108,21 @@ int dfsRoadLength(const Vertex* current, int playerId, int length,
 	}
 
 bool Server::doProductionPhase() {
-	int rollOne = (rand() % 6) + 1;
-	int rollTwo = (rand() % 6) + 1;
-	int rollSum = rollOne+rollTwo;
-	std::cout<<rollSum<<std::endl;
+	robberPending = false;
+	for (int j = 0; j < MAX_PLAYERS; j++) {
+		discardPending[j] = robber.getDiscardCount(players[j]) > 0;
+	}
+	int rollSum = rollDice();
+	std::cout << rollSum << std::endl;
 	if (rollSum == 7) {
-		// TODO: add robber logic here
+		robberPending = true;
+		for (int j = 0; j < MAX_PLAYERS; j++) {
+			discardPending[j] = playerSockets[j].Connected() && robber.getDiscardCount(players[j]) > 0;
+		}
 		return true;
 	}
 	for (const Tile& tile: board.getTiles()) {
-		if (tile.getNumber() == rollSum) {
+		if (tile.getNumber() == rollSum && !tile.getHasRobber()) {
 			for (Vertex* v : board.getTileVertices(tile.getIndex())) {
 
 				if (v == nullptr) {
@@ -1276,6 +1303,88 @@ bool Server::buildSetupRoad(int playerId, int row, int col) {
 	return true;
 }
 
+void Server::computeLargestArmy() {
+	int mostKnights = 2;
+	if (largestArmyHolder != -1) {
+		mostKnights = players[largestArmyHolder].getKnightsPlayed();
+	}
+	for(int j = 0; j < MAX_PLAYERS; j++) {
+		if(players[j].getKnightsPlayed() > mostKnights) {
+			mostKnights = players[j].getKnightsPlayed();
+			largestArmyHolder = j;
+		}
+	}
+}
+
+bool Server::moveRobber(PlayerState& player, int tileIndex, int targetPlayerId) {
+	if (!robber.canPlaceRobber(board, tileIndex)) {
+		return false;
+	}
+	std::vector<int> adjacentPlayers = robber.getAdjacentPlayers(board, players, player.getPlayerId(), tileIndex);
+	if (!adjacentPlayers.empty()) {
+		bool validTarget = false;
+
+		for (int id : adjacentPlayers) {
+			if (id == targetPlayerId) {
+				validTarget = true;
+				break;
+			}
+		}
+		if (!validTarget) {
+			return false;
+		}
+	}
+	if(!robber.placeRobber(board, tileIndex)) {
+		return false;
+	}
+	if(adjacentPlayers.empty()) {
+		return true; 
+	}
+	return robber.stealResource(player, players[targetPlayerId]);
+}
+
+bool Server::allPlayersDiscarded() const {
+	for (int j = 0; j < MAX_PLAYERS; j++) {
+		if (discardPending[j]) {
+			return false;
+		}
+	}
+	return true;
+}
+
+bool Server::handleDiscard(int playerId, const Robber::ResourceCounts& resources) {
+	if (!gameIsRunning || setupPhase || !robberPending) {
+		return false;
+	}
+	if (playerId < 0 || playerId >= MAX_PLAYERS) {
+		return false;
+	}
+	if (!discardPending[playerId]) {
+		return false;
+	}
+	if (!robber.discardResources(players[playerId], resources)) {
+		return false;
+	}
+	discardPending[playerId] = false;
+	return true;
+}
+
+bool Server::handleRobber(int playerId, int tileIndex, int targetPlayerId) {
+	if (!gameIsRunning || setupPhase || !robberPending) {
+		return false;
+	}
+	if (playerId != currentTurn) {
+		return false;
+	}
+	if (!allPlayersDiscarded()) {
+		return false;
+	}
+	if (!moveRobber(players[playerId], tileIndex, targetPlayerId)) {
+		return false;
+	}
+	robberPending = false;
+	return true;
+}
 std::string Server::ToString() const
 {
 	return "Server";
