@@ -21,6 +21,7 @@ class Robber {
         static bool placeRobber(Board& board, int tileIndex);
         // finds players adjacent to the robber tile
         static std::vector<int> getAdjacentPlayers(const Board& board, const std::vector<PlayerState>& players, int currentPlayerId);
+        static std::vector<int> getAdjacentPlayers(const Board& board, const std::vector<PlayerState>& players, int currentPlayerId, int tileIndex);
         // steal a random resource from chosen player
         static bool stealResource(PlayerState& currentPlayer, PlayerState& targetPlayer);
 };
