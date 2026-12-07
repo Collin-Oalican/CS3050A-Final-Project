@@ -344,11 +344,10 @@ void Client::PrepareScenes()
 			case HexHitKind::Vertex:
 				if (hit.vertexObject)
 				{
-					/*
+					
 					auto pos = board.AbsoluteVertexPosition(hit.vertex);
-					auto ret = buildSettlement(*hit.vertexObject);
-					std::cout << "vertex pressed: " << pos.x << "," << pos.y << ' ' << ret << '\n';
-					*/
+					std::cout << "vertex pressed: " << hit.vertexObject->getRow() << "," << hit.vertexObject->getColumn() << '\n';
+					
 					if(hit.vertexObject->getOwnerId() == -1){
 						if(setupSettlement){
 							
@@ -362,19 +361,20 @@ void Client::PrepareScenes()
 							buildSettlement(*hit.vertexObject);
 							UIMode = NORMAL;
 						}
-						else if(UIMode == PLACE_CITY)
-						{
-							std::cout<<"build city"<<std::endl;
-							buildCity(*hit.vertexObject);
-							UIMode = NORMAL;
-						}
+					
+					}
+					else if(UIMode == PLACE_CITY && hit.vertexObject->getOwnerId() == playerState.getPlayerId())
+					{
+						std::cout<<"build city"<<std::endl;
+						buildCity(*hit.vertexObject);
+						UIMode = NORMAL;
 					}
 				}
 				break;
 			case HexHitKind::Edge:
 				if (hit.edgeObject){
-					//std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
-					//		  << hit.edgeObject->getColumn() << '\n';
+					std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
+							  << hit.edgeObject->getColumn() << '\n';
 					if(hit.edgeObject->getOwnerId() == -1){
 						if(setupRoad){
 							
@@ -1096,19 +1096,26 @@ void Client::refreshBoardDisplay()
             const auto pos = boardWidget->VertexPosition(id); // relative position from the center of the board
 
 			const int myId = vertex->getOwnerId();
+			auto type = vertex->getBuildingType();
+			Widget::CreateInfo settlementWidgetInfo {
+				.name = std::format("{}-widget-{}-{}-team:{}",type==BuildingType::SETTLEMENT?"settlement":"city", vertex->getRow(), vertex->getColumn(), myId),
+				.anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
+				.pivot = Widget::LayoutOrigin::CENTER,
+				.position = pos,
+				.size{ 10, 10 },
+				.cornerRounding = 0.0f
+			};
+			auto settlementWidget = StructureWidget::Create(settlementWidgetInfo, myId, type);
+			boardWidget->AddChild(settlementWidget);
 
-            Widget::CreateInfo settlementWidgetInfo {
-                .name = std::format("settlement-widget-{}-{}-team:{}", vertex->getRow(), vertex->getColumn(), myId),
-                .anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
-                .pivot = Widget::LayoutOrigin::CENTER,
-                .position = pos,
-                .size{ 10, 10 },
-                .cornerRounding = 0.0f
-            };
-            auto settlementWidget = StructureWidget::Create(settlementWidgetInfo, myId, BuildingType::SETTLEMENT);
-            boardWidget->AddChild(settlementWidget);
         }
     }
+
+	std::array<int,4> vps = board.getVictoryPoints();
+	for(int i = 0; i<4;i++){
+		std::cout<<vps[i]<<std::endl;
+		playerVictoryPoints[i]->SetText(std::to_string(vps[i]));
+	}
 }
 
 Client::~Client()
@@ -1574,7 +1581,8 @@ int Client::HandleMessage()
 					uint8_t id = buff[used+11];
 
 					if(id == playerState.getPlayerId()){
-						setupSettlement = true;
+						setupSettlement = false;
+						setupRoad = true;
 					}
 					//TODO: write a message that they need to do setup placement
 					std::cout<<"road turn:"<<(int)id<<std::endl;
@@ -1600,6 +1608,7 @@ int Client::HandleMessage()
 					uint8_t id = buff[used+17];
 					if(id == playerState.getPlayerId()){
 						setupSettlement = true;
+						setupRoad = false;
 					}
 					std::cout<<"settle turn:"<<(int)id<<std::endl;
 					//TODO: write a message that they need to do setup placement

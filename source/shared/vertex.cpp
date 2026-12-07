@@ -52,14 +52,16 @@ struct VertexData Vertex::toStruct() const
 	data.row = (uint8_t)row;
 	data.column = (uint8_t)column;
 	data.ownerId = (uint8_t)ownerId;
+	data.type = (uint8_t)building;
 	return data;
 }
 int Vertex::fromStruct(struct VertexData data)
 {
-	row = data.row;
-	column = data.column;
+	row = (int)data.row;
+	column = (int)data.column;
 	//remap 255 to -1 without mapping all negatives of 8bit
 	ownerId = data.ownerId == 0xff? -1: data.ownerId;
+	building = (BuildingType)data.type;
 
 	return 0;
 }
