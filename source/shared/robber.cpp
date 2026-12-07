@@ -82,10 +82,14 @@ bool Robber::placeRobber(Board& board, int tileIndex)
 // find opponents who have buildings touching the robbers tile for stealing
 std::vector<int> Robber::getAdjacentPlayers(const Board& board, const std::vector<PlayerState>& players, int currentPlayerId)
 {
+	return getAdjacentPlayers(board, players, currentPlayerId, board.getRobberTile());
+}
+std::vector<int> Robber::getAdjacentPlayers(const Board& board, const std::vector<PlayerState>& players, int currentPlayerId, int tileIndex)
+{
     // stores id once for each player
     std::set<int> availablePlayers;
     // get vertices surrounding the robbers tile
-    const auto& corners = board.getTileVertices(board.getRobberTile());
+    const auto& corners = board.getTileVertices(tileIndex);
     for (const Vertex* vertex : corners)
     {
         // if vertex are empty theres no one to steal from
