@@ -600,6 +600,41 @@ int Server::MainLoop()
 		}
 		if(gameIsRunning)
 		{
+			if(setupPhase){
+				//do setup
+				//each places a settlement
+				if(playerStatus[currentTurn] == PLAYER_WAIT)
+				{
+				
+
+					if(setupIndex<(setupOrder.size()/2)){
+						char buff[18];
+						std::memcpy(buff,"SETUP_SETTLEMENT: ",18);
+						buff[17] = (uint8_t)currentTurn;
+						for(int i = 0; i<4;i++)
+						{
+							if(playerSockets[i].Connected())
+							{
+								playerSockets[i].send(buff,sizeof(buff));
+							}
+						}
+					}
+					else{
+						log<<"setup road:"<<currentTurn<<std::endl;
+						char buff[12];
+						std::memcpy(buff,"SETUP_ROAD: ",12);
+						buff[11] = (uint8_t)currentTurn;
+						for(int i = 0; i<4;i++)
+						{
+							if(playerSockets[i].Connected())
+							{
+								playerSockets[i].send(buff,sizeof(buff));
+							}
+						}
+					}
+					playerStatus[currentTurn] = PLAYER_TURN;
+				}
+			}
 			if(currentTurn == -1)
 			{
 				//do production
@@ -1068,7 +1103,9 @@ int Server::determineFirstPlayer() {
 	std::vector<int> eligiblePlayers;
 	// all players are eligible to go first
 	for (const PlayerState& player : players) {
+		if(playerSockets[player.getPlayerId()].Connected()){
 		eligiblePlayers.push_back(player.getPlayerId());
+		}
 	}
 	// each player rolls a dice, highest roll goes first
 	while (eligiblePlayers.size() > 1) {
@@ -1104,8 +1141,9 @@ int Server::startGame() {
 		// modulo to wrap around the player IDs
 		int playerId = (firstPlayerId + i) % MAX_PLAYERS;
 		// only count connected players
-		if(playerSockets[i].Connected())
+		if(playerSockets[i].Connected()){
 			setupOrder.push_back(playerId);
+		}
 	}
 	// second round (reverse order)
 	for (int64_t i = setupOrder.size() - 1; i >= 0; i--) {
