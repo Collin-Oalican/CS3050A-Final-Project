@@ -1520,7 +1520,7 @@ int Client::HandleMessage()
 				{
 					//TURN:<uint8_t id>
 					//notify that its your turn
-					uint8_t id = buff[5];
+					uint8_t id = buff[used+5];
 					std::cout<<"turn:"<<(int)id<<std::endl;
 					if(id == playerState.getPlayerId()){
 						isMyTurn = true;

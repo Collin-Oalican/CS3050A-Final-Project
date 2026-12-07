@@ -2,6 +2,7 @@
 Server::Server()
 {
 	longestRoadHolder = -1;
+	largestArmyHolder = -1;
 	deck = Deck();
 	adminSocket = NULL;
 	adminSocket = new Socket();
@@ -659,7 +660,7 @@ int Server::MainLoop()
 			}
 			else
 			{
-				if(currentTurn == -1)
+				if(currentTurn==-1)
 				{
 					//do production
 					doProductionPhase();
@@ -688,22 +689,40 @@ int Server::MainLoop()
 						currentTurn +=1;
 						if(currentTurn >= MAX_PLAYERS)
 						{
+							int mostKnights = 2;
+							if (largestArmyHolder != -1) {
+								mostKnights = players[largestArmyHolder].getKnightsPlayed();
+							}
+							for(int j = 0; j < MAX_PLAYERS; j++) {
+								if(players[j].getKnightsPlayed() > mostKnights) {
+									mostKnights = players[j].getKnightsPlayed();
+									largestArmyHolder = j;
+								}
+							}
+							int scores[MAX_PLAYERS];
 							//check if game is done
 							for(int j = 0; j < MAX_PLAYERS; j++)
 							{
-								if(players[j].getVictoryPoints() >= 10)
-								{
+								scores[j] = players[j].getVictoryPoints();
+								// longest road gives 2 bonus points
+								if (j == longestRoadHolder) {
+									scores[j] += 2;
+								}
+								// largest army gives 2 bonus points
+								if (j == largestArmyHolder) {
+									scores[j] += 2;
+								}
+								// check if the game is done
+								if (scores[j] >= 10) {
 									gameIsRunning = false;
 								}
 							}
 							if(gameIsRunning == false){
-								//TODO:tally final points
-								//send scores
 								std::string msg = "GAME_OVER:    ";
-								msg[10] = (uint8_t)players[0].getVictoryPoints();
-								msg[11] = (uint8_t)players[1].getVictoryPoints();
-								msg[12] = (uint8_t)players[2].getVictoryPoints();
-								msg[13] = (uint8_t)players[3].getVictoryPoints();
+								msg[10] = (uint8_t)scores[0];
+								msg[11] = (uint8_t)scores[1];
+								msg[12] = (uint8_t)scores[2];
+								msg[13] = (uint8_t)scores[3];
 								for(int j = 0; j < MAX_PLAYERS; j++)
 								{
 									playerSockets[j].send(msg);
@@ -713,6 +732,7 @@ int Server::MainLoop()
 							break;
 						}
 					}
+
 					if(currentTurn!=-1)
 					{
 						std::string msg = "TURN: ";
@@ -1137,6 +1157,7 @@ int Server::determineFirstPlayer() {
 }
 
 int Server::startGame() {
+	board = Board();
 
 	setupPhase = true;
 	gameIsRunning = true;
