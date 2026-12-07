@@ -95,7 +95,13 @@ int Server::BoardStateToMessage(char* packet)
 {
 	//send as raw data
 	std::memcpy(packet,"BOARD_STATE:",12);
-	struct BoardData data = board.getData();
+	
+	int vps[4];
+	vps[0] = players[0].getVictoryPoints();
+	vps[1] = players[1].getVictoryPoints();
+	vps[2] = players[2].getVictoryPoints();
+	vps[3] = players[3].getVictoryPoints();
+	struct BoardData data = board.getData(vps);
 	std::memcpy(&packet[12],&data,sizeof(data));
 	packet[12+sizeof(data)] = '\0';
 
