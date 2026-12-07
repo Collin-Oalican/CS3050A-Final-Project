@@ -41,7 +41,7 @@ Widget::RenderInstanceParams Button::RenderParams()
 
 void Button::Update(float dt)
 {
-    (void)dt;
+    Pane::Update(dt);
 }
 
 void Button::Press()

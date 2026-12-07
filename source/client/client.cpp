@@ -8,6 +8,7 @@
 #include "textBox.h"
 #include "structureWidget.h"
 #include "vertex.h"
+#include "widget.h"
 
 #include <SDL3/SDL_timer.h>
 
@@ -23,7 +24,8 @@ Client::Client()
 	localServer = false;
 	localSocket = nullptr;
 	queuedRoad = NULL;
-	UIMode = NORMAL; 
+	UIMode = NORMAL;
+	isMyTurn = false;
 	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS))
 	{
 		SDL_Log("Error in init %s\n", SDL_GetError());
@@ -843,6 +845,14 @@ void Client::PrepareMoveMenu()
 	moveMenu = Pane::Create(moveMenuInfo);
 	sceneInGame->AddChild(moveMenu);
 
+    auto stayHighlighted = [=, this](Widget& w, float dt) {
+        auto& p = static_cast<Pane&>(w);
+        if (this->UIMode == PLACE_ROAD)
+            p.SetColor(buttonHoverColor);
+        else if (!w.hovered)
+            p.SetColor(buttonColor);
+    };
+
 	Widget::CreateInfo buildRoadButtonTextInfo{
 		.name = "main-menu-buildRoad-button",
 		.anchor = Widget::LayoutOrigin::TOP_CENTER,
@@ -852,13 +862,22 @@ void Client::PrepareMoveMenu()
 		.bgColor = buttonColor,
 		.cornerRounding = 0.0f,
 		.hoverEnteredCb = flashOnHover,
-		.hoverExitedCb = disableFlash
+		.hoverExitedCb = disableFlash,
+        .updateCb = stayHighlighted
 	};
 	auto buildRoadButton= TextBox::Create(buildRoadButtonTextInfo);
 	moveMenu->AddChild(buildRoadButton);
 	buildRoadButton->SetText("Build Road");
 	buildRoadButton->SetFontSize(28);
 	buildRoadButton->SetPressFunction([this](Button&) { UIMode=PLACE_ROAD;});
+
+    auto stayHighlighted2 = [=, this](Widget& w, float dt) {
+        auto& p = static_cast<Pane&>(w);
+        if (this->UIMode == PLACE_SETTLEMENT)
+            p.SetColor(buttonHoverColor);
+        else if (!w.hovered)
+            p.SetColor(buttonColor);
+    };
 
 	Widget::CreateInfo buildSettlementButtonTextInfo{
 		.name = "build-settlement-button",
@@ -869,13 +888,22 @@ void Client::PrepareMoveMenu()
 		.bgColor = buttonColor,
 		.cornerRounding = 0.0f,
 		.hoverEnteredCb = flashOnHover,
-		.hoverExitedCb = disableFlash
+		.hoverExitedCb = disableFlash,
+        .updateCb = stayHighlighted2
 	};
 	auto buildSettlementButton= TextBox::Create(buildSettlementButtonTextInfo);
 	moveMenu->AddChild(buildSettlementButton);
 	buildSettlementButton->SetText("    Build\nSettlement");
 	buildSettlementButton->SetFontSize(24);
 	buildSettlementButton->SetPressFunction([this](Button&) { UIMode=PLACE_SETTLEMENT;});
+
+    auto stayHighlighted3 = [=, this](Widget& w, float dt) {
+        auto& p = static_cast<Pane&>(w);
+        if (this->UIMode == PLACE_CITY)
+            p.SetColor(buttonHoverColor);
+        else if (!w.hovered)
+            p.SetColor(buttonColor);
+    };
 
 	Widget::CreateInfo buildCityButtonTextInfo{
 		.name = "build-city-button",
@@ -886,7 +914,8 @@ void Client::PrepareMoveMenu()
 		.bgColor = buttonColor,
 		.cornerRounding = 0.0f,
 		.hoverEnteredCb = flashOnHover,
-		.hoverExitedCb = disableFlash
+		.hoverExitedCb = disableFlash,
+        .updateCb = stayHighlighted3
 	};
 	auto buildCityButton= TextBox::Create(buildCityButtonTextInfo);
 	moveMenu->AddChild(buildCityButton);
@@ -968,7 +997,35 @@ void Client::refreshCardMenu()
 			static_cast<TextBox*>(children.at(i)->children.at(0).get())->SetText(text);
 		}
 	}
-	//TODO
+
+	const Card::Action cardActions[] = {
+		Card::Action::YEAR_OF_PLENTY,
+		Card::Action::KNIGHT,
+		Card::Action::ROAD_BUILDING,
+		Card::Action::MONOPOLY,
+		Card::Action::VICTORY_POINT
+	};
+	const char* countNames[] = {
+		"invention-count",
+		"knight-count",
+		"road-count",
+		"monopoly-count",
+		"victory-count"
+	};
+	for (const auto& pane : cardMenu->children)
+	{
+		for (const auto& child : pane->children)
+		{
+			for (size_t i = 0; i < 5; ++i)
+			{
+				if (child->name == countNames[i])
+				{
+					static_cast<TextBox*>(child.get())->SetText(
+						"x" + std::to_string(playerState.getDevCardCount(cardActions[i])));
+				}
+			}
+		}
+	}
 }
 
 // TODO: show remaining structures in gui somewhere
@@ -1332,6 +1389,8 @@ int Client::buildCity(const Vertex& vertex)
 }
 int Client::buildDevelopmentCard()
 {
+	if (!isMyTurn)
+		return -1;
 	char buff[18];
 	std::memcpy(buff,"BUILD_DEVEL_CARD:",17);
 	buff[17] = (uint8_t)playerState.getPlayerId();
