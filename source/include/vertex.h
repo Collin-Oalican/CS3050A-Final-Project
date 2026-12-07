@@ -11,6 +11,7 @@ struct VertexData{
 	uint8_t column;
 	//ownerId of 255 is unowned
 	uint8_t ownerId;
+	uint8_t type;
 };
 #pragma pack(pop)
 // enum for the type of building on a vertex

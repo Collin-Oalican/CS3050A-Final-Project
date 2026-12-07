@@ -362,12 +362,13 @@ void Client::PrepareScenes()
 							buildSettlement(*hit.vertexObject);
 							UIMode = NORMAL;
 						}
-						else if(UIMode == PLACE_CITY)
-						{
-							std::cout<<"build city"<<std::endl;
-							buildCity(*hit.vertexObject);
-							UIMode = NORMAL;
-						}
+					
+					}
+					else if(UIMode == PLACE_CITY && hit.vertexObject->getOwnerId() == playerState.getPlayerId())
+					{
+						std::cout<<"build city"<<std::endl;
+						buildCity(*hit.vertexObject);
+						UIMode = NORMAL;
 					}
 				}
 				break;
@@ -1083,17 +1084,18 @@ void Client::refreshBoardDisplay()
             const auto pos = boardWidget->VertexPosition(id); // relative position from the center of the board
 
 			const int myId = vertex->getOwnerId();
+			auto type = vertex->getBuildingType();
+			Widget::CreateInfo settlementWidgetInfo {
+				.name = std::format("{}-widget-{}-{}-team:{}",type==BuildingType::SETTLEMENT?"settlement":"city", vertex->getRow(), vertex->getColumn(), myId),
+				.anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
+				.pivot = Widget::LayoutOrigin::CENTER,
+				.position = pos,
+				.size{ 10, 10 },
+				.cornerRounding = 0.0f
+			};
+			auto settlementWidget = StructureWidget::Create(settlementWidgetInfo, myId, type);
+			boardWidget->AddChild(settlementWidget);
 
-            Widget::CreateInfo settlementWidgetInfo {
-                .name = std::format("settlement-widget-{}-{}-team:{}", vertex->getRow(), vertex->getColumn(), myId),
-                .anchor = Widget::LayoutOrigin::CENTER, // it's relative from the center (coords can be negative)
-                .pivot = Widget::LayoutOrigin::CENTER,
-                .position = pos,
-                .size{ 10, 10 },
-                .cornerRounding = 0.0f
-            };
-            auto settlementWidget = StructureWidget::Create(settlementWidgetInfo, myId, BuildingType::SETTLEMENT);
-            boardWidget->AddChild(settlementWidget);
         }
     }
 }

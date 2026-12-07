@@ -30,6 +30,17 @@ Widget::RenderInstanceParams StructureWidget::RenderParams()
             break;
         }
         case CITY:
+        {
+            params = {
+                .position = GetAbsolutePosition(),
+                .size = this->size,
+                .color = teamColors.at(ownerId != -1 ? ownerId : 0),
+                .cornerRounding = this->cornerRounding,
+                .widgetType = Type::QUAD,
+                .rotation = glm::rotate(glm::mat4(1.0), glm::radians(45.0f), glm::vec3(0.0, 0.0, -1.0))
+            };
+            break;
+        }
         case ROAD:
         {
             params = {
