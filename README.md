@@ -49,12 +49,5 @@ terminal debug commands that are programmed are:
     'connect <ip> <port>' connects to a server instance at the specified ip and port
     'msg <message>' when connected to a server sends <message> which will be written to the server.log file while specifying which number connection sent the message.
 
-## Other Stuff
-
-I found some guides on implementing hex grids in games. The cube coordinate system seems
-like the best option.
-
-- https://www.redblobgames.com/grids/hexagons/
-- https://www.redblobgames.com/grids/hexagons/implementation.html
-
-
+## Hotkeys
+- Fullscreen: ALT + ENTER
