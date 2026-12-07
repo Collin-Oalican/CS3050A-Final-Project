@@ -237,10 +237,13 @@ int Board::setData(struct BoardData data)
 			index++;
 		}
 	}
+	for(int i = 0; i<4;i++){
+		victoryPoints[i] = (int)data.vps[i];
+	}
 
 	return 0;
 }
-struct BoardData Board::getData()
+struct BoardData Board::getData(int vps[4])
 {
 	
 	struct BoardData data;
@@ -268,9 +271,18 @@ struct BoardData Board::getData()
 			index++;
 		}
 	}
+	for(int i = 0; i<4;i++){
+		data.vps[i] = vps[i];
+	}
 
 	return data;
 }
+
+std::array<int,4> Board::getVictoryPoints()
+{
+	return victoryPoints;
+}
+
 const std::vector<Tile>& Board::getTiles() const
 {
     return tiles;

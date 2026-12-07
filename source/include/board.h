@@ -23,6 +23,7 @@ struct BoardData{
 	struct VertexData verts[54];
 	//edges
 	struct EdgeData edges[131];
+	uint8_t vps[4];
 };
 #pragma pack(pop)
 
@@ -37,6 +38,7 @@ private:
 	std::vector<Tile> tiles;
 	std::vector<std::vector<std::unique_ptr<Vertex>>> vertices;
 	std::vector<std::vector<Edge>> edges;
+	std::array<int,4> victoryPoints;
 
 	int robberTile;
 
@@ -59,7 +61,8 @@ public:
 	const std::vector<std::vector<Edge>>& getEdges() const;
 
 	int setData(struct BoardData data);
-	struct BoardData getData();
+	struct BoardData getData(int vps[4]);
+	std::array<int,4> getVictoryPoints();
 
 	Vertex* getVertex(int row, int col) const;
 	Edge* getEdge(int row, int col);

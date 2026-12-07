@@ -1111,6 +1111,12 @@ void Client::refreshBoardDisplay()
 
         }
     }
+
+	std::array<int,4> vps = board.getVictoryPoints();
+	for(int i = 0; i<4;i++){
+		std::cout<<vps[i]<<std::endl;
+		playerVictoryPoints[i]->SetText(std::to_string(vps[i]));
+	}
 }
 
 Client::~Client()
@@ -1576,7 +1582,8 @@ int Client::HandleMessage()
 					uint8_t id = buff[used+11];
 
 					if(id == playerState.getPlayerId()){
-						setupSettlement = true;
+						setupSettlement = false;
+						setupRoad = true;
 					}
 					//TODO: write a message that they need to do setup placement
 					std::cout<<"road turn:"<<(int)id<<std::endl;
@@ -1602,6 +1609,7 @@ int Client::HandleMessage()
 					uint8_t id = buff[used+17];
 					if(id == playerState.getPlayerId()){
 						setupSettlement = true;
+						setupRoad = false;
 					}
 					std::cout<<"settle turn:"<<(int)id<<std::endl;
 					//TODO: write a message that they need to do setup placement
