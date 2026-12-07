@@ -210,12 +210,66 @@ int Server::HandleMessage(int playerId)
 		}
 		// actions will go here
 		// TODO: invention card
-		// TODO: vp card
+		// TODO: vp 
+		// added discard and robber for robber implementation
+		else if (read - used >= 14 &&
+    		std::memcmp("DISCARD:", &buff[used], 8) == 0)
+		{
+    		uint8_t id = buff[used + 8];
+
+    		if (id == playerId && robberPending &&
+        		discardPending[playerId])
+    		{
+        		Robber::ResourceCounts resources{};
+        		for (int j = 0; j < 5; j++) {
+            		resources[j] = (uint8_t)buff[used + 9 + j];
+        		}
+
+        		if (handleDiscard(playerId, resources)) {
+            		log << "Discard successful" << std::endl;
+            		sync = true;
+        		}
+        		else {
+            		log << "Discard failed" << std::endl;
+            		std::string msg = "DISCARD: ";
+            		msg[8] = (uint8_t)robber.getDiscardCount(players[playerId]);
+            		playerSockets[playerId].send(msg);
+        		}
+    		}
+			used += 14;
+		}
+		else if (read - used >= 10 &&
+    		std::memcmp("ROBBER:", &buff[used], 7) == 0)
+		{
+    		uint8_t id = buff[used + 7];
+    		int tileIndex = (uint8_t)buff[used + 8];
+    		int targetPlayerId = (uint8_t)buff[used + 9];
+    		if (targetPlayerId == 255) {
+        		targetPlayerId = -1;
+    		}
+    		if (id == playerId && robberPending &&
+        		playerId == currentTurn && allPlayersDiscarded())
+    		{
+        	if (handleRobber(playerId, tileIndex, targetPlayerId)) {
+            	log << "Robber successful" << std::endl;
+            	sync = true;
+        	}
+        	else {
+            	log << "Robber failed" << std::endl;
+
+            	std::string msg = "ROBBER: ";
+            	msg[7] = (uint8_t)currentTurn;
+            	playerSockets[playerId].send(msg);
+        	}
+    	}
+
+    	used += 10;
+	}
 		else if(std::memcmp("VICTORY_CARD:",&buff[used],13) == 0 && read-used >= (int)(13+sizeof(uint8_t)))
 		{
 			
 			uint8_t id = buff[used+13];
-			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN && !robberPending)
 			{
 				log<<players[playerId].getPlayerName()<<" played vp card"<<std::endl;
 				
@@ -236,7 +290,7 @@ int Server::HandleMessage(int playerId)
 		{
 			
 			uint8_t id = buff[used+12];
-			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN && !robberPending)
 			{
 				log<<players[playerId].getPlayerName()<<" played knight"<<std::endl;
 				uint8_t tileIndex = buff[used+13];
@@ -258,7 +312,7 @@ int Server::HandleMessage(int playerId)
 		{
 			
 			uint8_t id = buff[used+15];
-			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN && !robberPending)
 			{
 				log<<players[playerId].getPlayerName()<<" year of plenty"<<std::endl;
 				uint8_t resource1 = buff[used+16];
@@ -280,7 +334,7 @@ int Server::HandleMessage(int playerId)
 		{
 			
 			uint8_t id = buff[used+9];
-			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN && !robberPending)
 			{
 				log<<players[playerId].getPlayerName()<<" monopoly"<<std::endl;
 				uint8_t resource = buff[used+10];
@@ -301,7 +355,7 @@ int Server::HandleMessage(int playerId)
 		{
 			
 			uint8_t id = buff[used+14];
-			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN && !robberPending)
 			{
 				log<<players[playerId].getPlayerName()<<" build road"<<std::endl;
 				uint8_t row1 = buff[used+15];
@@ -324,7 +378,7 @@ int Server::HandleMessage(int playerId)
 		{
 			log<<"build road"<<std::endl;
 			uint8_t id = buff[used+11];
-			if(id == playerId && playerStatus[playerId] == PLAYER_TURN) 			// TODO: PLAYER_TURN
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN && !robberPending)			// TODO: PLAYER_TURN
 			{
 				log<<players[playerId].getPlayerName()<<" build road"<<std::endl;
 				uint8_t row = buff[used+12];
@@ -381,7 +435,7 @@ int Server::HandleMessage(int playerId)
 		{
 			
 			uint8_t id = buff[used+11];
-			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN && !robberPending)
 			{
 				log<<players[playerId].getPlayerName()<<" built city"<<std::endl;
 				uint8_t row = buff[used+12];
@@ -404,7 +458,7 @@ int Server::HandleMessage(int playerId)
 		{
 			
 			uint8_t id = buff[used+17];
-			if(id == playerId && playerStatus[playerId] == PLAYER_TURN) // TODO: PLAYER_TURN
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN && !robberPending) // TODO: PLAYER_TURN
 			{
 				log<<players[playerId].getPlayerName()<<" built settlement"<<std::endl;
 				uint8_t row = buff[used+18];
@@ -426,7 +480,7 @@ int Server::HandleMessage(int playerId)
 		else if(std::memcmp("BUILD_DEVEL_CARD:",&buff[used],17) == 0 && read-used >= (int)(17+sizeof(uint8_t)))
 		{
 			uint8_t id = buff[used+17];
-			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN && !robberPending)
 			{
 				log<<players[playerId].getPlayerName()<<" building development card"<<std::endl;
 				bool ret = buildDevelopmentCard(players[playerId]);
@@ -481,7 +535,7 @@ int Server::HandleMessage(int playerId)
 		{
 			uint8_t id = buff[used+10];
 			std::cout<<"turn done"<<std::endl;
-			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN && !robberPending)
 			{
 				//some other status flags will probably need to be updated
 				log<<players[playerId].getPlayerName()<<" done with turn"<<std::endl;
