@@ -1202,7 +1202,7 @@ int Server::startGame() {
 		// modulo to wrap around the player IDs
 		int playerId = (firstPlayerId + i) % MAX_PLAYERS;
 		// only count connected players
-		if(playerSockets[i].Connected()){
+		if(playerSockets[playerId].Connected()){
 			setupOrder.push_back(playerId);
 		}
 	}
@@ -1284,7 +1284,6 @@ bool Server::buildSetupRoad(int playerId, int row, int col) {
 	player.useRoad();
 	// resets for next player turn
 	lastSetupSettlement = nullptr; 
-	nextSetupTurn();
 	return true;
 }
 
