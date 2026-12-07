@@ -771,6 +771,9 @@ int Server::Stop()
 }
 
 bool Server::doKnight(PlayerState& player, int tileIndex, int targetPlayerId) {
+	if (!player.playDevCard(Card::Action::KNIGHT)){
+		return false;
+	}
 	if (!robber.placeRobber(board, tileIndex)) {
 		return false;
 	}
@@ -797,12 +800,18 @@ bool Server::doKnight(PlayerState& player, int tileIndex, int targetPlayerId) {
 }
 
 bool Server::doYearOfPlenty(PlayerState& player, Tile::Resource resource1, Tile::Resource resource2) {
+	if (!player.playDevCard(Card::Action::YEAR_OF_PLENTY)){
+		return false;
+	}
 	player.addResource(resource1, 1);
 	player.addResource(resource2, 1);
 	return true;
 }
 
 bool Server::doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2) {
+	if (!player.playDevCard(Card::Action::ROAD_BUILDING)){
+		return false;
+	}
 	if (player.getRemainingRoads() <= 0) {
 		return false; // out of road pieces
 	}
@@ -829,6 +838,9 @@ bool Server::doRoadBuilding(PlayerState& player, Edge& edge1, Edge& edge2) {
 
 
 bool Server::doMonopoly(PlayerState& player, Tile::Resource resource) {
+	if (!player.playDevCard(Card::Action::MONOPOLY)){
+		return false;
+	}
 	for (PlayerState& target : players) {
 		if (player.getPlayerId() != target.getPlayerId()) {
 			int amount = target.getResource(resource);
@@ -841,6 +853,9 @@ bool Server::doMonopoly(PlayerState& player, Tile::Resource resource) {
 
 
 bool Server::doVictoryCard(PlayerState& player){
+	if (!player.playDevCard(Card::Action::VICTORY_POINT)){
+		return false;
+	}
 	player.addVictoryPoints(1);
 	return true;
 }
