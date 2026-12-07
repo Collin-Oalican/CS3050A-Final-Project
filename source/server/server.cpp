@@ -403,6 +403,21 @@ int Server::HandleMessage(int playerId)
 			}
 			used += 17+3*sizeof(uint8_t);
 		}
+		else if(std::memcmp("BUILD_DEVEL_CARD:",&buff[used],17) == 0 && read-used >= (int)(17+sizeof(uint8_t)))
+		{
+			uint8_t id = buff[17];
+			if(id == playerId && playerStatus[playerId] == PLAYER_TURN)
+			{
+				log<<players[playerId].getPlayerName()<<" building development card"<<std::endl;
+				bool ret = buildDevelopmentCard(players[playerId]);
+				if(!ret)
+				{
+					log<<"Failed: BUILD_DEVEL_CARD"<<std::endl;
+				}
+				sync = true;
+			}
+			used += 17+sizeof(uint8_t);
+		}
 		else if(std::memcmp("BUILD_SETUP_SETTLEMENT:",&buff[used],23) == 0 && read-used >= (int)(23+3*sizeof(uint8_t)))
 		{
 			
@@ -619,82 +634,70 @@ int Server::MainLoop()
 					}
 					playerStatus[currentTurn] = PLAYER_TURN;
 				}
-				//reverse and place a road adjacent
 			}
-			else{
-				if(currentTurn == -1)
+			if(currentTurn == -1)
+			{
+				//do production
+				doProductionPhase();
+				std::cout <<"production phase"<<std::endl;
+				currentTurn = 0;
+				std::string msg = "TURN: ";
+				msg[5] = (uint8_t)currentTurn;
+				playerStatus[currentTurn] = PLAYER_TURN;
+				players[currentTurn].startTurn();
+				for(int j = 0; j < MAX_PLAYERS; j++)
 				{
-					//do production
-					doProductionPhase();
-					//sync 
-					// send to all
-					char buff[1024];
-					for(int i = 0; i<4;i++)
-					{
-						if(playerSockets[i].Connected())
-						{
-							int num = stateToMessage(i, buff);
-							playerSockets[i].send(buff,num);
-						}
+					if(playerSockets[j].Connected()){
+						playerSockets[j].send(msg);
 					}
-					std::cout <<"production phase"<<std::endl;
-					currentTurn = 0;
+				}
+				std::cout<<"turn:"<<currentTurn<<std::endl;
+			}
+			//TODO: add timer condition
+			if(playerStatus[currentTurn] != PLAYER_TURN)
+			{
+				//move on
+				//skip disconnected players
+				currentTurn +=1;
+				while(!playerSockets[currentTurn].Connected()){
+
+					currentTurn +=1;
+					if(currentTurn >= MAX_PLAYERS)
+					{
+						//check if game is done
+						for(int j = 0; j < MAX_PLAYERS; j++)
+						{
+							if(players[j].getVictoryPoints() >= 10)
+							{
+								gameIsRunning = false;
+							}
+						}
+						if(gameIsRunning == false){
+							//TODO:tally final points
+							//send scores
+							std::string msg = "GAME_OVER:    ";
+							msg[10] = (uint8_t)players[0].getVictoryPoints();
+							msg[11] = (uint8_t)players[1].getVictoryPoints();
+							msg[12] = (uint8_t)players[2].getVictoryPoints();
+							msg[13] = (uint8_t)players[3].getVictoryPoints();
+							for(int j = 0; j < MAX_PLAYERS; j++)
+							{
+								playerSockets[j].send(msg);
+							}
+						}
+						currentTurn=-1;
+						break;
+					}
+				}
+				if(currentTurn!=-1)
+				{
 					std::string msg = "TURN: ";
 					msg[5] = (uint8_t)currentTurn;
 					playerStatus[currentTurn] = PLAYER_TURN;
+					players[currentTurn].startTurn();
 					for(int j = 0; j < MAX_PLAYERS; j++)
 					{
-						if(playerSockets[j].Connected()){
-							playerSockets[j].send(msg);
-						}
-					}
-					std::cout<<"turn:"<<currentTurn<<std::endl;
-				}
-				//TODO: add timer condition
-				if(playerStatus[currentTurn] != PLAYER_TURN)
-				{
-					//move on
-					//skip disconnected players
-					currentTurn +=1;
-					while(!playerSockets[currentTurn].Connected()){
-
-						currentTurn +=1;
-						if(currentTurn >= MAX_PLAYERS)
-						{
-							//check if game is done
-							for(int j = 0; j < MAX_PLAYERS; j++)
-							{
-								if(players[j].getVictoryPoints() >= 10)
-								{
-									gameIsRunning = false;
-								}
-							}
-							if(gameIsRunning == false){
-								//TODO:tally final points
-								//send scores
-								std::string msg = "GAME_OVER:    ";
-								msg[10] = (uint8_t)players[0].getVictoryPoints();
-								msg[11] = (uint8_t)players[1].getVictoryPoints();
-								msg[12] = (uint8_t)players[2].getVictoryPoints();
-								msg[13] = (uint8_t)players[3].getVictoryPoints();
-								for(int j = 0; j < MAX_PLAYERS; j++)
-								{
-									playerSockets[j].send(msg);
-								}
-							}
-							currentTurn=-1;
-							break;
-						}
-					}
-					if(currentTurn!=-1)
-					{
-						std::string msg = "TURN: ";
-						msg[5] = (uint8_t)currentTurn;
-						playerStatus[currentTurn] = PLAYER_TURN;
-						for(int j = 0; j < MAX_PLAYERS; j++)
-						{
-							playerSockets[j].send(msg);
-						}
+						playerSockets[j].send(msg);
 					}
 				}
 			}
@@ -897,9 +900,12 @@ bool Server::buildCity(Vertex& vertex, PlayerState& player) {
 }
 
 bool Server::buildDevelopmentCard(PlayerState& player) {
-	if ((player.getResource(Tile::Resource::ORE) == 0) ||
-		(player.getResource(Tile::Resource::WOOL) == 0) ||
-		(player.getResource(Tile::Resource::GRAIN) == 0)) {
+	if (deck.isEmpty()) {
+		return false; // no cards left in the deck
+	}
+	if ((player.getResource(Tile::Resource::ORE) < 1) ||
+		(player.getResource(Tile::Resource::WOOL) < 1) ||
+		(player.getResource(Tile::Resource::GRAIN) < 1)) {
 		return false; // can't afford it
 		}
 
@@ -1122,8 +1128,8 @@ int Server::startGame() {
 		}
 	}
 	// second round (reverse order)
-	for (int i = setupOrder.size() - 1; i >= 0; i--) {
-		setupOrder.push_back(setupOrder.at(i));
+	for (int64_t i = setupOrder.size() - 1; i >= 0; i--) {
+		setupOrder.push_back(setupOrder[i]);
 	}
 	currentTurn = setupOrder[0];
 	playerStatus[currentTurn] = PLAYER_WAIT;
