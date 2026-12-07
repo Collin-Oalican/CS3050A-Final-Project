@@ -111,22 +111,28 @@ bool GameRules::canUpgradeToCity(const Board& board, const PlayerState& player, 
 // validates road placement
 bool GameRules::canPlaceRoad(const Board& board, const PlayerState& player, int row, int col) {
     const auto& edges = board.getEdges();
-    // validate the row and col befroe accssing edges
-    if (row < 0 || row >= static_cast<int>(edges.size())) {
-        return false;
-    }
-    if (col < 0 || col >= static_cast<int>(edges[row].size())) {
-        return false;
-    }
-    //ref selected edge
-    const Edge& edge = edges[row][col];
-    // can't be occupied, missing a rod piece, or not have enough resources
-    if (edge.isOccupied() || !hasRoads(player) || !canAffordRoad(player)) {
+    // validate row/col before accessing edges
+    if (row < 0 || row >= static_cast<int>(edges.size()) || col < 0) {
         return false;
     }
 
-    return canConnectAt(board, player, edge.getVertex1(), player.getPlayerId()) || 
-           canConnectAt(board, player, edge.getVertex2(), player.getPlayerId());
+    const Edge* edge = nullptr;
+    for (const Edge& e : edges[row]) {
+        if (e.getColumn() == col) {
+            edge = &e;
+            break;
+        }
+    }
+    if (edge == nullptr) {
+        return false;
+    }
+    // can't be occupied, missing a road piece, or not have enough resources
+    if (edge->isOccupied() || !hasRoads(player) || !canAffordRoad(player)) {
+        return false;
+    }
+
+    return canConnectAt(board, player, edge->getVertex1(), player.getPlayerId()) || 
+           canConnectAt(board, player, edge->getVertex2(), player.getPlayerId());
 }
 
 // checks if a starting settlement can be placed during set up
