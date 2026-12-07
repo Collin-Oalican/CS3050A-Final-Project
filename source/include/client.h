@@ -13,6 +13,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <array>
 #include <iostream>
 #include <list>
 #include <thread>
@@ -111,6 +112,9 @@ class Client
         std::shared_ptr<TextInputField> connectionIPField;
         std::shared_ptr<TextInputField> portField;
 		std::unique_ptr<Gui> gui;
+
+        // client side display values
+        std::array<TextBox*, 4> playerVictoryPoints{};
 
         void refreshCardMenu();
 		void refreshBoardDisplay();

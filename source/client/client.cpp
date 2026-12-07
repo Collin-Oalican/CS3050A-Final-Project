@@ -491,6 +491,19 @@ void Client::PreparePlayerMenu()
 		playerText->SetText("P:"+std::to_string(i));
 		playerText->SetFontSize(24);
 
+		Widget::CreateInfo playerScoreInfo {
+            .name = "player-"+std::to_string(i)+"-score",
+            .anchor = Widget::LayoutOrigin::CENTER,
+            .pivot = Widget::LayoutOrigin::CENTER,
+            .position{ 0, 40 },
+            .size{ 0, 0},
+            .bgColor = {1,1,1,0},
+		};
+        auto scoreText = TextBox::Create(playerScoreInfo);
+        scoreText->SetFontSize(24);
+        scoreText->SetText("0");
+        playerDisplay->AddChild(scoreText);
+        playerVictoryPoints[i] = scoreText.get();
 	}
 }
 void Client::PrepareCardMenu()
