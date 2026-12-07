@@ -30,6 +30,11 @@ struct PlayerStateData
 	uint8_t remainingSettlements = 5;
 	uint8_t remainingCities = 4;
 	uint8_t victoryPoints = 0;
+	uint8_t knightCount = 0;
+	uint8_t roadBuildingCount = 0;
+	uint8_t yearOfPlentyCount = 0;
+	uint8_t monopolyCount = 0;
+	uint8_t victoryCardCount = 0;
 	uint8_t nameLen;
 	char playerName[256]; //up to 255
 };

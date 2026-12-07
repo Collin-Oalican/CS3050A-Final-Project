@@ -80,6 +80,11 @@ struct PlayerStateData PlayerState::getPacket() const
 	packet.remainingSettlements = remainingSettlements;
 	packet.remainingCities = remainingCities;
 	packet.victoryPoints = victoryPoints;
+	packet.knightCount = (uint8_t)getDevCardCount(Card::Action::KNIGHT);
+	packet.roadBuildingCount = (uint8_t)getDevCardCount(Card::Action::ROAD_BUILDING);
+	packet.yearOfPlentyCount = (uint8_t)getDevCardCount(Card::Action::YEAR_OF_PLENTY);
+	packet.monopolyCount = (uint8_t)getDevCardCount(Card::Action::MONOPOLY);
+	packet.victoryCardCount = (uint8_t)getDevCardCount(Card::Action::VICTORY_POINT);
 	return packet;
 }
 int PlayerState::getResource(Tile::Resource type) const
@@ -130,6 +135,30 @@ int PlayerState::setData(struct PlayerStateData packet)
 	remainingSettlements = (int)packet.remainingSettlements;
 	remainingCities = (int)packet.remainingCities;
 	victoryPoints = (int)packet.victoryPoints;
+
+	// the packet only carries counts, so rebuild the client-side hand from them
+	ownedDevCards.clear();
+	const Card::Action cardTypes[] = {
+		Card::Action::KNIGHT,
+		Card::Action::ROAD_BUILDING,
+		Card::Action::YEAR_OF_PLENTY,
+		Card::Action::MONOPOLY,
+		Card::Action::VICTORY_POINT
+	};
+	const uint8_t cardCounts[] = {
+		packet.knightCount,
+		packet.roadBuildingCount,
+		packet.yearOfPlentyCount,
+		packet.monopolyCount,
+		packet.victoryCardCount
+	};
+	for (size_t i = 0; i < 5; ++i)
+	{
+		for (uint8_t j = 0; j < cardCounts[i]; ++j)
+		{
+			ownedDevCards.push_back({Card(cardTypes[i]), false});
+		}
+	}
 	return 0;
 }
 std::string PlayerState::setPlayerName(std::string name)
