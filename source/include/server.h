@@ -68,7 +68,6 @@ class Server
 
 		friend std::ostream &operator<<(std::ostream & _stream, const Server &server);
 
-		int constructBoard();
 		int startGame();
 
 		bool doKnight(PlayerState& player, int tileIndex, int targetPlayerId);

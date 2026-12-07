@@ -699,13 +699,6 @@ int Server::Stop()
 	return isRunning;
 }
 
-
-int Server::constructBoard() {
-	board = Board();
-	//TODO: starter placement logic
-	return 0;
-}
-
 bool Server::doKnight(PlayerState& player, int tileIndex, int targetPlayerId) {
 	if (!robber.placeRobber(board, tileIndex)) {
 		return false;
@@ -1094,8 +1087,6 @@ int Server::determineFirstPlayer() {
 }
 
 int Server::startGame() {
-
-	constructBoard();
 
 	setupPhase = true;
 	gameIsRunning = true;
