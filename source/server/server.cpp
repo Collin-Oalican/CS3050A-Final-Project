@@ -1,4 +1,7 @@
 #include <server.h>
+
+#include "gameRules.h"
+
 Server::Server()
 {
 	longestRoadHolder = -1;
@@ -883,7 +886,12 @@ bool Server::buildRoad(Edge& edge, PlayerState& player) {
 	if ((player.getResource(Tile::Resource::LUMBER) == 0) ||
 		(player.getResource(Tile::Resource::BRICK) == 0)) {
 		return false; // can't afford it
-		}
+    }
+
+    if (!GameRules::canPlaceRoad(board, player, edge.getRow(), edge.getColumn()))
+    {
+        return false;
+    }
 
 	player.removeResource(Tile::Resource::LUMBER, 1);
 	player.removeResource(Tile::Resource::BRICK, 1);
@@ -926,7 +934,11 @@ bool Server::buildSettlement(Vertex& vertex, PlayerState& player) {
 		(player.getResource(Tile::Resource::GRAIN) == 0)) {
 		return false; // can't afford it
 	}
-	//TODO: check adjacency
+
+	if (!GameRules::canPlaceSettlement(board, player, vertex.getRow(), vertex.getColumn()))
+	{
+		return false;
+	}
 
 	player.removeResource(Tile::Resource::LUMBER, 1);
 	player.removeResource(Tile::Resource::BRICK, 1);

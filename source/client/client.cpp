@@ -344,11 +344,10 @@ void Client::PrepareScenes()
 			case HexHitKind::Vertex:
 				if (hit.vertexObject)
 				{
-					/*
+					
 					auto pos = board.AbsoluteVertexPosition(hit.vertex);
-					auto ret = buildSettlement(*hit.vertexObject);
-					std::cout << "vertex pressed: " << pos.x << "," << pos.y << ' ' << ret << '\n';
-					*/
+					std::cout << "vertex pressed: " << hit.vertexObject->getRow() << "," << hit.vertexObject->getColumn() << '\n';
+					
 					if(hit.vertexObject->getOwnerId() == -1){
 						if(setupSettlement){
 							
@@ -374,8 +373,8 @@ void Client::PrepareScenes()
 				break;
 			case HexHitKind::Edge:
 				if (hit.edgeObject){
-					//std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
-					//		  << hit.edgeObject->getColumn() << '\n';
+					std::cout << "edge pressed: " << hit.edgeObject->getRow() << ","
+							  << hit.edgeObject->getColumn() << '\n';
 					if(hit.edgeObject->getOwnerId() == -1){
 						if(setupRoad){
 							
