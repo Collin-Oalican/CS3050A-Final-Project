@@ -1205,6 +1205,7 @@ bool Server::buildSetupRoad(int playerId, int row, int col) {
 	nextSetupTurn();
 	return true;
 }
+
 std::string Server::ToString() const
 {
 	return "Server";
