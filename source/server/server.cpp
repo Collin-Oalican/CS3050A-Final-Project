@@ -294,7 +294,8 @@ int Server::HandleMessage(int playerId)
 			{
 				log<<players[playerId].getPlayerName()<<" played knight"<<std::endl;
 				uint8_t tileIndex = buff[used+13];
-				uint8_t targetPlayerId = buff[used+14];
+				const auto encodedTarget = static_cast<uint8_t>(buff[used + 14]);
+				const int targetPlayerId = encodedTarget == 255 ? -1 : encodedTarget;
 				
 				bool ret = doKnight(players[playerId], tileIndex, targetPlayerId);
 				if(!ret)
@@ -854,16 +855,19 @@ int Server::Stop()
 	return isRunning;
 }
 
-bool Server::doKnight(PlayerState& player, int tileIndex, int targetPlayerId) {
-	if (!player.playDevCard(Card::Action::KNIGHT)){
-		return false;
-	}
-	if (!moveRobber(player, tileIndex, targetPlayerId)) {
-		return false;
-	}
-	player.increaseKnightsPlayed();
-	computeLargestArmy();
-	return true;
+bool Server::doKnight(PlayerState& player, int tileIndex, int targetPlayerId)
+{
+    if (!player.canPlayDevCard(Card::Action::KNIGHT)) {
+        return false;
+    }
+    if (!moveRobber(player, tileIndex, targetPlayerId)) {
+        return false;
+    }
+
+    player.playDevCard(Card::Action::KNIGHT);
+    player.increaseKnightsPlayed();
+    computeLargestArmy();
+    return true;
 }
 
 bool Server::doYearOfPlenty(PlayerState& player, Tile::Resource resource1, Tile::Resource resource2) {

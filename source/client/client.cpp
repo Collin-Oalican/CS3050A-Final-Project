@@ -15,6 +15,8 @@
 #include <SDL3/SDL_video.h>
 #include <atomic>
 #include <future>
+#include <cstring>
+#include <string_view>
 
 Client::Client()
 {
@@ -1292,7 +1294,8 @@ int Client::ConnectToServer(const char* ip_, const char* port)
 	}
 	//send player name
 	
-
+	requiredDiscardCount = 0;
+	robberPlayerId = -1;
 	std::string msg = "PLAYER: "+playerState.getPlayerName()+"\n";
 	msg[7] = (uint8_t)playerState.getPlayerName().size();
 	server.send(msg);
@@ -1510,6 +1513,50 @@ int Client::doKnight(int tileIndex, int targetPlayerId)
 	return ret;
 }
 
+int Client::discardResources(const std::array<int, 5>& resources)
+{
+    if (requiredDiscardCount == 0) {
+        return 1;
+    }
+
+    char buff[14];
+    std::memcpy(buff, "DISCARD:", 8);
+    buff[8] = static_cast<char>(playerState.getPlayerId());
+    int total = 0;
+    for (std::size_t i = 0; i < resources.size(); ++i) {
+        if (resources[i] < 0 || resources[i] > 255) {
+            return 1;
+        }
+        total += resources[i];
+        buff[9 + i] = static_cast<char>(resources[i]);
+    }
+    if (total != requiredDiscardCount) {
+        return 1;
+    }
+
+    const int result = server.send(buff, sizeof(buff));
+    if (result == 0) {
+        requiredDiscardCount = 0;
+    }
+    return result;
+}
+
+int Client::moveRobber(int tileIndex, int targetPlayerId)
+{
+    if (!canMoveRobber() || tileIndex < 0 ||
+        tileIndex >= static_cast<int>(board.getTiles().size()) ||
+        targetPlayerId < -1 || targetPlayerId >= MAX_PLAYERS) {
+        return 1;
+    }
+
+    char buff[10];
+    std::memcpy(buff, "ROBBER:", 7);
+    buff[7] = static_cast<char>(playerState.getPlayerId());
+    buff[8] = static_cast<char>(tileIndex);
+    buff[9] = static_cast<char>(targetPlayerId == -1 ? 255 : targetPlayerId);
+    return server.send(buff, sizeof(buff));
+}
+
 int Client::doYearOfPlenty(Tile::Resource resource1, Tile::Resource resource2)
 {
 	char buff[18];
@@ -1600,8 +1647,22 @@ int Client::HandleMessage()
 					refreshBoardDisplay();
 					used += 13+sizeof(struct BoardData);
 				}
+				else if (read - used >= 9 && std::memcmp("DISCARD:", &buff[used], 8) == 0)
+				{
+    				requiredDiscardCount = static_cast<uint8_t>(buff[used + 8]);
+    				robberPlayerId = -1;
+    				used += 9;
+				}
+				else if (read - used >= 8 && std::memcmp("ROBBER:", &buff[used], 7) == 0)
+				{
+    				requiredDiscardCount = 0;
+    				robberPlayerId = static_cast<uint8_t>(buff[used + 7]);
+    				used += 8;
+				}
 				else if(std::memcmp("TURN:",&buff[used],5) == 0 && read-used >= (int)(5+sizeof(uint8_t)))
 				{
+					requiredDiscardCount = 0;
+					robberPlayerId = -1;
 					//TURN:<uint8_t id>
 					//notify that its your turn
 					uint8_t id = buff[used+5];
@@ -1630,7 +1691,8 @@ int Client::HandleMessage()
 				}
 				else if(std::memcmp("GAME_OVER:",&buff[used],10) == 0 && read-used >= (int)(10+4*sizeof(uint8_t)))
 				{
-				
+					requiredDiscardCount = 0;
+					robberPlayerId = -1;
 					std::cout<<"Game Over"<<std::endl;
 					isMyTurn = false;
 					used += 10+4*sizeof(uint8_t);

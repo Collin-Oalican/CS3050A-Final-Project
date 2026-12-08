@@ -1,12 +1,12 @@
 #ifndef CLIENT_H
 #define CLIENT_H 1
 
+#include "../include/socket.h"
 #include "../include/board.h"
 #include "../include/gui.h"
 #include "../include/playerState.h"
 #include "../include/renderer.h"
 #include "../include/server.h"
-#include "../include/socket.h"
 
 #include "textInputField.h"
 #include "widget.h"
@@ -52,7 +52,12 @@ class Client
 		int Stop();
 		void Render(uint64_t& t0, uint64_t& perfFreq);
 		std::string ToString() const;
-		
+		int getRequiredDiscardCount() const { 
+			return requiredDiscardCount; 
+		}
+		bool canMoveRobber() const {
+			return robberPlayerId == playerState.getPlayerId();
+		}
 	
 		friend std::ostream & operator<<(std::ostream & _stream, const Client &client);
 
@@ -74,6 +79,8 @@ class Client
 		std::string input;
 		Socket* localSocket;
 		Socket* clientSocket;
+		int requiredDiscardCount = 0;
+		int robberPlayerId = -1;
 
 		bool setupSettlement;
 		bool setupRoad;
@@ -129,6 +136,8 @@ class Client
 		void PrepareChatMenu();
 
 		int doKnight(int tileIndex, int targetPlayerId);
+		int discardResources(const std::array<int, 5>& resources);
+		int moveRobber(int tileIndex, int targetPlayerId);
 		int doYearOfPlenty(Tile::Resource resource1, Tile::Resource resource2);
 		int doRoadBuilding(Edge& edge1, Edge& edge2);
 		int doMonopoly(Tile::Resource resource);
